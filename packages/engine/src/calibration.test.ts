@@ -1,6 +1,6 @@
 // Independent calibration oracle checks vs. Pokémon GO mechanics & DialgaDex/Pokébattler behavior.
 import { describe, expect, it } from 'vitest';
-import { calculateRaidBattle, rankAttackerMovesets, simulateRaidMonteCarlo } from '.';
+import { calculateRaidBattle, rankAttackerMovesets, rankTopCounters, simulateRaidMonteCarlo } from '.';
 import { machampVsTyranitar } from './testFixtures';
 
 describe('Math v2 calibration oracles', () => {
@@ -106,5 +106,84 @@ describe('Math v2 calibration oracles', () => {
     const analytical = calculateRaidBattle(cfg)!;
     const mc = simulateRaidMonteCarlo({ config: cfg, trainerCount: analytical.recommended, runs: 100, seed: 2026 })!;
     expect(Math.abs(mc.estimator - analytical.recommended)).toBeLessThan(1.5);
+  });
+
+  it('matches GO Hub / discrete-physics benchmarks on Deoxys, Rayquaza, and Crowned Sword Zacian without glass-cannon inflation', () => {
+    const allMegas = {
+      includeMega: true,
+      oneMega: false,
+      includeElite: true,
+      includeShadow: true,
+      includeUnreleased: false,
+    };
+
+    // 1. Deoxys (Normal): Dawn Wings Necrozma #1, Mega Tyranitar & Mega Mewtwo Y top 6, Pheromosa NOT in top 15.
+    const deoxysTop = rankTopCounters(
+      machampVsTyranitar({
+        defenderId: 'deoxys',
+        defType1: 'Psychic',
+        defType2: '',
+        defFastId: 'ZEN_HEADBUTT',
+        defChargedId: 'PSYCHO_BOOST',
+        raidTier: '5',
+      }),
+      allMegas,
+      'edps',
+      40,
+      20
+    );
+    expect(deoxysTop[0].pokemon.id).toBe('necrozma_dawn_wings');
+    expect(deoxysTop[0].edps).toBeGreaterThan(46);
+    expect(deoxysTop[0].edps).toBeLessThan(56);
+    expect(deoxysTop.slice(0, 6).some((e) => e.pokemon.id === 'tyranitar_mega')).toBe(true);
+    expect(deoxysTop.slice(0, 6).some((e) => e.pokemon.id === 'mewtwo_mega_y')).toBe(true);
+    expect(deoxysTop.slice(0, 15).some((e) => e.pokemon.id === 'pheromosa')).toBe(false);
+
+    // 2. Rayquaza: White Kyurem #1, Black Kyurem #2, Mega Mewtwo Y & Shadow Mamoswine in top 6.
+    const rayTop = rankTopCounters(
+      machampVsTyranitar({
+        defenderId: 'rayquaza',
+        defType1: 'Dragon',
+        defType2: 'Flying',
+        defFastId: 'DRAGON_TAIL',
+        defChargedId: 'BREAKING_SWIPE',
+        raidTier: '5',
+      }),
+      allMegas,
+      'edps',
+      40,
+      20
+    );
+    expect(rayTop[0].pokemon.id).toBe('kyurem_white');
+    expect(rayTop[0].edps).toBeGreaterThan(52);
+    expect(rayTop[0].edps).toBeLessThan(61);
+    expect(rayTop[1].pokemon.id).toBe('kyurem_black');
+    expect(rayTop[1].edps).toBeGreaterThan(45);
+    expect(rayTop[1].edps).toBeLessThan(54);
+    expect(rayTop.slice(0, 6).some((e) => e.pokemon.id === 'mewtwo_mega_y')).toBe(true);
+    expect(rayTop.slice(0, 6).some((e) => e.pokemon.id === 'mamoswine_shadow')).toBe(true);
+
+    // 3. Crowned Sword Zacian: Mega Delphox #1, Mega Charizard Y & Primal Groudon in top 6, Deoxys (Attack) NOT in top 30.
+    const zacianTop = rankTopCounters(
+      machampVsTyranitar({
+        defenderId: 'zacian_crowned_sword',
+        defType1: 'Fairy',
+        defType2: 'Steel',
+        defFastId: 'METAL_CLAW',
+        defChargedId: 'BEHEMOTH_BLADE',
+        raidTier: '5',
+      }),
+      allMegas,
+      'edps',
+      40,
+      30
+    );
+    expect(['delphox_mega', 'blacephalon']).toContain(zacianTop[0].pokemon.id);
+    expect(zacianTop[0].edps).toBeGreaterThan(24);
+    expect(zacianTop[0].edps).toBeLessThan(29);
+    expect(zacianTop.slice(0, 6).some((e) => e.pokemon.id === 'delphox_mega')).toBe(true);
+    expect(zacianTop.slice(0, 6).some((e) => e.pokemon.id === 'charizard_mega_y')).toBe(true);
+    expect(zacianTop.slice(0, 6).some((e) => e.pokemon.id === 'groudon_primal')).toBe(true);
+    expect(zacianTop.some((e) => e.pokemon.id === 'deoxys_attack')).toBe(false);
   });
 });

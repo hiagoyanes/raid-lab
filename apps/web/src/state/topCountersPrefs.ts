@@ -15,7 +15,7 @@ export const COUNTER_LEVELS = [40, 50] as const;
 const SORTS: readonly TopCounterSort[] = ['edps', 'dps', 'tdo', 'er'];
 
 export const DEFAULT_TOP_COUNTERS_PREFS: TopCountersPrefs = {
-  filters: { includeMega: true, oneMega: true, includeElite: true, includeShadow: true, includeUnreleased: false },
+  filters: { includeMega: true, oneMega: false, includeElite: true, includeShadow: true, includeUnreleased: false },
   sortBy: 'edps',
   counterLevel: 40,
 };

@@ -1,7 +1,7 @@
 // Top Counters header: the boss, its moves, HP and type weaknesses.
 import React from 'react';
 import type { BattleConfig, Move, Pokemon, PokemonType } from '@raid-lab/engine/types';
-import { getDefensiveWeaknesses, getRaidBossHp } from '@raid-lab/engine';
+import { getBossMovesets, getDefensiveWeaknesses, getRaidBossHp } from '@raid-lab/engine';
 import {
   getRaidTierLabel,
   localizeMoveName,
@@ -40,6 +40,7 @@ export const TopCountersBossHeader: React.FC<TopCountersBossHeaderProps> = ({
   const defenderName = localizePokemonName(defender.name, locale);
   const tierInfo = getRaidTierLabel(config.raidTier, locale);
   const bossHp = getRaidBossHp(config.raidTier, config.customHp);
+  const bossMovesetCount = getBossMovesets(defender).length;
   const { doubleWeakTypes, weakTypes } = getDefensiveWeaknesses(defTypes);
 
   return (
@@ -90,6 +91,14 @@ export const TopCountersBossHeader: React.FC<TopCountersBossHeaderProps> = ({
                 <TypeIcon type={defCharged.type} size={13} locale={locale} />
                 {localizeMoveName(defCharged.id, defCharged.name, locale)}
               </span>
+              {bossMovesetCount > 1 && (
+                <>
+                  <span>·</span>
+                  <span className="font-medium text-sky-700 dark:text-sky-300">
+                    {t.raidV2.topCountersAvgMovesets(bossMovesetCount)}
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </div>
