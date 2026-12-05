@@ -13,7 +13,7 @@ import {
 } from './battleModel';
 import { MOVES_MAP, POKEMON_LIST, POKEMON_MAP } from './gameData';
 import { isMegaOrPrimal } from './modifiers';
-import { getPokemonNativeMoves, isEliteMove, type BossMoveset } from './moves';
+import { getBossMovesets, getPokemonNativeMoves, isEliteMove, type BossMoveset } from './moves';
 import { getRaidTierInfo } from './raidTiers';
 import { computeCp } from './stats';
 import type { BattleConfig, MovesetRankEntry, TopCounterEntry, TopCounterFilters, TopCounterSort } from './types';
@@ -116,8 +116,10 @@ export function rankTopCounters(
 ): TopCounterEntry[] {
   const defender = POKEMON_MAP[config.defenderId];
   if (!defender) return [];
-  const boss = selectedBossMoveset(config);
-  if (!boss) return [];
+  const allBossSets = getBossMovesets(defender);
+  const fallbackBoss = selectedBossMoveset(config);
+  const bossSets = allBossSets.length > 0 ? allBossSets : fallbackBoss ? [fallbackBoss] : [];
+  if (bossSets.length === 0) return [];
 
   const ctx = matchupContext(config, defender);
   const tier = getRaidTierInfo(config.raidTier, config.customHp);
@@ -141,15 +143,29 @@ export function rankTopCounters(
     if (fastMoves.length === 0 || chargedMoves.length === 0) continue;
 
     const att = attackerContext(p, counterLevel, [15, 15, 15], isShadow, defMult);
-    const pressure = bossPressureFor(att, boss, ctx);
+    const nSets = bossSets.length;
     let best: TopCounterEntry | null = null;
     let bestScore = -1;
 
     for (const fastMove of fastMoves) {
       for (const chargedMove of chargedMoves) {
-        const ev = evaluate(att, fastMove, chargedMove, boss.fast, boss.charged, ctx, pressure);
-        const er = erOf(ev.dps, ev.tdo);
-        const score = sortBy === 'edps' ? ev.edps : sortBy === 'dps' ? ev.dps : sortBy === 'tdo' ? ev.tdo : er;
+        let sumDps = 0;
+        let sumEdps = 0;
+        let sumTdo = 0;
+        let lastEv: ReturnType<typeof evaluate> | null = null;
+        for (const boss of bossSets) {
+          const ev = evaluate(att, fastMove, chargedMove, boss.fast, boss.charged, ctx);
+          sumDps += ev.dps;
+          sumEdps += ev.edps;
+          sumTdo += ev.tdo;
+          lastEv = ev;
+        }
+        if (!lastEv) continue;
+        const avgDps = sumDps / nSets;
+        const avgEdps = sumEdps / nSets;
+        const avgTdo = sumTdo / nSets;
+        const er = erOf(avgDps, avgTdo);
+        const score = sortBy === 'edps' ? avgEdps : sortBy === 'dps' ? avgDps : sortBy === 'tdo' ? avgTdo : er;
         if (score <= bestScore) continue;
         bestScore = score;
         best = {
@@ -159,18 +175,18 @@ export function rankTopCounters(
           isShadow,
           usesElite: isEliteMove(p, fastMove.id) || isEliteMove(p, chargedMove.id),
           attackerCp: computeCp(p, counterLevel, 15, 15, 15),
-          dps: ev.dps,
-          edps: ev.edps,
-          tdo: ev.tdo,
+          dps: avgDps,
+          edps: avgEdps,
+          tdo: avgTdo,
           er,
           timeToWin: 0,
           totalTimeWithRelobby: 0,
           recommended: 1,
           canSolo: false,
-          fastEff: ev.fastEff,
-          chargedEff: ev.chargedEff,
-          fastSTAB: ev.fastSTAB,
-          chargedSTAB: ev.chargedSTAB,
+          fastEff: lastEv.fastEff,
+          chargedEff: lastEv.chargedEff,
+          fastSTAB: lastEv.fastSTAB,
+          chargedSTAB: lastEv.chargedSTAB,
         };
       }
     }
@@ -181,9 +197,20 @@ export function rankTopCounters(
         let soloBestScore = -1;
         for (const fm of fastMoves) {
           for (const cm of chargedMoves) {
-            const ev = evaluate(att, fm, cm, boss.fast, boss.charged, soloCtx, pressure);
-            const er = erOf(ev.dps, ev.tdo);
-            const s = sortBy === 'edps' ? ev.edps : sortBy === 'dps' ? ev.dps : sortBy === 'tdo' ? ev.tdo : er;
+            let sDps = 0;
+            let sEdps = 0;
+            let sTdo = 0;
+            for (const boss of bossSets) {
+              const ev = evaluate(att, fm, cm, boss.fast, boss.charged, soloCtx);
+              sDps += ev.dps;
+              sEdps += ev.edps;
+              sTdo += ev.tdo;
+            }
+            const aDps = sDps / nSets;
+            const aEdps = sEdps / nSets;
+            const aTdo = sTdo / nSets;
+            const er = erOf(aDps, aTdo);
+            const s = sortBy === 'edps' ? aEdps : sortBy === 'dps' ? aDps : sortBy === 'tdo' ? aTdo : er;
             if (s > soloBestScore) {
               soloBestScore = s;
               soloBestKey = `${fm.id}:${cm.id}`;

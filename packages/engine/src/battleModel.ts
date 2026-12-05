@@ -15,8 +15,19 @@ export function bossPressure(
   bossCharged: Move,
   weather: WeatherCondition,
   dodging: boolean,
-  bossTypes: PokemonType[] = []
-): { dps: number; fastDmg: number; chargedDmg: number; chargedPerSec: number; fastEff: number; chargedEff: number } {
+  bossTypes: PokemonType[] = [],
+  refPlayerDps?: number
+): {
+  dps: number;
+  fastDmg: number;
+  chargedDmg: number;
+  chargedPerSec: number;
+  fastEff: number;
+  chargedEff: number;
+  avgHit: number;
+  avgInterval: number;
+  chargedChance: number;
+} {
   const fastEff = getEffectiveness(bossFast.type, attackerTypes);
   const chargedEff = getEffectiveness(bossCharged.type, attackerTypes);
   const fastStab = getSTAB(bossFast.type, bossTypes);
@@ -33,16 +44,30 @@ export function bossPressure(
     attackerDef,
     chargedStab * chargedEff * getWeatherMultiplier(bossCharged.type, weather) * (dodging ? BATTLE.dodgeDamageMult : 1)
   );
-  const p = BATTLE.bossChargedChance;
-  const avgInterval =
-    (1 - p) * (bossFast.duration + BATTLE.bossAttackDelay) + p * (bossCharged.duration + BATTLE.bossAttackDelay);
+  const tFast = Math.max(0.1, bossFast.duration) + BATTLE.bossAttackDelay;
+  const tCharged = Math.max(0.1, bossCharged.duration) + BATTLE.bossAttackDelay;
+  let p: number = BATTLE.bossChargedChance;
+  if (typeof refPlayerDps === 'number' && Number.isFinite(refPlayerDps) && refPlayerDps > 0) {
+    const ceB = Math.max(1, bossCharged.energy || 50);
+    const eFast = Math.max(0, bossFast.energy) + BATTLE.energyPerHpLost * refPlayerDps * tFast;
+    const eCharged = Math.min(100, BATTLE.energyPerHpLost * refPlayerDps * tCharged);
+    const needed = Math.max(0, ceB - eCharged);
+    const chargeFasts = eFast > 0 ? needed / eFast : 0;
+    const waitFasts = 1 / BATTLE.bossChargedChance - 1;
+    p = 1 / (1 + chargeFasts + waitFasts);
+  }
+  const avgInterval = (1 - p) * tFast + p * tCharged;
+  const avgHit = (1 - p) * fastDmg + p * chargedDmg;
   return {
-    dps: ((1 - p) * fastDmg + p * chargedDmg) / avgInterval,
+    dps: avgHit / avgInterval,
     fastDmg,
     chargedDmg,
     chargedPerSec: p / avgInterval,
     fastEff,
     chargedEff,
+    avgHit,
+    avgInterval,
+    chargedChance: p,
   };
 }
 
@@ -190,6 +215,13 @@ export function evaluate(
     chargedSTAB * chargedEff * chargedWeather * chargedMega * ctx.sharedAtkMult
   );
 
+  const fe = Math.max(0, fastMove.energy);
+  const ce = Math.max(1, chargedMove.energy || 50);
+  const fd = Math.max(0.1, fastMove.duration);
+  const cd = Math.max(0.1, chargedMove.duration);
+  const fastsPerBar = Math.max(1, ce / Math.max(1, fe));
+  const basePlayerDps = (fastsPerBar * fastDmg + chargedDmgBase) / (fastsPerBar * fd + cd);
+
   const boss =
     precomputedBoss ??
     bossPressure(
@@ -200,31 +232,48 @@ export function evaluate(
       bossCharged,
       ctx.weather,
       ctx.dodging,
-      ctx.defTypes
+      ctx.defTypes,
+      basePlayerDps
     );
   const dodgeTimeFraction = ctx.dodging ? Math.min(0.5, boss.chargedPerSec * BATTLE.dodgeSeconds) : 0;
-  const baseRates = attackerRates(fastMove, fastDmg, chargedMove, chargedDmgBase, boss.dps, dodgeTimeFraction);
-  const effectivePartyMult = computePartyPowerMultiplier(baseRates.fastPerSec, baseRates.chargedPerSec, ctx.partyPower);
-  const chargedDmg = chargedDmgBase * effectivePartyMult;
-  const rates = {
-    ...baseRates,
-    dps: baseRates.fastPerSec * fastDmg + baseRates.chargedPerSec * chargedDmg,
-  };
-
-  const ttf = att.hp / Math.max(boss.dps, 0.01);
-  // Calibrated lifetime model: deduct expected unspent energy on faint (0.5 * CE; or full energy if < CE).
-  const ce = Math.max(1, chargedMove.energy || 50);
-  const fe = Math.max(0, fastMove.energy);
-  const fd = Math.max(0.1, fastMove.duration);
-  const cd = Math.max(0.1, chargedMove.duration);
   const available = Math.max(0, 1 - dodgeTimeFraction);
-  const totalEnergy = ttf * (baseRates.fastPerSec * fe + baseRates.energyFromDamage);
-  const effectiveChargedCasts = totalEnergy < ce ? 0 : Math.max(0, (totalEnergy - 0.5 * ce) / ce);
-  const chargedTime = Math.min(ttf * available, effectiveChargedCasts * cd);
-  const effectiveFastCasts = Math.max(0, ttf * available - chargedTime) / fd;
+
+  // Calibrated lifetime model:
+  // 1) Initial boss attack delay + exclude final lethal hit overkill from usable HP/energy.
+  // 2) Deduct average cancelled in-flight move animation on faint (~0.5 * weighted hit delay).
+  // 3) Model 100-energy cap overflow on 1-bar charged moves and enforce exact time+energy conservation.
+  const usableHp = Math.max(0, att.hp - 0.5 * boss.avgHit);
+  const ttf = Math.max(0.5, BATTLE.bossAttackDelay + usableHp / Math.max(boss.dps, 0.01));
+  const fHit = Math.min(fd, Math.max(0.1, fastMove.damageWindowStart ?? fd * 0.6));
+  const cHit = Math.min(cd, Math.max(0.1, chargedMove.damageWindowStart ?? cd * 0.6));
+  const avgHitWin = (fastsPerBar * fHit + cHit) / (fastsPerBar + 1);
+  const effTime = Math.max(0, ttf * available - 0.5 * avgHitWin);
+
+  const capOverflow = ce >= 100 ? 0.5 * fe + Math.min(10, 0.15 * boss.avgHit) : 0;
+  const ceEff = ce + capOverflow;
+  const dmgEnergy = BATTLE.energyPerHpLost * usableHp;
+  const maxFastEnergy = (effTime / fd) * fe;
+
+  let effectiveChargedCasts = 0;
+  if (ttf * available >= cHit && maxFastEnergy + dmgEnergy >= ce) {
+    effectiveChargedCasts = (maxFastEnergy + dmgEnergy - 0.5 * ce) / (ceEff + (cd / fd) * fe);
+    effectiveChargedCasts = Math.max(0, Math.min(effTime / cd, effectiveChargedCasts));
+  }
+  const effectiveFastCasts = Math.max(0, (effTime - effectiveChargedCasts * cd) / fd);
+  const fastPerSec = effectiveFastCasts / ttf;
+  const chargedPerSec = effectiveChargedCasts / ttf;
+
+  const effectivePartyMult = computePartyPowerMultiplier(fastPerSec, chargedPerSec, ctx.partyPower);
+  const chargedDmg = chargedDmgBase * effectivePartyMult;
   const tdo = effectiveFastCasts * fastDmg + effectiveChargedCasts * chargedDmg;
-  const dps = ttf > 0 ? tdo / ttf : 0;
+  const dps = tdo / ttf;
   const edps = tdo / (ttf + BATTLE.avgLifeOverheadSeconds);
+  const rates = {
+    dps,
+    fastPerSec,
+    chargedPerSec,
+    energyFromDamage: dmgEnergy / ttf,
+  };
 
   return {
     fastDmg,

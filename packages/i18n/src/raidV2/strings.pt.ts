@@ -46,5 +46,6 @@ export const raidV2StringsPT = {
     dexDefenseMatrix: 'Matriz Defensiva (18 Tipos)',
     dexFastHalfSec: '0,5s · Rápido',
     dexNeutralLabel: '1×',
+    topCountersAvgMovesets: (n: number) => `Média de ${n} ataques do chefe`,
   },
 } as const;

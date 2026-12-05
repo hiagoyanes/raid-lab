@@ -154,14 +154,21 @@ describe('Mega boost', () => {
     const list = rankTopCounters(config, filters, 'edps', 40, 2000);
     const lucario = list.find((e) => e.pokemon.id === 'lucario_mega')!;
     expect(lucario).toBeDefined();
-    const direct = calculateRaidBattle({
-      ...config,
-      attackerId: 'lucario_mega',
-      atkFastId: lucario.fastMove.id,
-      atkChargedId: lucario.chargedMove.id,
-    })!;
-    expect(direct.fastMega).toBe(1);
-    expect(lucario.edps).toBeCloseTo(direct.edps, 10);
+    const bossSets = getBossMovesets(POKEMON_MAP[config.defenderId]);
+    const meanDirectEdps =
+      bossSets.reduce((acc, ms) => {
+        const direct = calculateRaidBattle({
+          ...config,
+          attackerId: 'lucario_mega',
+          atkFastId: lucario.fastMove.id,
+          atkChargedId: lucario.chargedMove.id,
+          defFastId: ms.fast.id,
+          defChargedId: ms.charged.id,
+        })!;
+        expect(direct.fastMega).toBe(1);
+        return acc + direct.edps;
+      }, 0) / bossSets.length;
+    expect(lucario.edps).toBeCloseTo(meanDirectEdps, 10);
   });
 });
 

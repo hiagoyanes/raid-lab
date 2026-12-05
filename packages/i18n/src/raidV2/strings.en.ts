@@ -46,5 +46,6 @@ export const raidV2StringsEN = {
     dexDefenseMatrix: 'Type Defenses (18 Types)',
     dexFastHalfSec: '0.5s · Fast',
     dexNeutralLabel: '1×',
+    topCountersAvgMovesets: (n: number) => `Avg. of ${n} boss movesets`,
   },
 } as const;
