@@ -41,6 +41,21 @@ function normalizeFeed(raw, label, normalize, key) {
   });
 }
 
+function optionalEventImage(value) {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 500) return undefined;
+  if (!/^https:\/\/(?:cdn\.)?leekduck\.com\//.test(trimmed)) return undefined;
+  return trimmed;
+}
+
+function optionalHeading(value) {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 80) return undefined;
+  return trimmed;
+}
+
 export function normalizeEvents(raw) {
   return normalizeFeed(
     raw,
@@ -54,7 +69,17 @@ export function normalizeEvents(raw) {
       if (start && end && (start.endsWith('Z') !== end.endsWith('Z') || start >= end)) {
         throw new Error(`Invalid time range for ${id}`);
       }
-      return { id, name: text(item.name, 'event name'), url: item.link, start, end };
+      const image = optionalEventImage(item.image);
+      const heading = optionalHeading(item.heading);
+      return {
+        id,
+        name: text(item.name, 'event name'),
+        url: item.link,
+        start,
+        end,
+        ...(image ? { image } : {}),
+        ...(heading ? { heading } : {}),
+      };
     },
     (event) => event.id
   );

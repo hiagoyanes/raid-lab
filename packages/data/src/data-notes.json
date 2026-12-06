@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-29T01:49:03.434Z",
+  "generatedAt": "2026-12-06T03:34:37.804Z",
   "sources": {
-    "gameMaster": "file: packages/data/snapshots/game-master.json",
-    "released": "file: packages/data/snapshots/pvpoke.json",
-    "i18nPt": "file: packages/data/snapshots/i18n-pt.json"
+    "gameMaster": "https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json",
+    "released": "https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.json",
+    "i18nPt": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Texts/Latest%20APK/JSON/i18n_brazilianportuguese.json"
   },
   "derivedMoves": [
     {
@@ -395,6 +395,7 @@
     "VM_MOVE_TEMP_EVOLUTION_MEGA_V0015_POKEMON_BEEDRILL",
     "VM_MOVE_TEMP_EVOLUTION_MEGA_V0036_POKEMON_CLEFABLE",
     "VM_MOVE_TEMP_EVOLUTION_MEGA_V0071_POKEMON_VICTREEBEL",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0080_POKEMON_SLOWBRO",
     "VM_MOVE_TEMP_EVOLUTION_MEGA_V0121_POKEMON_STARMIE",
     "VM_MOVE_TEMP_EVOLUTION_MEGA_V0149_POKEMON_DRAGONITE",
     "VM_MOVE_TEMP_EVOLUTION_MEGA_V0227_POKEMON_SKARMORY",

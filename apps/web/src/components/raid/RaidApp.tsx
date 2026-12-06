@@ -418,22 +418,29 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
         )}
       </main>
 
-      {/* Consolidated Clean Footer (Database counts, Forms note, and Mechanics reference) */}
-      <footer className="mx-auto w-full max-w-[1360px] px-5 pb-10 pt-2 text-center space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
-        <p className="font-medium text-slate-600 dark:text-slate-300">
+      <footer className="mx-auto w-full max-w-[1360px] px-5 pb-10 pt-4 text-center space-y-1.5 text-xs md:text-sm text-[#435E61] dark:text-[#96B1B4]">
+        <p className="font-medium text-[#1A3538] dark:text-[#E8F3F4]">
           {t.footerMeta(POKEMON_LIST.length.toLocaleString(t.numberLocale), totalMovesCount)}
         </p>
-        <p>
-          {t.footerDataDate(
-            new Date(DATA_META.generatedAt).toLocaleDateString(t.numberLocale, { dateStyle: 'medium' })
-          )}
+        <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <span>
+            {t.footerDataDate(
+              new Date(DATA_META.generatedAt).toLocaleDateString(t.numberLocale, { dateStyle: 'medium' })
+            )}
+          </span>
+          {' · '}
+          <a
+            href="https://github.com/hiagoyanes/raid-lab/issues/new?template=sugestao.yml"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[#0A5C50] dark:text-[#2DD4BF] hover:underline"
+          >
+            {locale === 'pt' ? 'Feedback' : 'Feedback'}
+          </a>
           {privacyHref && (
             <>
               {' · '}
-              <a
-                href={privacyHref}
-                className="hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline"
-              >
+              <a href={privacyHref} className="hover:underline">
                 {t.privacyLink}
               </a>
             </>

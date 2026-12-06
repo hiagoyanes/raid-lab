@@ -121,7 +121,10 @@ export const FriendshipHeartIcon: React.FC<IconProps & { filled?: boolean }> = (
 const OFFICIAL_EGG_ASSET: Record<string, string> = {
   '1': '/assets/go/icons/raid-egg-t1.webp',
   '3': '/assets/go/icons/raid-egg-t3.webp',
+  '4': '/assets/go/icons/raid-egg-t4.webp',
   '5': '/assets/go/icons/raid-egg-t5.webp',
+  '6': '/assets/go/icons/raid-egg-t6.webp',
+  '7': '/assets/go/icons/raid-egg-t7.webp',
 };
 
 export const RaidEggIcon: React.FC<IconProps & { tier: string }> = ({ size = 18, tier, className = '' }) => {

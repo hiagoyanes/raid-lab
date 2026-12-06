@@ -49,7 +49,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     { id: 'home', href: `/${locale}/`, label: t.raidV2.navWeek },
     { id: 'raids', href: `/${locale}/raids`, label: t.portal.navRaids },
     { id: 'max', href: `/${locale}/max`, label: t.maxLab.nav },
-    { id: 'roi', href: `/${locale}/roi`, label: t.roi.navRoiBox },
   ] as const;
 
   const portalSecondary = [
@@ -90,7 +89,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                   key={item.id}
                   href={item.href}
                   aria-current={item.id === 'raids' ? 'page' : undefined}
-                  className={`rounded-[9px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
+                  className={`rounded-[9px] px-2.5 sm:px-3.5 py-1.5 text-xs md:text-[13px] font-semibold whitespace-nowrap transition-all ${
                     item.id === 'raids'
                       ? 'bg-white text-[#0E7C6B] shadow-xs dark:bg-[#111C1F] dark:text-[#2DD4BF]'
                       : 'text-[#435E61] hover:text-[#1A3538] dark:text-[#96B1B4] dark:hover:text-[#E8F3F4]'
@@ -107,7 +106,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 <a
                   key={item.id}
                   href={item.href}
-                  className="rounded-[9px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-[#435E61] hover:text-[#1A3538] dark:text-[#96B1B4] dark:hover:text-[#E8F3F4] transition-all"
+                  className="rounded-[9px] px-2.5 sm:px-3.5 py-1.5 text-xs md:text-[13px] font-semibold whitespace-nowrap text-[#435E61] hover:text-[#1A3538] dark:text-[#96B1B4] dark:hover:text-[#E8F3F4] transition-all"
                 >
                   {item.label}
                 </a>

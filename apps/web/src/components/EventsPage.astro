@@ -1,5 +1,5 @@
 ---
-import { getPokemonSpriteUrls } from '@raid-lab/data';
+import { getPokemonArtworkUrls } from '@raid-lab/data';
 import snapshot from '@raid-lab/data/live-events.json';
 import { recommendMegaForCandyXl, resolveRaidBossName, type Pokemon } from '@raid-lab/engine';
 import { localizePokemonName, TRANSLATIONS } from '@raid-lab/i18n';
@@ -64,7 +64,7 @@ function encodeSimHash(payload: Record<string, unknown>): string {
 const resolvedRaids = snapshot.raids.map((raid) => {
   const resolved = resolveRaidBossName(raid.name, raid.tier, raid.shiny);
   const p = resolved.pokemon;
-  const spriteUrl = p ? (getPokemonSpriteUrls(p.id)[0] ?? '') : '';
+  const spriteUrl = p ? (getPokemonArtworkUrls(p.id, p.dex)[0] ?? '') : '';
   const simHref = p
     ? `/${locale}/raids/${encodeSimHash({
         defenderId: p.id,
@@ -110,7 +110,7 @@ const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {megaRecommendations.map((rec) => {
                 const megaName = localizePokemonName(rec.mega.name, locale);
-                const megaSprite = getPokemonSpriteUrls(rec.mega.id)[0] ?? '';
+                const megaSprite = getPokemonArtworkUrls(rec.mega.id, rec.mega.dex)[0] ?? '';
                 return (
                   <a
                     href={`/${locale}/dex/${rec.mega.id}/`}
@@ -152,30 +152,75 @@ const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
         <section class="glass-panel min-w-0 p-4 sm:p-6" aria-labelledby="event-schedule-heading">
           <h2 id="event-schedule-heading" class="text-lg font-bold">{e.schedule}</h2>
           <p class="mt-4 text-sm" data-empty-schedule hidden>{e.empty}</p>
-          <ul class="mt-2 divide-y divide-slate-500/20">
+          <ul class="mt-3 space-y-2.5">
             {
-              events.map((event) => (
-                <li class="py-3" data-event-start={event.start ?? ''} data-event-end={event.end ?? ''}>
-                  <a href={event.url} class="break-words text-sm font-semibold underline decoration-sky-500/50 underline-offset-4">
-                    {event.name}
-                  </a>
-                  <span data-event-current hidden class="ml-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                    {e.ongoing}
-                  </span>
-                  <span data-event-upcoming hidden class="ml-2 text-xs text-slate-600 dark:text-slate-300">
-                    {e.upcoming}
-                  </span>
-                  <p class="mt-1 flex flex-wrap gap-x-2 text-xs tabular-nums text-slate-600 dark:text-slate-300">
-                    {event.start && (
-                      <span>{e.starts} <time datetime={event.start}>{defaultTime(event.start)}</time></span>
+              events.map((event) => {
+                const ev = event as typeof event & { image?: string; heading?: string };
+                return (
+                  <li
+                    class="go-tray flex flex-col sm:flex-row sm:items-center gap-3 p-3 transition-colors hover:border-[#0E7C6B]/40"
+                    data-event-start={ev.start ?? ''}
+                    data-event-end={ev.end ?? ''}
+                  >
+                    {ev.image && (
+                      <a href={ev.url} class="shrink-0 overflow-hidden rounded-[10px] border border-[#CFE0DD] dark:border-[#23383D]">
+                        <img
+                          src={ev.image}
+                          alt=""
+                          width="128"
+                          height="72"
+                          loading="lazy"
+                          decoding="async"
+                          referrerpolicy="no-referrer"
+                          class="h-[72px] w-full sm:w-32 object-cover"
+                        />
+                      </a>
                     )}
-                    {event.end && <span>{e.ends} <time datetime={event.end}>{defaultTime(event.end)}</time></span>}
-                    <span>
-                      {timeKind(event.start ?? event.end)}
-                    </span>
-                  </p>
-                </li>
-              ))
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        {ev.heading && (
+                          <span class="rounded-full bg-[#0E7C6B]/12 dark:bg-[#2DD4BF]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0A5C50] dark:text-[#2DD4BF]">
+                            {ev.heading}
+                          </span>
+                        )}
+                        <span
+                          data-event-current
+                          hidden
+                          class="rounded-full bg-emerald-600/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
+                        >
+                          {e.ongoing}
+                        </span>
+                        <span
+                          data-event-upcoming
+                          hidden
+                          class="text-[11px] font-semibold text-[#435E61] dark:text-[#96B1B4]"
+                        >
+                          {e.upcoming}
+                        </span>
+                      </div>
+                      <a
+                        href={ev.url}
+                        class="mt-1 block break-words text-sm md:text-[15px] font-bold text-[#1A3538] dark:text-[#E8F3F4] hover:text-[#0E7C6B] dark:hover:text-[#2DD4BF] transition-colors"
+                      >
+                        {ev.name}
+                      </a>
+                      <p class="mt-1 flex flex-wrap gap-x-2 text-xs tabular-nums text-[#435E61] dark:text-[#96B1B4]">
+                        {ev.start && (
+                          <span>
+                            {e.starts} <time datetime={ev.start}>{defaultTime(ev.start)}</time>
+                          </span>
+                        )}
+                        {ev.end && (
+                          <span>
+                            {e.ends} <time datetime={ev.end}>{defaultTime(ev.end)}</time>
+                          </span>
+                        )}
+                        <span>{timeKind(ev.start ?? ev.end)}</span>
+                      </p>
+                    </div>
+                  </li>
+                );
+              })
             }
           </ul>
           <p class="mt-4 text-xs">

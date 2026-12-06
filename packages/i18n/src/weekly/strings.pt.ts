@@ -1,4 +1,4 @@
-// Phase R6 Actionable Weekly Plan strings (pt-BR).
+// Phase R6 Actionable Weekly Plan & WhatsApp/Campfire Tactical Card Studio strings (pt-BR).
 export const weeklyStringsPT = {
   weekly: {
     planTitle: 'Plano da Semana',
@@ -9,6 +9,34 @@ export const weeklyStringsPT = {
       premium: 'Passe Premium / Doce GG',
       free_daily: 'Passe Gratuito Diário',
       dex_only: 'Só Pokédex / Brilhante',
+    },
+    studio: {
+      defaultEventTitle: 'Hora de Reide · Resumo Tático',
+      defaultFooter: 'Comunidade Pokémon GO · Campfire',
+      heading: (boss: string) => `String de Busca & Card WhatsApp — ${boss}`,
+      subtitle:
+        'Escolha o chefe abaixo para copiar a string exata dos melhores counters ou baixar um card vertical pronto para WhatsApp/Campfire.',
+      customizeBtn: 'Personalizar Card',
+      chooseBossAria: 'Escolher chefe',
+      countLabel: 'Qtd:',
+      levelLabel: 'Nível:',
+      shadowsToggle: 'Sombrosos',
+      eventTitleLabel: 'Título do Evento / Card',
+      footerLabel: 'Rodapé do Grupo / Campfire',
+      megaLabel: 'Mega p/ Doce GG (opcional)',
+      ruleLabel: 'Regra Tática de 1 Frase',
+      searchForBoss: (count: number, boss: string) => `String de Busca — Top ${count} contra ${boss}:`,
+      waBtn: 'Texto WhatsApp',
+      waCopied: 'Resumo Copiado!',
+      pngBtn: 'Card PNG (Stories)',
+      waWeaknesses: 'Fraquezas',
+      waMega: 'Mega p/ Doce GG',
+      waTip: 'Dica',
+      waSearch: 'String de Busca (cole no jogo)',
+      ruleShadow: 'Reide Sombrosa: use 8 Gemas Purificadas quando o chefe ficar enfurecido (60% PS).',
+      ruleSuperMega: 'Super Mega: quebre os escudos com Ataques Carregados rápidos antes de usar Party Power.',
+      ruleDoubleWeak: (types: string) => `Fraqueza dupla (2.56×): priorize ataques de ${types}!`,
+      ruleSingleWeak: (types: string) => `Foque em ataques de ${types} e ative Party Power em grupo.`,
     },
   },
 } as const;

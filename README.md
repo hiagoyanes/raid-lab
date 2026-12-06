@@ -5,7 +5,7 @@
 
 **[Open Raid Lab: raid-lab.pages.dev](https://raid-lab.pages.dev/)** · [Leia em português](README.pt-BR.md)
 
-A bilingual (`pt-BR` & `en`), ad-free Pokémon GO ecosystem: **Raid DPS/TDO Simulator**, **Web Worker Top Counters**, **Zero-JS Static Pokédex (`1,754` species per language)**, **Moves & Type Chart**, and a **Tools Workbench** (**PvP Ranker**, **Official Search Strings**, **Power-Up Cost Calculator**, and local **IV Vision** screenshot reader).
+A bilingual (`pt-BR` & `en`), ad-free, zero-login Pokémon GO tactical workbench built with the **GO-Tactile Clean** design system: **Calibrated Raid Simulator (Lv 1–53 Mega Lv 4 + Monte Carlo)**, **Web Worker Top Counters**, **Editable WhatsApp/Campfire/Stories Tactical Card & Search String Studio**, **Base-Grouped Static Pokédex (`3,500+` pages)**, **LeekDuck-style Live Events Board**, **Max Battle Lab**, and a **Tools Workbench** (**PvP Ranker**, **ROI Investment Planner**, **Search Strings**, **Power-Up Calculator**, and local **IV Vision**).
 
 ![The Raid Lab simulator: Mega Rayquaza against Giratina (Origin)](docs/images/desktop.webp)
 
@@ -17,14 +17,11 @@ The engineering goal is to demonstrate end-to-end AI-assisted software craftsman
 
 ## Delivered Modules
 
-- **Raid Simulator (`/pt/raids`, `/en/raids`):** Per-matchup DPS, TDO, estimated time to win, and recommended trainers across best / average / worst boss moveset scenarios; weather, Mega/Primal ally boosts, friendship, Party Power, Shadow raids, dodging, and raid tiers up to Tier 7 (Super Mega); Saved Team with local Poke Genie CSV import (including `Charge Move 2`); Moveset Ranking; Side-by-Side Comparison; and a transparent `"How we calculate"` methodology tab.
-- **Top Counters (Web Worker):** Ranks every released/unreleased species off the main thread by DPS, TDO, or balanced Effective Rating (`ER`) at level 40 or 50.
-- **Static Pokédex & Reference (`/dex`, `/dex/[id]`, `/moves`, `/types`):** 3,508 pre-rendered static species pages (`pt-BR` and `en`, `0 KB` client game JSON) with 100% IV CP tables, defensive weaknesses, official Brazilian Portuguese APK move names, legacy badges, and 1-click Raid Simulator deep links; plus searchable Moves catalog and dual-type effectiveness analyzer.
-- **Tools Workbench (`/pt/tools`, `/en/tools`):**
-  - **PvP Stat Product Ranker:** Evaluates all 4,096 IV spreads for Great (`1500`), Ultra (`2500`), and Master leagues with wild/trade/raid/lucky IV floors.
-  - **Search String Builder:** Generates official `pt-BR` and `en` in-game Pokémon GO filter strings.
-  - **Power-Up Calculator:** Exact Stardust, Candy, and XL Candy costs across Normal, Shadow, Lucky, and Purified variants (`Lv. 1–50`).
-  - **IV Vision (Beta):** 100% local offscreen-Canvas appraisal bar reader (screenshots never leave the browser).
+- **Weekly Tactical Hub & WhatsApp/Campfire Card Studio (`/pt/`, `/en/`):** Active high-tier Raid Bosses with Free vs. Premium Pass verdicts, Mega Candy XL optimizer, and an editable **1-click Vertical PNG Card (1080×1920)** & **WhatsApp/Campfire Search String Generator** per boss.
+- **Calibrated Raid Simulator (`/pt/raids`, `/en/raids`):** 12-column desktop split workbench with sticky above-the-fold verdict, calibrated eDPS/DPS/TDO/TTW math v2 (pinned against GO Hub / Pokebattler benchmarks), Monte Carlo win-rate worker, Lv 1–51 (Best Buddy) and **Lv 53 (Mega Level 4)** support, Party Power, Shadow & Super Mega protocols, floating Quick Pokédex modal, and local Poke Genie CSV import.
+- **Top Counters (Web Worker):** Ranks every released/unreleased species off the main thread with official Pokémon GO circular type emblems, segmented `EnergyBarIndicator` charge bars, and proportional `%` performance bars.
+- **Base-Grouped Static Pokédex & Live Events (`/dex`, `/events`, `/max`, `/moves`, `/types`):** 3,500+ pre-rendered static pages (`0 KB` client game JSON), base-species Pokédex grid with `+N forms` links, LeekDuck-style event banners with local wall-time countdowns, and Max Battle damage studio.
+- **Tools Workbench (`/pt/tools`, `/en/tools`):** PvP Stat Product Ranker (4,096 spreads + IV floors), Stardust/Candy XL ROI Investment Planner, Official Search String Builder, Power-Up Calculator, and 100% local Canvas IV Vision.
 
 <p align="center"><img src="docs/images/counters.webp" alt="Top Counters ranking against Giratina (Origin)" width="70%"> <img src="docs/images/mobile.webp" alt="The simulator on a phone" width="24%"></p>
 
@@ -37,7 +34,7 @@ flowchart LR
   ETL["Game Master + PvPoke + APK pt-BR"] -- "pnpm run data (Write-Audit-Publish)" --> DATA["@raid-lab/data<br/>JSON + snapshots"]
   DATA --> ENGINE["@raid-lab/engine<br/>Pure PvE, PvP, Power-Up & Search math"]
   ENGINE --> I18N["@raid-lab/i18n<br/>Official pt-BR & en terms"]
-  I18N --> UI["@raid-lab/ui<br/>Apple Frosted Glass + SVG icons"]
+  I18N --> UI["@raid-lab/ui<br/>GO-Tactile Clean + Official GO Icons"]
   UI --> WEB["apps/web (Astro 6 + React 19 Islands + Tailwind 4)"]
 ```
 

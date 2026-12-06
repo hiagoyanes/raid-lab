@@ -1,4 +1,4 @@
-// Phase R6 Actionable Weekly Plan strings (en).
+// Phase R6 Actionable Weekly Plan & WhatsApp/Campfire Tactical Card Studio strings (en).
 export const weeklyStringsEN = {
   weekly: {
     planTitle: 'This Week’s Plan',
@@ -9,6 +9,34 @@ export const weeklyStringsEN = {
       premium: 'Premium Pass / XL Farm',
       free_daily: 'Free Daily Pass',
       dex_only: 'Dex / Shiny Only',
+    },
+    studio: {
+      defaultEventTitle: 'Raid Hour · Tactical Brief',
+      defaultFooter: 'Pokémon GO Community · Campfire',
+      heading: (boss: string) => `Search String & WhatsApp Card — ${boss}`,
+      subtitle:
+        'Pick a boss below to copy its exact top-counter search string or download a vertical card ready for WhatsApp/Campfire.',
+      customizeBtn: 'Customize Card',
+      chooseBossAria: 'Choose boss',
+      countLabel: 'Count:',
+      levelLabel: 'Level:',
+      shadowsToggle: 'Shadows',
+      eventTitleLabel: 'Event / Card Title',
+      footerLabel: 'Group / Campfire Footer',
+      megaLabel: 'Mega for Candy XL (optional)',
+      ruleLabel: '1-Line Tactical Rule',
+      searchForBoss: (count: number, boss: string) => `Search String — Top ${count} vs ${boss}:`,
+      waBtn: 'WhatsApp Text',
+      waCopied: 'Brief Copied!',
+      pngBtn: 'PNG Card (Stories)',
+      waWeaknesses: 'Weaknesses',
+      waMega: 'Mega for Candy XL',
+      waTip: 'Tip',
+      waSearch: 'In-Game Search String',
+      ruleShadow: 'Shadow Raid: use 8 Purified Gems when the boss enrages at 60% HP.',
+      ruleSuperMega: 'Super Mega: break shields with fast Charged Attacks before unleashing Party Power.',
+      ruleDoubleWeak: (types: string) => `Double weakness (2.56×): prioritize ${types} attacks!`,
+      ruleSingleWeak: (types: string) => `Focus on ${types} attacks and activate Party Power in groups.`,
     },
   },
 } as const;

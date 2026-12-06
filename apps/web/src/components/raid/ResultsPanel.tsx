@@ -9,7 +9,8 @@ import {
   TRANSLATIONS,
   type Locale,
 } from '@raid-lab/i18n';
-import { EnergyBarIndicator, FieldLabel, PokemonIcon, TypeIcon } from '@raid-lab/ui';
+import { EnergyBarIndicator, FieldLabel, TypeIcon } from '@raid-lab/ui';
+import { ClickablePokemonAvatar } from '../ClickablePokemonAvatar';
 import { RaidClockBar } from './RaidClockBar';
 import { useMonteCarloWorker } from './useMonteCarloWorker';
 import { MonteCarloSummaryCard } from './MonteCarloSummaryCard';
@@ -49,11 +50,12 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="go-tray flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-2xl p-1.5">
-            <PokemonIcon
+            <ClickablePokemonAvatar
               pokemonId={result.attacker.id}
               name={attackerName}
               primaryType={result.attacker.types[0]}
               size={64}
+              locale={locale}
               isShadow={config.atkShadow}
             />
           </div>
@@ -82,11 +84,12 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
             </div>
           </div>
           <div className="go-tray hidden sm:flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-2xl p-1.5">
-            <PokemonIcon
+            <ClickablePokemonAvatar
               pokemonId={result.defender.id}
               name={defenderName}
               primaryType={result.defender.types[0]}
               size={64}
+              locale={locale}
               isShadow={config.bossShadow}
             />
           </div>

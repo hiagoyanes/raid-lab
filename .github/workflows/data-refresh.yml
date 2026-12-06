@@ -1,10 +1,10 @@
 name: Refresh game data
 
-# Every Monday, rebuild pokemon.json, moves.json and moves-pt.json from the
+# Every day at 09:00 UTC, rebuild pokemon.json, moves.json and moves-pt.json from the
 # latest game master, PvPoke and APK pt-BR texts, opening a PR when anything changed.
 on:
   schedule:
-    - cron: '0 9 * * 1'
+    - cron: '0 9 * * *'
   workflow_dispatch:
 
 permissions:
