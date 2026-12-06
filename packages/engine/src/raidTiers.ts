@@ -58,8 +58,10 @@ export const BATTLE = {
   avgLifeOverheadSeconds: ((6 - 1) * 1 + 10) / 6,
   /** Total party Fast Attacks required to charge Party Power (community-measured: 18 total). */
   partyPowerFastMoves: 18,
-  /** Shadow Raid Enrage parameters (community-measured: triggers at <= 60% HP until 8 Purified Gems). */
+  /** Shadow Raid Enrage parameters (community-measured: triggers at <= 60% HP until 15% HP or 8 Purified Gems). */
   shadowEnrageHpFraction: 0.6,
+  /** Shadow Raid Enrage automatically ends when the boss reaches 15% HP (community-measured). */
+  shadowEnrageEndHpFraction: 0.15,
   shadowEnrageAtkMult: 1.8,
   shadowEnrageDefMult: 3.0,
   shadowPurifiedGemsRequired: 8,

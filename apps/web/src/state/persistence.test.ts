@@ -76,8 +76,15 @@ describe('URL hash', () => {
     expect(configToHash(defaults, defaults)).toBe('');
   });
 
-  it('round-trips a changed config', () => {
-    const changed = { ...defaults, weather: 'cloudy' as const, atkLevel: 50, attackerId: 'lucario' };
+  it('round-trips a changed config including bossShadowSubdued', () => {
+    const changed = {
+      ...defaults,
+      weather: 'cloudy' as const,
+      atkLevel: 50,
+      attackerId: 'lucario',
+      bossShadow: true,
+      bossShadowSubdued: true,
+    };
     const hash = configToHash(changed, defaults);
     expect(hash.startsWith('#s=')).toBe(true);
     expect(configFromHash(hash, defaults)).toEqual(changed);

@@ -18,6 +18,7 @@ export function machampVsTyranitar(patch: Partial<BattleConfig> = {}): BattleCon
     defFastId: 'BITE',
     defChargedId: 'CRUNCH',
     bossShadow: false,
+    bossShadowSubdued: false,
     raidTier: '5',
     customHp: 25000,
     weather: 'none',

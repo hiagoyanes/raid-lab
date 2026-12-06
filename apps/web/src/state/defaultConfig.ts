@@ -20,6 +20,7 @@ function createInitialConfig(): BattleConfig {
     defFastId: 'SHADOW_CLAW',
     defChargedId: 'SHADOW_BALL',
     bossShadow: false,
+    bossShadowSubdued: false,
     raidTier: '5',
     customHp: 25000,
     weather: 'none',

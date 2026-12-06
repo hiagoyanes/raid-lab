@@ -122,6 +122,12 @@ const MOVE_ID_ALIASES = {
   PYROBALL: 'PYRO_BALL',
 };
 
+// VFX names on VM_MOVE_TEMP_EVOLUTION_MEGA_* templates that differ from base move ids.
+const MEGA_VFX_ALIASES = {
+  myst_fire: 'MYSTICAL_FIRE',
+  futuresight: 'FUTURE_SIGHT',
+};
+
 // Display names the title-cased id gets wrong.
 const MOVE_NAME_OVERRIDES = {
   X_SCISSOR: 'X-Scissor',
@@ -259,8 +265,9 @@ async function main() {
   for (const { templateId, data } of gm) {
     const s = data.moveSettings;
     if (!s) continue;
-    // Max moves (VN_BM_*) and Mega-only signature moves (VM_MOVE_*) are not
-    // part of a normal raid moveset.
+    // Max moves (VN_BM_*) are not part of a normal raid moveset; Mega signature
+    // Plus moves (VM_MOVE_TEMP_EVOLUTION_MEGA_*) are ingested in the second pass below.
+    if (templateId.startsWith('VM_MOVE_TEMP_EVOLUTION_MEGA_')) continue;
     const m = templateId.match(/^V(\d{4})_MOVE_(.+)$/);
     if (!m) {
       notes.skippedMoves.push(templateId);
@@ -292,6 +299,39 @@ async function main() {
       damageWindowStart: s.damageWindowStartMs != null ? s.damageWindowStartMs / 1000 : null,
       damageWindowEnd: s.damageWindowEndMs != null ? s.damageWindowEndMs / 1000 : null,
       category: isFast ? 'fast' : 'charged',
+    });
+  }
+
+  // Second pass: ingest Mega Evolution signature Plus moves (VM_MOVE_TEMP_EVOLUTION_MEGA_*).
+  for (const { templateId, data } of gm) {
+    const s = data.moveSettings;
+    if (!s || !templateId.startsWith('VM_MOVE_TEMP_EVOLUTION_MEGA_')) continue;
+    const rawVfx = typeof s.vfxName === 'string' && s.vfxName ? s.vfxName : '';
+    const baseMoveId = MEGA_VFX_ALIASES[rawVfx] ?? (rawVfx ? rawVfx.toUpperCase() : s.movementId);
+    let id = `${baseMoveId}_PLUS`;
+    const power = s.power ?? 0;
+    const energy = Math.abs(s.energyDelta ?? 100);
+    const duration = s.durationMs / 1000;
+    const type = gmType(s.pokemonType);
+    const existing = moves.get(id);
+    if (existing && (existing.power !== power || existing.duration !== duration || existing.type !== type)) {
+      const speciesMatch = templateId.match(/POKEMON_(.+)$/);
+      const suffix = speciesMatch ? speciesMatch[1] : String(s.movementId);
+      id = `${baseMoveId}_PLUS_${suffix}`;
+    }
+    gmMoveToAppId.set(s.movementId, id);
+    const baseMove = moves.get(baseMoveId);
+    if (movesPt[baseMoveId]) movesPt[id] = `${movesPt[baseMoveId]}+`;
+    moves.set(id, {
+      id,
+      name: oldMoveName.get(id) ?? (baseMove ? `${baseMove.name}+` : moveName(id)),
+      type,
+      power,
+      energy,
+      duration,
+      damageWindowStart: s.damageWindowStartMs != null ? s.damageWindowStartMs / 1000 : null,
+      damageWindowEnd: s.damageWindowEndMs != null ? s.damageWindowEndMs / 1000 : null,
+      category: 'charged',
     });
   }
 
@@ -431,6 +471,7 @@ async function main() {
 
   const out = new Map();
   const usedGmKeys = new Set();
+  const baseGmSettings = new Map(); // plain non-mega, non-shadow id -> GM pokemonSettings
 
   const released = (id) => {
     const p = pvpokeById.get(id);
@@ -461,6 +502,11 @@ async function main() {
   const megaFromGm = (baseEntry, s, suffix, id) => {
     const evo = (s.tempEvoOverrides ?? []).find((e) => MEGA_SUFFIX[e.tempEvoId] === suffix);
     if (!evo?.stats) return null;
+    const specialMoveId = evo.specialMove ? resolveMove(evo.specialMove, id) : null;
+    const charged =
+      specialMoveId && !baseEntry.charged.includes(specialMoveId)
+        ? [...baseEntry.charged, specialMoveId]
+        : baseEntry.charged;
     return {
       ...baseEntry,
       id,
@@ -470,6 +516,7 @@ async function main() {
       atk: evo.stats.baseAttack,
       def: evo.stats.baseDefense,
       sta: evo.stats.baseStamina,
+      charged,
       released: released(id),
     };
   };
@@ -560,7 +607,10 @@ async function main() {
       mergePvpokeMoves(base, pvpokeById.get(baseId) ?? p);
       if (megaSuffix) entry = megaFromGm(base, s, megaSuffix, id);
       else if (shadow) entry = { ...base, id, name: nameFor(id, `${base.name} (Shadow)`), released: released(id) };
-      else entry = base;
+      else {
+        entry = base;
+        baseGmSettings.set(id, s);
+      }
       if (entry && !megaSuffix) markSeen(gmSpeciesOf.get(key), entry);
     }
     out.set(id, entry ?? fromPvpoke(p));
@@ -605,6 +655,22 @@ async function main() {
         if (m) out.set(mid, m);
       }
     }
+  }
+
+  // Emit Shadow forms present in the Game Master that PvPoke has not listed yet
+  // (e.g. thundurus_therian_shadow). `released()` marks them unreleased until PvPoke lists them.
+  for (const [id, s] of baseGmSettings) {
+    if (!s.shadow) continue;
+    const shadowId = `${id}_shadow`;
+    if (out.has(shadowId)) continue;
+    const baseEntry = out.get(id);
+    if (!baseEntry) continue;
+    out.set(shadowId, {
+      ...baseEntry,
+      id: shadowId,
+      name: nameFor(shadowId, `${baseEntry.name} (Shadow)`),
+      released: released(shadowId),
+    });
   }
   const resolveEvoTargetId = (evoPid, evoForm, isShadowEntry) => {
     const base = speciesSlug(evoPid);

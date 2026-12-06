@@ -27,6 +27,7 @@ interface TopCountersPanelProps {
   config: BattleConfig;
   locale: Locale;
   onSelectDefender: (pokemon: Pokemon) => void;
+  onChangeConfig?: (patch: Partial<BattleConfig>) => void;
   onUseCounter: (entry: TopCounterEntry, counterLevel: number) => void;
   onSaveCounterToTeam: (entry: TopCounterEntry, counterLevel: number) => void;
 }
@@ -84,6 +85,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
   config,
   locale,
   onSelectDefender,
+  onChangeConfig,
   onUseCounter,
   onSaveCounterToTeam,
 }) => {
@@ -153,6 +155,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
         config={config}
         locale={locale}
         onSelectDefender={onSelectDefender}
+        onChange={onChangeConfig}
       />
 
       {/* Main Ranked Counters Glass Panel */}
