@@ -11,7 +11,7 @@
     "@raid-lab/data": "workspace:*",
     "@raid-lab/engine": "workspace:*",
     "@raid-lab/i18n": "workspace:*",
-    "lucide-react": "^1.79.0",
+    "lucide-react": "^1.87.0",
     "react": "^19.0.1"
   }
 }
