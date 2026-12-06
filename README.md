@@ -39,7 +39,7 @@ flowchart LR
 ```
 
 - **Strict Package DAG (`ADR-003`):** Enforced mechanically by `scripts/check-architecture.mjs` (`data -> engine -> i18n -> ui -> web`). `@raid-lab/engine` has zero React, DOM, storage, or network imports.
-- **Quality Gates:** TypeScript 7 (`strict`), `oxlint --deny-warnings`, Prettier, Vitest with V8 coverage (`>= 95%` lines/statements/functions on engine & state), and Playwright Chromium E2E against the production preview.
+- **Quality Gates:** TypeScript 7 (`strict`), `oxlint --deny-warnings`, Prettier, Vitest with V8 coverage (`>= 95%` lines/statements/functions on engine & state; 216 tests), 3,533 static Astro pages + CSP build gate, and Playwright Chromium E2E + `@axe-core/playwright` WCAG 2.2 AA auditing against the production preview.
 
 ## Getting Started
 
@@ -63,13 +63,16 @@ pnpm run dev      # http://localhost:4321
 | `pnpm test` / `pnpm run test:coverage` | Run Vitest unit & invariant suites (with `>= 95%` coverage gate) |
 | `pnpm run test:e2e` | Run Playwright headless E2E suite against built preview |
 | `pnpm run check` | Full local/CI pre-merge gate (`lint` + `format:check` + `test:coverage` + `build`) |
-| `pnpm run data` | Refresh game data from upstream mirrors (`--offline` for snapshots; `--dry-run` to audit without writing) |
+| `pnpm run data` | Refresh game data from upstream mirrors (`364` moves, `1,754` Pokémon; `--offline` for snapshots; `--dry-run` to audit without writing) |
+| `node packages/data/scripts/build-events.mjs` | Refresh LeekDuck/ScrapedDuck event banners and active raid rotation (`--offline` or `--dry-run`) |
 
 To remove a local checkout cleanly, delete the cloned directory (and optionally clear `raidlab_*` keys in browser `localStorage` for `localhost`).
 
 ## Documentation
 
 - [AGENTS.md](AGENTS.md): Operational constitution and unified authority contract (Master Guide v2.1.1)
+- [PRODUCT.md](PRODUCT.md): Product mission, core surfaces, and zero-login principles
+- [DESIGN.md](DESIGN.md): `GO-Tactile Clean` design system, WCAG 2.2 AA tokens, and Pokémon GO-native UI contracts
 - [docs/PROJECT.md](docs/PROJECT.md): Project charter, risk triage, domain glossary, and topology
 - [docs/DECISIONS.md](docs/DECISIONS.md) & [docs/decisions/](docs/decisions/README.md): Architectural Decision Records (One-Way Doors) and topic details
 - [docs/PROGRESS.md](docs/PROGRESS.md): Integration status and deferred verification

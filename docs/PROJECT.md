@@ -37,12 +37,13 @@ Canonical project reference (`docs/PROJECT.md`), maintained in sync with the cod
   - *Secondary:* Technical reviewers and engineers inspecting the open-source AI-assisted engineering architecture.
   - *Operator:* Single maintainer (Hiago Yanes) reviewing automated data/editorial PRs.
   - *External Data Sources (build-time only):* Game Master mirrors (`alexelgt/game_masters`, `PokeMiners/game_masters`), `PvPoke`, and `PokeMiners/pogo_assets` APK localizations/sprites.
-- **Current Scope (Delivered through Phase 4):**
-  - **Raid Simulator (`/pt/raids`, `/en/raids`):** DPS, TDO, TTW, recommended trainers, best/average/worst boss moveset scenarios, Web Worker Top Counters, Saved Team with Poke Genie CSV import (including `Charge Move 2`), Moveset Ranking, Side-by-Side Comparison, and transparent methodology tab.
-  - **Live Zero-JS Database (`/dex`, `/dex/[id]`, `/moves`, `/types`):** 1,754 static species pages per language (3,508 species pages total), 100% IV CP tables, defensive type effectiveness, official `pt-BR` move names, legacy move tags, and 1-click simulation deep links.
-  - **Tools Workbench (`/pt/tools`, `/en/tools`):** PvP Stat Product Ranker (Great/Ultra/Master), Official `pt-BR`/`en` Search String Builder, Stardust/Candy/XL Power-Up Calculator, and local Canvas `IV Vision` appraisal bar reader.
-  - **Live Events & Max Lab (`/events`, `/max`):** Validated ScrapedDuck event schedule and 48h raid rotation with official fallback; deterministic 3-Pokémon Max Battle phase damage comparator and solo battle estimator.
-  - **Guides, Weekly Digest & Engineering Showcase (`/guides`, `/engineering`):** Build-time MDX guides backed by `@raid-lab/engine`, bilingual architecture case study, and automated weekly editorial digest draft PRs.
+- **Current Scope (Delivered through Strategic Pivot R0–R6 & GO-Tactile Clean, PRs #13–#16):**
+  - **Weekly Tactical Hub & WhatsApp/Campfire Card Studio (`/pt/`, `/en/`):** Active high-tier raid bosses with Free vs. Premium Pass verdicts, Mega Candy XL optimizer, and an editable per-boss Search String & vertical PNG Card (`1080×1920`) generator for WhatsApp/Campfire/Stories.
+  - **Raid Simulator v2 (`/pt/raids`, `/en/raids`):** 12-column desktop split workbench with sticky above-the-fold verdict, calibrated `eDPS`/DPS/TDO/TTW math, seeded Monte Carlo Web Worker, Lv 1–51 (Best Buddy) and **Lv 53 (Mega Level 4)** support, Web Worker Top Counters with official GO circular type icons and `EnergyBarIndicator`, floating Quick Pokédex modal, Shareable Lobby Planner (`#l=`), Saved Team with Poke Genie CSV import (`Charge Move 2`), Moveset Ranking, Side-by-Side Comparison, and transparent methodology tab.
+  - **Base-Grouped Static Pokédex & Reference (`/dex`, `/dex/[id]`, `/moves`, `/types`):** 1,754 static species pages per language (3,508 species pages total, `0 KB` client JSON), base-species grouped Pokédex grid with `+N forms` badges, connected Evolution/Form/Mega trees, 100% IV CP tables, official `pt-BR` APK move names, and 1-click simulation deep links.
+  - **Tools Workbench (`/pt/tools`, `/en/tools` & `/roi`):** PvP Stat Product Ranker (Great/Ultra/Master), Stardust/Candy XL/Elite TM Investment ROI Planner, Official `pt-BR`/`en` Search String Builder, Power-Up Calculator, and local Canvas `IV Vision`.
+  - **Live Events & Max Lab (`/events`, `/max`):** Validated ScrapedDuck/LeekDuck event schedule with banner thumbnails and category pills, 48h raid rotation with official fallback, and Max Battle Tactical Studio (3-role rotation, 0.5s charger audit, Dmax→Gmax future-proofing, MP cost ROI).
+  - **Guides, Weekly Digest & Engineering Showcase (`/guides`, `/engineering`):** Build-time MDX guides backed by `@raid-lab/engine`, bilingual architecture case study, offline-first field PWA, and automated daily data / weekly digest PRs.
 - **Explicit Anti-Scope (Out of Scope Now):**
   - No mandatory login, accounts, monetization, ads, paywalls, billing, or third-party tracking cookies.
   - No Niantic/PTC account login, mobile screen overlays, game traffic interception, or spoofing utilities.
@@ -66,7 +67,7 @@ Canonical project reference (`docs/PROJECT.md`), maintained in sync with the cod
 ### Units & Temporal Semantics
 - **Durations & Raid Clocks:** Stored and computed in **seconds (`number`)** inside `@raid-lab/engine` (converted from Game Master `*Ms` fields once in `build-data.mjs`).
 - **Timestamps:** Build/refresh instants (`generatedAt`) use ISO-8601 **UTC** (`YYYY-MM-DDTHH:mm:ss.sssZ`). Future Phase 3 local-time events (`10:00–20:00` local) will distinguish floating local wall-clock times from global UTC instants (`D3.03`).
-- **Exact Quantities:** IVs (`0..15`), CP (`>= 10`), Stardust, Candy, and XL Candy are exact integers; levels step by `0.5` in `[1.0, 51.0]`.
+- **Exact Quantities:** IVs (`0..15`), CP (`>= 10`), Stardust, Candy, and XL Candy are exact integers; levels step by `0.5` in `[1.0, 51.0]` for standard Pokémon and up to `53.0` for Mega Level 4 (`MAX_MEGA_LEVEL = 53`).
 
 ### Measurable Non-Functional Targets
 - **Engine & State Test Coverage:** `>= 95%` statements, lines, and functions; `>= 85%` branches (`vitest.config.ts`).
@@ -86,7 +87,7 @@ raid-lab/
 │   ├── data/               # Game Master, PvPoke, APK pt-BR texts, sprites, snapshots & ETL scripts
 │   ├── engine/             # Pure deterministic math (PvE raid model, PvP rank, Power-Up, Search Strings)
 │   ├── i18n/               # Bilingual UI dictionaries (pt-BR & en), move/species localization & method prose
-│   └── ui/                 # Apple Frosted Glass design system, accessible controls & SVG game/type icons
+│   └── ui/                 # GO-Tactile Clean design system (DESIGN.md), accessible controls & official GO icons
 ├── e2e/                    # Playwright headless smoke & integration suite against built preview
 ├── scripts/                # Repo-wide mechanical fitness functions (`check-architecture.mjs`)
 └── docs/                   # Living documentation (`PROJECT.md`, `PROGRESS.md`, `DECISIONS.md`, `decisions/`)
@@ -96,6 +97,8 @@ raid-lab/
 |---|---|---|
 | Executable build/lint/test commands | Root `package.json` | `AGENTS.md`, `.github/workflows/ci.yml` |
 | Operational agent rules & authority contract | `AGENTS.md` | `CLAUDE.md`, `GEMINI.md` (`@AGENTS.md`) |
+| Product mission & core surfaces | `PRODUCT.md` | Design reviews, roadmap |
+| Visual system, WCAG 2.2 AA tokens & UI contracts | `DESIGN.md` | `packages/ui/src/styles/glass.css`, PR reviews |
 | Vision, scope, glossary & architecture | `docs/PROJECT.md` | PRs, onboarding |
 | Integration status and deferred verification | `docs/PROGRESS.md` | Session start/end |
 | Architectural & one-way-door decisions | `docs/DECISIONS.md` (+ topic details in `docs/decisions/`) | Code comments, PR reviews |

@@ -4,7 +4,7 @@ All of this lives in `packages/engine/src/` (the battle model itself is `battleM
 
 ## Stats
 
-- **CP multiplier (CPM):** the official table in half-level steps from 1 to 51. Whole levels come from the game master (`PLAYER_LEVEL_SETTINGS`); half levels use the game's rule `sqrt((a² + b²) / 2)`. `getCPM` snaps to the nearest half level and clamps to 1..51.
+- **CP multiplier (CPM):** the official table in half-level steps from `1` to `51` for standard Pokémon (Best Buddy) and `51.5` to `53` (`MAX_MEGA_LEVEL = 53`, CPM `0.8553`) for Mega Level 4 Pokémon. Whole levels come from the game master (`PLAYER_LEVEL_SETTINGS`); half levels use the game's rule `sqrt((a² + b²) / 2)`. `getCPM` snaps to the nearest half level and clamps to `1..53` (the UI clamps non-Mega attackers to `<= 51`).
 - **Attacker:** `atk = (base + IV) × CPM`, same for def; HP is `floor((base sta + IV) × CPM)`.
 - **Shadow attacker:** atk × 1.2, def × 0.8333333 (`BATTLE_SETTINGS.shadowPokemon*`).
 - **Boss:** base stats + 15 IVs, times the tier's boss CPM. A shadow boss gets atk × 1.2.

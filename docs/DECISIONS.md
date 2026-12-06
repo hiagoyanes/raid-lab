@@ -35,7 +35,7 @@ Canonical index of **One-Way Doors** and intentional `[SHOULD]` deviations (`D3.
 - **Review Trigger:** When Phase 5 introduces optional cloud sync and forum embeds, version any persisted cloud schema with Drizzle migrations while keeping `#s=` backwards-compatible.
 
 ## ADR-006 — Apple Frosted Glass Visual System, Brand Mark & Official `pt-BR` Terms
-- **Date:** 2026-11-28 · **Status:** Accepted · **Details:** [visual-identity.md](decisions/visual-identity.md), [ui-conventions.md](decisions/ui-conventions.md)
+- **Date:** 2026-11-28 · **Status:** Superseded by ADR-010 (2026-12-05) for glass surfaces; `BrandPokeballIcon` & `pt-BR` glossary retained · **Details:** [visual-identity.md](decisions/visual-identity.md), [ui-conventions.md](decisions/ui-conventions.md)
 - **Decision:** Maintain the luminous Apple Frosted Glass palette (`Plus Jakarta Sans` + `JetBrains Mono` with `tabular-nums`), keep `BrandPokeballIcon` per owner decision (2026-11-28), forbid field/header captions in favor of `InfoTip` bubbles, and enforce official Brazilian Portuguese Pokémon GO terminology mechanically.
 - **Why:** High information clarity on phone screens without visual clutter or generic AI-slop styling.
 - **Review Trigger:** Phase 3 `Max Lab` introduces a dedicated Crimson/Magenta accent (`#f43f5e` / `#d946ef`) on top of the same Frosted Glass primitives to distinguish 3-Pokémon Max squads from 6-Pokémon Raid teams.
@@ -46,14 +46,26 @@ Canonical index of **One-Way Doors** and intentional `[SHOULD]` deviations (`D3.
 - **Why:** Aligns Raid Lab numbers with DialgaDex (`eDPS`) and Pokébattler (`Estimator`) while keeping shared `#s=` links 100% reproducible (`Overlay G`) and zero-backend (`P1`).
 - **Review Trigger:** Re-calibrate constants whenever Niantic/Scopely changes Raid turn duration, Party Power charge counts, or Shadow/Super Mega raid parameters.
 
-## ADR-008 — Two-Tier Visual Asset Architecture (Trimmed Local Sprites + HD Official Artwork)
-- **Date:** 2026-12-04 · **Status:** Accepted (Scheduled for Phase R2)
-- **Decision:** Keep trimmed `160×160` WebP sprites locally in `apps/web/public/sprites/` for dense lists/pickers/offline use, and load high-resolution Official Artwork (PokeAPI CDN with instant local fallback) for hero showcases (`/dex/[id]`, boss headers, share cards).
+## ADR-008 — Two-Tier Visual Asset Architecture (Local Sprites + HD Official Artwork + Official GO Icons)
+- **Date:** 2026-12-04 · **Status:** Accepted & Implemented (PRs #13, #14, #16)
+- **Decision:** Default `<PokemonIcon>` and hero showcases to HD Official Artwork (PokeAPI CDN with Showdown HOME + local WebP fallback), upgrade unmapped Legends Z-A Mega local sprites to `256×256` WebP in `apps/web/public/sprites/`, and bundle 18 official circular Pokémon GO type emblems (`apps/web/public/assets/go/types/*.webp`), colorful Best Buddy ribbon, and real T1/T3/T4/T5/T6/T7 raid egg WebP assets.
 - **Why:** Delivers PokémonDB/official Pokédex visual clarity without bloating the Git repository by 40–100 MB or adding paid storage.
 - **Review Trigger:** Mirror artworks to a dedicated Cloudflare R2 bucket (`$0` free tier) if upstream GitHub CDN latency or rate limits ever degrade field performance.
 
-## ADR-009 — 5-Pillar Tactical Navigation Preserving Legacy SEO Routes
-- **Date:** 2026-12-04 · **Status:** Accepted
-- **Decision:** Consolidate `PortalHeader.astro` from 7 encyclopedia-heavy links to 5 tactical pillars (`This Week`, `Raids`, `Max Battles`, `Tools`, and a zero-JS `<details>` `Database` menu grouping `Pokédex`, `Moves`, `Types`, and `Events`), while keeping every existing route URL alive.
-- **Why:** Centers navigation on player decisions (what to raid, invest in, and run this week) without breaking SEO slugs, bookmarks, or E2E routes.
-- **Review Trigger:** Promote `ROI & Box` to its own dedicated `/roi` route in Phase R4 once the Investment ROI planner is shipped.
+## ADR-009 — Streamlined Tactical Navigation Preserving Legacy SEO Routes
+- **Date:** 2026-12-04 (Updated 2026-12-06 in PR #16) · **Status:** Accepted & Implemented
+- **Decision:** Unify `PortalHeader.astro` and `AppHeader.tsx` around one global top bar (`Home`, `Raids`, `Max Battles`, `Pokédex`, `Events`, `Tools`, and a zero-JS `More` menu for `Moves`/`Types`), placing Investment ROI inside `Tools` (while keeping `/roi` alive) and moving `/raids` tool sub-tabs into an in-page bar.
+- **Why:** Eliminates dual-header hierarchy confusion, centers navigation on player decisions, and preserves every existing SEO slug, bookmark, and E2E route.
+- **Review Trigger:** Revisit only if a new top-level product pillar is introduced.
+
+## ADR-010 — `GO-Tactile Clean` Design System & Pokémon GO-Native Controls
+- **Date:** 2026-12-05 · **Status:** Accepted & Implemented (PR #16) · **Details:** [DESIGN.md](../DESIGN.md)
+- **Decision:** Retire heavy `backdrop-blur` frosted-glass cards in favor of `GO-Tactile Clean` — crisp solid outdoor-legible surfaces (`#F3F7F6`/`#FFFFFF` Light, `#0B1315`/`#111C1F` Dark, `1px` `#CFE0DD`/`#23383D` borders), WCAG 2.2 AA (`>= 4.5:1`) calibrated tokens (`#0E7C6B` GO Teal CTA, `#0369A1` Electric Blue, `#BE185D` Mega Magenta), `EnergyBarIndicator`, `CostTrayPill`, thin-underline tabs, and a 12-column `/raids` desktop split workbench, while retaining `BrandPokeballIcon`.
+- **Why:** Improves outdoor sunlight readability and data density on mobile and desktop while speaking Pokémon GO's native visual language.
+- **Review Trigger:** Re-evaluate only if a major platform-wide rebrand is requested.
+
+## ADR-011 — Zero-Backend WhatsApp/Campfire Tactical Card Studio (`WeeklyCardStudio`)
+- **Date:** 2026-12-06 · **Status:** Accepted & Implemented (PR #16) · **Details:** [PRODUCT.md](../PRODUCT.md)
+- **Decision:** Embed a client-side `WeeklyCardStudio` (`client:visible` on Home Hub) backed by `@raid-lab/engine` and HTML5 Canvas (`tacticalCardCanvas.ts`) so community organizers can select any active raid boss, customize event title/counter count/Party Power/Mega Candy XL/1-line tactical rule/group footer, and export a vertical `1080×1920` PNG card, WhatsApp/Campfire formatted brief, or boss-specific Search String in 1 click with zero server runtime.
+- **Why:** Directly solves weekly community coordination in Brazilian/LATAM WhatsApp & Campfire groups on a `$0/month` static stack.
+- **Review Trigger:** Add live inline canvas preview or additional aspect ratios if organizers request them.
