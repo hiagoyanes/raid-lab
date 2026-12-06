@@ -90,6 +90,8 @@ interface CompiledSlot {
   maxHp: number;
   fastDmg: number;
   chargedDmg: number;
+  fastDmgEnraged: number;
+  chargedDmgEnraged: number;
   fastEnergy: number;
   chargedEnergy: number;
   fastDurMs: number;
@@ -110,6 +112,7 @@ interface TrainerState {
   nextActionMs: number;
   pendingHitMs: number;
   pendingDmg: number;
+  pendingDmgEnraged: number;
   pendingIsFast: boolean;
   pendingFastEnergy: number;
   faints: number;
@@ -179,6 +182,8 @@ function compileSlot(
     maxHp: att.hp,
     fastDmg: computeDamage(fast.power, att.atkStat, ctx.bossDef, fastMult),
     chargedDmg: computeDamage(charged.power, att.atkStat, ctx.bossDef, chargedMult),
+    fastDmgEnraged: computeDamage(fast.power, att.atkStat, ctx.bossDef * BATTLE.shadowEnrageDefMult, fastMult),
+    chargedDmgEnraged: computeDamage(charged.power, att.atkStat, ctx.bossDef * BATTLE.shadowEnrageDefMult, chargedMult),
     fastEnergy: Math.max(0, fast.energy),
     chargedEnergy: Math.max(1, charged.energy || 50),
     fastDurMs,
@@ -254,10 +259,10 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
     compiledTrainers.push(compiled);
   }
 
-  const shadowEnrage = scenario.shadowEnrage ?? config.bossShadow;
+  const shadowEnrage = scenario.shadowEnrage ?? Boolean(config.bossShadow && config.raidTier !== '1');
   const purifiedGems = Math.max(
     0,
-    Math.round(scenario.purifiedGemsUsed ?? (trainerCount >= 2 ? BATTLE.shadowPurifiedGemsRequired : 0))
+    Math.round(scenario.purifiedGemsUsed ?? (config.bossShadowSubdued ? BATTLE.shadowPurifiedGemsRequired : 0))
   );
   const initialShields = Math.max(0, Math.round(scenario.superMegaShields ?? 0));
   const seed =
@@ -284,6 +289,7 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
   const dodgeMs = ctx.dodging ? BATTLE.dodgeSeconds * 1000 : 0;
   const usePartyPower = ctx.partyPower >= 2 && trainerCount >= 2;
   const enrageThreshold = Math.floor(tier.hp * BATTLE.shadowEnrageHpFraction);
+  const enrageEndThreshold = Math.floor(tier.hp * BATTLE.shadowEnrageEndHpFraction);
 
   let wins = 0;
   let totalFaints = 0;
@@ -311,6 +317,7 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
       nextActionMs: 0,
       pendingHitMs: INF_MS,
       pendingDmg: 0,
+      pendingDmgEnraged: 0,
       pendingIsFast: false,
       pendingFastEnergy: 0,
       faints: 0,
@@ -374,9 +381,9 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
       for (const tr of trainers) {
         if (tr.pendingHitMs === nowMs) {
           tr.pendingHitMs = INF_MS;
-          const defScale = bossEnraged ? 1 / BATTLE.shadowEnrageDefMult : 1;
+          const baseDmg = bossEnraged ? tr.pendingDmgEnraged : tr.pendingDmg;
           const shieldScale = shields > 0 ? 0.5 : 1;
-          const dealt = Math.max(1, Math.floor(tr.pendingDmg * defScale * shieldScale));
+          const dealt = Math.max(1, Math.floor(baseDmg * shieldScale));
           bossHp = Math.max(0, bossHp - dealt);
           bossEnergy = Math.min(100, bossEnergy + Math.floor(dealt * BATTLE.energyPerHpLost));
           // Official Super Mega rule: only an active Mega/Primal Charged Attack breaks a shield, max 1 per trainer.
@@ -394,11 +401,16 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
               }
             }
           }
-          if (shadowEnrage && !bossEnraged && !bossSubdued && bossHp > 0 && bossHp <= enrageThreshold) {
-            if (purifiedGems >= BATTLE.shadowPurifiedGemsRequired) {
+          if (shadowEnrage && !bossSubdued && bossHp > 0) {
+            if (!bossEnraged && bossHp <= enrageThreshold && bossHp > enrageEndThreshold) {
+              if (purifiedGems >= BATTLE.shadowPurifiedGemsRequired) {
+                bossSubdued = true;
+              } else {
+                bossEnraged = true;
+              }
+            } else if (bossEnraged && bossHp <= enrageEndThreshold) {
+              bossEnraged = false;
               bossSubdued = true;
-            } else {
-              bossEnraged = true;
             }
           }
           if (bossHp === 0) break;
@@ -415,12 +427,14 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
             const ppMult = tr.partyPowerReady ? 2 : 1;
             tr.partyPowerReady = false;
             tr.pendingDmg = slot.chargedDmg * ppMult;
+            tr.pendingDmgEnraged = slot.chargedDmgEnraged * ppMult;
             tr.pendingHitMs = nowMs + slot.chargedHitMs;
             tr.pendingIsFast = false;
             tr.pendingFastEnergy = 0;
             tr.nextActionMs = nowMs + slot.chargedDurMs;
           } else {
             tr.pendingDmg = slot.fastDmg;
+            tr.pendingDmgEnraged = slot.fastDmgEnraged;
             tr.pendingHitMs = nowMs + slot.fastHitMs;
             tr.pendingIsFast = true;
             tr.pendingFastEnergy = slot.fastEnergy;

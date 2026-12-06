@@ -368,6 +368,7 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
             config={config}
             locale={locale}
             onSelectDefender={handleSelectDefender}
+            onChangeConfig={updateConfig}
             onUseCounter={handleUseCounter}
             onSaveCounterToTeam={handleSaveCounterToTeam}
           />

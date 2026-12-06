@@ -6,10 +6,7 @@ import { ALL_TYPES, getRaidBossHp } from '@raid-lab/engine';
 import { getRaidTierLabel, TRANSLATIONS, TYPE_NAMES, type Locale } from '@raid-lab/i18n';
 import { PokemonPicker } from './PokemonPicker';
 import { MovePicker } from './MovePicker';
-import { TypeIcon } from '@raid-lab/ui';
-import { RaidEggIcon, ShadowAuraIcon } from '@raid-lab/ui';
-import { FieldLabel } from '@raid-lab/ui';
-import { GlassSelect } from '@raid-lab/ui';
+import { FieldLabel, GlassSelect, InfoTip, RaidEggIcon, ShadowAuraIcon, TypeIcon } from '@raid-lab/ui';
 
 interface DefenderPanelProps {
   defender: Pokemon;
@@ -99,7 +96,12 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
             type="button"
             role="switch"
             aria-checked={config.bossShadow}
-            onClick={() => onChange({ bossShadow: !config.bossShadow })}
+            onClick={() =>
+              onChange({
+                bossShadow: !config.bossShadow,
+                ...(config.bossShadow ? { bossShadowSubdued: false } : {}),
+              })
+            }
             className={`inline-flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
               config.bossShadow
                 ? 'border-purple-500/45 bg-purple-500/14 text-purple-700 dark:text-purple-300'
@@ -109,6 +111,25 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
             <ShadowAuraIcon size={14} />
             <span>{config.bossShadow ? t.shadowRaidActive : t.shadowRaidBtn}</span>
           </button>
+
+          {config.bossShadow && config.raidTier !== '1' && (
+            <div className="inline-flex items-center gap-1">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={Boolean(config.bossShadowSubdued)}
+                onClick={() => onChange({ bossShadowSubdued: !config.bossShadowSubdued })}
+                className={`inline-flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                  config.bossShadowSubdued
+                    ? 'border-emerald-500/45 bg-emerald-500/14 text-emerald-700 dark:text-emerald-300'
+                    : 'border-slate-900/9 dark:border-white/12 bg-white/55 dark:bg-white/[0.04] text-slate-700 dark:text-slate-200 hover:bg-white/85 dark:hover:bg-white/[0.08]'
+                }`}
+              >
+                <span>{config.bossShadowSubdued ? t.purifiedGemsActive : t.purifiedGemsBtn}</span>
+              </button>
+              <InfoTip text={t.purifiedGemsInfo} label={t.purifiedGemsBtn} />
+            </div>
+          )}
 
           {isTypeOverridden && (
             <button

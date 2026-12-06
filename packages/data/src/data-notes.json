@@ -1,9 +1,9 @@
 {
   "generatedAt": "2026-12-06T03:34:37.804Z",
   "sources": {
-    "gameMaster": "https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json",
-    "released": "https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.json",
-    "i18nPt": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Texts/Latest%20APK/JSON/i18n_brazilianportuguese.json"
+    "gameMaster": "file: packages/data/snapshots/game-master.json",
+    "released": "file: packages/data/snapshots/pvpoke.json",
+    "i18nPt": "file: packages/data/snapshots/i18n-pt.json"
   },
   "derivedMoves": [
     {
@@ -185,6 +185,236 @@
   "releasedGuessed": [
     {
       "id": "calyrex_shadow_rider",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "meowth_alolan_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "meowth_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "persian_alolan_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "growlithe_hisuian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "arcanine_hisuian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "ponyta_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "rapidash_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "slowpoke_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "slowbro_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "farfetchd_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "farfetchd_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "voltorb_hisuian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "electrode_hisuian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "kangaskhan_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "mr_mime_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "mr_mime_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "articuno_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "zapdos_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "moltres_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "mewtwo_armored_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "typhlosion_hisuian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "wooper_paldean_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "slowking_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "qwilfish_hisuian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "zigzagoon_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "linoone_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "dialga_origin_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "palkia_origin_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "giratina_origin_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "samurott_hisuian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "darumaka_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "darmanitan_galarian_zen_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "darmanitan_galarian_standard_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "darmanitan_zen_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "yamask_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "stunfisk_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "stunfisk_galarian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "tornadus_therian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "thundurus_therian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "landorus_therian_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "morelull_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "perrserker_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "sirfetchd_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "mr_rime_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "runerigus_shadow",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    },
+    {
+      "id": "overqwil_shadow",
       "value": false,
       "why": "not in PvPoke; assumed unreleased"
     }
@@ -392,27 +622,6 @@
     }
   ],
   "skippedMoves": [
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0015_POKEMON_BEEDRILL",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0036_POKEMON_CLEFABLE",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0071_POKEMON_VICTREEBEL",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0080_POKEMON_SLOWBRO",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0121_POKEMON_STARMIE",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0149_POKEMON_DRAGONITE",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0227_POKEMON_SKARMORY",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0229_POKEMON_HOUNDOOM",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0302_POKEMON_SABLEYE",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0310_POKEMON_MANECTRIC",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0398_POKEMON_STARAPTOR",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0609_POKEMON_CHANDELURE",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0652_POKEMON_CHESNAUGHT",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0655_POKEMON_DELPHOX",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0658_POKEMON_GRENINJA",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0687_POKEMON_MALAMAR",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0870_POKEMON_FALINKS",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_X_V0026_POKEMON_RAICHU",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_X_V0150_POKEMON_MEWTWO",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_Y_V0026_POKEMON_RAICHU",
-    "VM_MOVE_TEMP_EVOLUTION_MEGA_Y_V0150_POKEMON_MEWTWO",
     "VN_BM_001",
     "VN_BM_002",
     "VN_BM_003",

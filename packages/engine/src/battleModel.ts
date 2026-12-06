@@ -158,6 +158,8 @@ export interface MatchupContext {
   /** Boost from a Mega ally: 1 (none), 1.1 or 1.3. */
   megaAllyBoost: number;
   partyPower: number;
+  /** True when the boss is an unsubdued Shadow Raid Boss (enrages from 60% down to 15% HP). */
+  shadowEnrage?: boolean;
 }
 
 export type BossPressure = ReturnType<typeof bossPressure>;
@@ -184,7 +186,7 @@ export function normalizePartyPower(value: number): number {
   return Math.min(4, Math.max(1, Math.round(value)));
 }
 
-export function evaluate(
+function evaluateSinglePhase(
   att: AttackerContext,
   fastMove: Move,
   chargedMove: Move,
@@ -241,7 +243,7 @@ export function evaluate(
   // Calibrated lifetime model:
   // 1) Initial boss attack delay + exclude final lethal hit overkill from usable HP/energy.
   // 2) Deduct average cancelled in-flight move animation on faint (~0.5 * weighted hit delay).
-  // 3) Model 100-energy cap overflow on 1-bar charged moves and enforce exact time+energy conservation.
+  // 3) Deduct expected death energy loss (0.5 * CE) under exact time+energy conservation.
   const usableHp = Math.max(0, att.hp - 0.5 * boss.avgHit);
   const ttf = Math.max(0.5, BATTLE.bossAttackDelay + usableHp / Math.max(boss.dps, 0.01));
   const fHit = Math.min(fd, Math.max(0.1, fastMove.damageWindowStart ?? fd * 0.6));
@@ -249,14 +251,12 @@ export function evaluate(
   const avgHitWin = (fastsPerBar * fHit + cHit) / (fastsPerBar + 1);
   const effTime = Math.max(0, ttf * available - 0.5 * avgHitWin);
 
-  const capOverflow = ce >= 100 ? 0.5 * fe + Math.min(10, 0.15 * boss.avgHit) : 0;
-  const ceEff = ce + capOverflow;
   const dmgEnergy = BATTLE.energyPerHpLost * usableHp;
   const maxFastEnergy = (effTime / fd) * fe;
 
   let effectiveChargedCasts = 0;
   if (ttf * available >= cHit && maxFastEnergy + dmgEnergy >= ce) {
-    effectiveChargedCasts = (maxFastEnergy + dmgEnergy - 0.5 * ce) / (ceEff + (cd / fd) * fe);
+    effectiveChargedCasts = (maxFastEnergy + dmgEnergy - 0.5 * ce) / (ce + (cd / fd) * fe);
     effectiveChargedCasts = Math.max(0, Math.min(effTime / cd, effectiveChargedCasts));
   }
   const effectiveFastCasts = Math.max(0, (effTime - effectiveChargedCasts * cd) / fd);
@@ -291,6 +291,64 @@ export function evaluate(
     boss,
     rates,
     dodgeTimeFraction,
+    dps,
+    edps,
+    ttf,
+    tdo,
+  };
+}
+
+export function evaluate(
+  att: AttackerContext,
+  fastMove: Move,
+  chargedMove: Move,
+  bossFast: Move,
+  bossCharged: Move,
+  ctx: MatchupContext,
+  precomputedBoss?: BossPressure
+) {
+  if (!ctx.shadowEnrage) {
+    return evaluateSinglePhase(att, fastMove, chargedMove, bossFast, bossCharged, ctx, precomputedBoss);
+  }
+  const fEnr = BATTLE.shadowEnrageHpFraction - BATTLE.shadowEnrageEndHpFraction;
+  const fNorm = 1 - fEnr;
+  const evN = evaluateSinglePhase(
+    att,
+    fastMove,
+    chargedMove,
+    bossFast,
+    bossCharged,
+    { ...ctx, shadowEnrage: false },
+    precomputedBoss
+  );
+  const evE = evaluateSinglePhase(att, fastMove, chargedMove, bossFast, bossCharged, {
+    ...ctx,
+    bossAtk: ctx.bossAtk * BATTLE.shadowEnrageAtkMult,
+    bossDef: ctx.bossDef * BATTLE.shadowEnrageDefMult,
+    shadowEnrage: false,
+  });
+
+  const dps = 1 / (fNorm / Math.max(evN.dps, 1e-6) + fEnr / Math.max(evE.dps, 1e-6));
+  const edps = 1 / (fNorm / Math.max(evN.edps, 1e-6) + fEnr / Math.max(evE.edps, 1e-6));
+  const tdo = 1 / (fNorm / Math.max(evN.tdo, 1e-6) + fEnr / Math.max(evE.tdo, 1e-6));
+  const ttf = tdo / Math.max(dps, 1e-6);
+  const wN = (fNorm / Math.max(evN.dps, 1e-6)) * dps;
+  const wE = 1 - wN;
+
+  return {
+    ...evN,
+    effectivePartyMult: wN * evN.effectivePartyMult + wE * evE.effectivePartyMult,
+    dodgeTimeFraction: wN * evN.dodgeTimeFraction + wE * evE.dodgeTimeFraction,
+    boss: {
+      ...evN.boss,
+      dps: wN * evN.boss.dps + wE * evE.boss.dps,
+    },
+    rates: {
+      dps,
+      fastPerSec: wN * evN.rates.fastPerSec + wE * evE.rates.fastPerSec,
+      chargedPerSec: wN * evN.rates.chargedPerSec + wE * evE.rates.chargedPerSec,
+      energyFromDamage: wN * evN.rates.energyFromDamage + wE * evE.rates.energyFromDamage,
+    },
     dps,
     edps,
     ttf,
@@ -335,6 +393,7 @@ export function matchupContext(config: BattleConfig, defender: Pokemon): Matchup
     sharedAtkMult: safeFriendship * adventureAtkMult,
     megaAllyBoost: safeMegaAlly,
     partyPower: safePartyPower,
+    shadowEnrage: Boolean(config.bossShadow && !config.bossShadowSubdued && config.raidTier !== '1'),
   };
 }
 

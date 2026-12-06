@@ -34,8 +34,8 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
         {
           title: 'O chefe',
           paragraphs: [
-            'Depois de cada ataque o Chefe espera de 1,5s a 2,5s (2s em média). Ele usa o carregado metade das vezes, porque passa a reide inteira com energia sobrando.',
-            'Os rankings (Top Counters e Ataques) usam os ataques do Chefe escolhidos no Simulador. A barra de tempo do Simulador marca o melhor caso, a média e o pior caso entre todos os conjuntos de ataques do Chefe. Ataques de MT Elite ficam de fora dos conjuntos do Chefe.',
+            'Depois de cada ataque o Chefe espera de 1,5s a 2,5s (2s em média). Ele usa o carregado metade das vezes, porque passa a reide inteira com energia sobrando. Em Reides Sombrosas (N3+), o modelo inclui por padrão a fase de Fúria entre 60% e 15% de PS (+80% ATQ, 3× DEF), a menos que você ative "8 Joias Purificadas".',
+            'Os Top Counters calculam a média de todos os conjuntos de ataques não legados (e sem golpes + exclusivos de Mega) do Chefe. A barra de tempo do Simulador marca o melhor caso, a média e o pior caso.',
           ],
         },
         {
@@ -79,8 +79,8 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
         {
           title: 'The boss',
           paragraphs: [
-            'After each move the boss waits 1.5s to 2.5s (2s on average). It uses its charged move half the time, since it has spare energy all raid long.',
-            'Rankings (Top Counters and Movesets) use the boss moves picked in the Simulator. The Simulator time bar marks the best case, the average and the worst case across every boss moveset. Elite TM moves are left out of boss movesets.',
+            'After each move the boss waits 1.5s to 2.5s (2s on average). It uses its charged move half the time, since it has spare energy all raid long. On Tier 3+ Shadow Raids, both the analytical model and Monte Carlo include the 60%–15% HP Enrage phase (+80% ATK, 3× DEF) by default unless "8 Purified Gems" is enabled.',
+            'Top Counters average across all non-legacy (and non-Mega-Plus) boss movesets. The Simulator time bar marks the best case, the average and the worst case across every boss moveset.',
           ],
         },
         {

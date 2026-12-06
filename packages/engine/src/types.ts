@@ -20,6 +20,8 @@ export interface BattleConfig {
   defFastId: string;
   defChargedId: string;
   bossShadow: boolean;
+  /** When true on a Shadow Raid Boss, assumes 8 Purified Gems subdue the 60%–15% HP Enrage phase. Defaults to false (unsubdued). */
+  bossShadowSubdued?: boolean;
   raidTier: RaidTier;
   customHp: number;
   weather: WeatherCondition;

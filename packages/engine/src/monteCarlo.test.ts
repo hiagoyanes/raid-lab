@@ -96,6 +96,8 @@ describe('Monte Carlo deterministic seeded simulator (Overlay G)', () => {
       purifiedGemsUsed: 8,
     })!;
     expect(subdued.timeToWin.mean).toBeLessThan(enraged.timeToWin.mean);
+    // Enrage automatically ends at 15% HP, so unsubdued TTW stays well below a permanent 3x DEF multiplier.
+    expect(enraged.timeToWin.mean).toBeLessThan(subdued.timeToWin.mean * 2.2);
   });
 
   it('enforces official Super Mega shield rule (Mega-eligible only, max 1 per trainer)', () => {
