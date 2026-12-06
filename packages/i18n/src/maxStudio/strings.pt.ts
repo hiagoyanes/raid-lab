@@ -14,7 +14,7 @@ export const maxStudioStringsPT = {
     speedOptimal: '0,5s · Carregador ideal',
     speedModerate: '1,0s · Moderado',
     speedSlow: 'Lento · Atrasa o Medidor!',
-    gmaxWarning: (pct: number) => `Alerta Future-Proof: possui forma Gigamax (+${pct.toFixed(0)}% dano Max).`,
+    gmaxWarning: (pct: number) => `Possui forma Gigamax (+${pct.toFixed(0)}% de dano Max).`,
     tankBurstWarning: 'Risco de dano letal no tanque! Use Guarda Max ou troque o carregador.',
     costTitle: 'Simulador de Custo Total Max & ROI de Partículas',
     costSubtitle: 'Calcule Poeira Estelar, Doces, Doces GG e dias de coleta (limite de 800 Partículas Max/dia).',

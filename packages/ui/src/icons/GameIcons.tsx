@@ -37,7 +37,11 @@ export const StardustIcon: React.FC<IconProps> = ({ size = 16, className = '' })
 );
 
 export const CandyIcon: React.FC<IconProps> = ({ size = 16, className = '' }) => (
-  <AssetImg src="/assets/go/icons/candy.webp" size={size} className={className} />
+  <AssetImg
+    src="/assets/go/icons/candy.webp"
+    size={size}
+    className={`brightness-0 opacity-65 dark:brightness-100 dark:opacity-90 ${className}`}
+  />
 );
 
 export const RareCandyIcon: React.FC<IconProps> = ({ size = 16, className = '' }) => (
@@ -162,7 +166,7 @@ export const RaidEggIcon: React.FC<IconProps & { tier: string }> = ({ size = 18,
 };
 
 export const BestBuddyRibbonIcon: React.FC<IconProps> = ({ size = 18, className = '' }) => (
-  <AssetImg src="/assets/go/icons/best-buddy.webp" size={size} className={className} />
+  <AssetImg src="/assets/go/icons/best-buddy.png" size={size} className={className} />
 );
 
 export const ShieldIcon: React.FC<IconProps> = ({ size = 18, className = '' }) => (
