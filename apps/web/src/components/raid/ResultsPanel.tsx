@@ -57,7 +57,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
           />
           <div className="min-w-0">
             <h2 className="truncate text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {attackerName} <span className="font-normal text-slate-400 dark:text-slate-500">vs</span> {defenderName}
+              {attackerName} <span className="font-normal text-[#435E61] dark:text-[#96B1B4]">vs</span> {defenderName}
             </h2>
           </div>
           <PokemonIcon

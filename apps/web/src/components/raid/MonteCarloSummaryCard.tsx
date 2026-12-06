@@ -24,7 +24,7 @@ export const MonteCarloSummaryCard: React.FC<MonteCarloSummaryCardProps> = ({ mc
   return (
     <div
       className={`rounded-[16px] border border-slate-900/[0.08] dark:border-white/[0.1] bg-slate-900/[0.03] dark:bg-white/[0.03] p-4 transition-opacity ${
-        isUpdating ? 'opacity-70' : ''
+        isUpdating ? 'border-[#0E7C6B]/40' : ''
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-900/[0.06] dark:border-white/[0.07]">

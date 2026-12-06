@@ -132,7 +132,7 @@ export const TopCounterRow: React.FC<TopCounterRowProps> = ({
               ? 'text-amber-500 dark:text-amber-400'
               : idx <= 2
                 ? 'text-sky-600 dark:text-sky-400'
-                : 'text-slate-400 dark:text-slate-500'
+                : 'text-[#435E61] dark:text-[#96B1B4]'
           }
         >
           {idx + 1}

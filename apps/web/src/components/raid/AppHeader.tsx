@@ -56,7 +56,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 <BrandPokeballIcon size={28} className="shrink-0" />
                 <h1 className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
                   <span className="font-extrabold">RaidLab</span>
-                  <span className="hidden md:inline font-normal text-slate-400 dark:text-slate-500"> - </span>
+                  <span className="hidden md:inline font-normal text-[#435E61] dark:text-[#96B1B4]"> - </span>
                   <span className="hidden md:inline font-semibold text-slate-700 dark:text-slate-200">
                     {t.appTitle}
                   </span>
@@ -67,7 +67,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 <BrandPokeballIcon size={28} className="shrink-0" />
                 <h1 className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
                   <span className="font-extrabold">RaidLab</span>
-                  <span className="hidden md:inline font-normal text-slate-400 dark:text-slate-500"> - </span>
+                  <span className="hidden md:inline font-normal text-[#435E61] dark:text-[#96B1B4]"> - </span>
                   <span className="hidden md:inline font-semibold text-slate-700 dark:text-slate-200">
                     {t.appTitle}
                   </span>

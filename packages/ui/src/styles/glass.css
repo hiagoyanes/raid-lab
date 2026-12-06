@@ -4,12 +4,15 @@
 @theme {
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-slate-500: #475569;
+  --color-sky-600: #0369a1;
+  --color-emerald-600: #047857;
 }
 
 :root {
   --go-canvas: #f3f7f6;
   --go-surface: #ffffff;
-  --go-tray: #eaf2f0;
+  --go-tray: #f3f8f7;
   --go-border: #cfe0dd;
   --go-border-strong: #b4ccc8;
   --go-ink: #1a3538;
