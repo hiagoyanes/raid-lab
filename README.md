@@ -67,8 +67,8 @@ flowchart LR
   LD["LeekDuck / ScrapedDuck"] --> EV["build-events.mjs"]
   ETL --> AUDIT{"Schema & Ref Audit"}
   EV --> AUDIT
-  AUDIT -- "Pass" --> SNAP["Atomic Snapshot & JSON Write"]
-  AUDIT -- "Fail" --> FALLBACK["Keep Committed Snapshot (Exit 1)"]
+  AUDIT -->|Pass| SNAP["Atomic Snapshot & JSON Write"]
+  AUDIT -->|Fail| FALLBACK["Keep Committed Snapshot (Exit 1)"]
   SNAP --> ASTRO["Astro Build (3,533 Pages + CSP Gate)"]
 ```
 
