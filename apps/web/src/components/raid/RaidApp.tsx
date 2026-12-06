@@ -125,10 +125,13 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
     setConfig((prev) => ({ ...prev, ...patch }));
   };
 
+  const isMegaForm = (id: string) => id.includes('_mega') || id.includes('_primal');
+
   const handleSelectAttacker = (pokemon: Pokemon) => {
     setConfig((prev) => ({
       ...prev,
       attackerId: pokemon.id,
+      atkLevel: !isMegaForm(pokemon.id) && prev.atkLevel > 51 ? 51 : prev.atkLevel,
       atkFastId: getDefaultMoveForPokemon(pokemon, 'fast'),
       atkChargedId: getDefaultMoveForPokemon(pokemon, 'charged'),
       atkShadow: pokemon.id.endsWith('_shadow'),
@@ -154,6 +157,7 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
       return {
         ...prev,
         attackerId: nextAtk.id,
+        atkLevel: !isMegaForm(nextAtk.id) && prev.atkLevel > 51 ? 51 : prev.atkLevel,
         defenderId: nextDef.id,
         atkFastId: prev.defFastId,
         atkChargedId: prev.defChargedId,
@@ -312,9 +316,9 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
         className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 pb-36 md:pb-6 sm:px-6 lg:px-8 space-y-6"
       >
         {activeTab === 'simulator' && (
-          <>
-            {/* Attacker & Defender Split Glass Panels (elevated z-30 so dropdowns always float over ModifiersBar) */}
-            <div className="relative z-30 grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            {/* Left Tactical Setup Column (Attacker, Boss, Modifiers) */}
+            <div className="relative z-30 xl:col-span-5 space-y-5">
               <AttackerPanel
                 attacker={attacker}
                 fastMove={fastMove}
@@ -337,14 +341,13 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
                 onSelectPokemon={handleSelectDefender}
                 onChange={updateConfig}
               />
+
+              <BattleModifiersBar config={config} locale={locale} onChange={updateConfig} />
             </div>
 
-            {/* Battle Modifiers Strip */}
-            <BattleModifiersBar config={config} locale={locale} onChange={updateConfig} />
-
-            {/* Live Calculation Results */}
+            {/* Right Sticky Live Verdict Column (above the fold on desktop) */}
             {result && (
-              <div id="results" className="scroll-mt-24">
+              <div id="results" className="xl:col-span-7 xl:sticky xl:top-20 scroll-mt-24">
                 <ResultsPanel
                   result={result}
                   config={config}
@@ -354,7 +357,7 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
                 />
               </div>
             )}
-          </>
+          </div>
         )}
 
         {activeTab === 'topCounters' && (

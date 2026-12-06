@@ -45,50 +45,54 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
 
   return (
     <section className="glass-panel relative z-0 p-6 sm:p-7" aria-live="polite">
-      {/* Matchup Header */}
+      {/* Matchup Duel Header with Large HD Pokémon Showcase */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
         <div className="flex items-center gap-3.5 min-w-0">
-          <PokemonIcon
-            pokemonId={result.attacker.id}
-            name={attackerName}
-            primaryType={result.attacker.types[0]}
-            size={48}
-            isShadow={config.atkShadow}
-          />
+          <div className="go-tray flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-2xl p-1.5">
+            <PokemonIcon
+              pokemonId={result.attacker.id}
+              name={attackerName}
+              primaryType={result.attacker.types[0]}
+              size={64}
+              isShadow={config.atkShadow}
+            />
+          </div>
           <div className="min-w-0">
-            <h2 className="truncate text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="truncate text-lg sm:text-xl font-extrabold tracking-tight text-[#1A3538] dark:text-[#E8F3F4]">
               {attackerName} <span className="font-normal text-[#435E61] dark:text-[#96B1B4]">vs</span> {defenderName}
             </h2>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
+              <div
+                className={`inline-flex items-center gap-1.5 font-bold text-xs sm:text-sm ${
+                  result.canSolo ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
+                }`}
+              >
+                {result.canSolo ? (
+                  <>
+                    <CheckCircle2 size={16} className="shrink-0" />
+                    <span>{t.soloYes}</span>
+                  </>
+                ) : (
+                  <>
+                    <Users size={16} className="shrink-0" />
+                    <span>{t.needsTrainers(result.recommended)}</span>
+                  </>
+                )}
+              </div>
+            </div>
           </div>
-          <PokemonIcon
-            pokemonId={result.defender.id}
-            name={defenderName}
-            primaryType={result.defender.types[0]}
-            size={48}
-            isShadow={config.bossShadow}
-            className="hidden sm:inline-flex"
-          />
+          <div className="go-tray hidden sm:flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-2xl p-1.5">
+            <PokemonIcon
+              pokemonId={result.defender.id}
+              name={defenderName}
+              primaryType={result.defender.types[0]}
+              size={64}
+              isShadow={config.bossShadow}
+            />
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div
-            className={`inline-flex items-center gap-2 font-semibold text-sm ${
-              result.canSolo ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
-            }`}
-          >
-            {result.canSolo ? (
-              <>
-                <CheckCircle2 size={18} className="shrink-0" />
-                <span>{t.soloYes}</span>
-              </>
-            ) : (
-              <>
-                <Users size={18} className="shrink-0" />
-                <span>{t.needsTrainers(result.recommended)}</span>
-              </>
-            )}
-          </div>
-
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onPinComparison}
