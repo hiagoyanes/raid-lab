@@ -62,7 +62,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     <>
       {/* 1. Unified Global Portal Header (identical hierarchy to PortalHeader.astro) */}
       <header className="sticky top-0 z-50 px-3 pt-3 sm:px-6 lg:px-8">
-        <div className="glass-bar mx-auto flex max-w-[1360px] items-center justify-between gap-2 sm:gap-4 rounded-[20px] px-3 py-2.5 sm:px-5">
+        <div className="glass-bar mx-auto flex max-w-[1360px] flex-wrap md:flex-nowrap items-center justify-between gap-2 sm:gap-4 rounded-[20px] px-3 py-2.5 sm:px-5">
           <a
             href={homeHref ?? `/${locale}/`}
             aria-label="RaidLab"
@@ -80,8 +80,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             </span>
           </a>
 
-          <nav aria-label="Portal navigation" className="flex flex-1 sm:flex-initial min-w-0 items-center">
-            <div className="flex flex-1 sm:flex-initial min-w-0 items-center gap-1 rounded-[12px] bg-[#EAF2F0] dark:bg-[#17262A] p-1 overflow-x-auto overflow-y-hidden apple-scroll">
+          <nav
+            aria-label="Portal navigation"
+            className="order-3 flex w-full md:order-none md:w-auto md:flex-initial min-w-0 items-center"
+          >
+            <div className="flex flex-1 sm:flex-initial min-w-0 items-center gap-1 rounded-[12px] bg-[#EAF2F0] dark:bg-[#17262A] p-1 overflow-x-auto overflow-y-hidden no-scrollbar">
               {portalPrimary.map((item) => (
                 <a
                   key={item.id}

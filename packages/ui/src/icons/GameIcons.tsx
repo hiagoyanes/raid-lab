@@ -191,7 +191,11 @@ export const AppraiseIcon: React.FC<IconProps> = ({ size = 16, className = '' })
 );
 
 export const PokedexIcon: React.FC<IconProps> = ({ size = 16, className = '' }) => (
-  <AssetImg src="/assets/go/icons/pokedex.webp" size={size} className={className} />
+  <AssetImg
+    src="/assets/go/icons/pokedex.webp"
+    size={size}
+    className={`brightness-0 opacity-75 dark:brightness-100 dark:opacity-100 ${className}`}
+  />
 );
 
 export const ShinyIcon: React.FC<IconProps> = ({ size = 16, className = '' }) => (
