@@ -63,25 +63,63 @@ export const DexIndex: React.FC<DexIndexProps> = ({ items, locale }) => {
   const [sortBy, setSortBy] = useState<DexSort>('cp');
   const [includeUnreleased, setIncludeUnreleased] = useState(false);
 
+  const formCountsByDex = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const item of items) {
+      if (!item.dex) continue;
+      if (!includeUnreleased && !item.released) continue;
+      counts.set(item.dex, (counts.get(item.dex) ?? 0) + 1);
+    }
+    return counts;
+  }, [items, includeUnreleased]);
+
   const filtered = useMemo(() => {
     const q = normalize(query.trim());
     const numQuery = q.replace(/^#0*/, '');
-    return items
-      .filter((p) => {
-        if (!includeUnreleased && !p.released) return false;
-        if (selectedType && !p.types.includes(selectedType)) return false;
-        if (selectedGen !== 'all' && getPokemonGeneration(p.dex) !== selectedGen) return false;
-        if (formCategory === 'mega' && !isMegaOrPrimal(p)) return false;
-        if (formCategory === 'shadow' && !isShadowForm(p)) return false;
-        if (formCategory === 'standard' && (isMegaOrPrimal(p) || isShadowForm(p))) return false;
-        if (!q) return true;
-        const dexStr = p.dex ? String(p.dex) : '';
-        return (
-          normalize(p.name).includes(q) ||
-          normalize(p.englishName).includes(q) ||
-          (numQuery.length > 0 && dexStr === numQuery)
-        );
-      })
+    const explicitFormSearch =
+      /\b(mega|primal|shadow|sombroso|alola|galar|hisui|paldea|origin|origem|crowned|coroado|armored|armadura)\b/.test(
+        q
+      );
+    const shouldGroupBase = formCategory === 'all' && !explicitFormSearch;
+
+    const matched = items.filter((p) => {
+      if (!includeUnreleased && !p.released) return false;
+      if (selectedType && !p.types.includes(selectedType)) return false;
+      if (selectedGen !== 'all' && getPokemonGeneration(p.dex) !== selectedGen) return false;
+      if (formCategory === 'mega' && !isMegaOrPrimal(p)) return false;
+      if (formCategory === 'shadow' && !isShadowForm(p)) return false;
+      if (formCategory === 'standard' && (isMegaOrPrimal(p) || isShadowForm(p))) return false;
+      if (!q) return true;
+      const dexStr = p.dex ? String(p.dex) : '';
+      return (
+        normalize(p.name).includes(q) ||
+        normalize(p.englishName).includes(q) ||
+        (numQuery.length > 0 && dexStr === numQuery)
+      );
+    });
+
+    const deduped = shouldGroupBase
+      ? (() => {
+          const byDex = new Map<number, DexIndexItem>();
+          const unindexed: DexIndexItem[] = [];
+          for (const p of matched) {
+            if (!p.dex) {
+              unindexed.push(p);
+              continue;
+            }
+            const prev = byDex.get(p.dex);
+            if (!prev) {
+              byDex.set(p.dex, p);
+              continue;
+            }
+            const score = (x: DexIndexItem) => (isShadowForm(x) ? 100 : 0) + (isMegaOrPrimal(x) ? 50 : 0) + x.id.length;
+            if (score(p) < score(prev)) byDex.set(p.dex, p);
+          }
+          return [...byDex.values(), ...unindexed];
+        })()
+      : matched;
+
+    return deduped
       .sort((a, b) => {
         if (sortBy === 'dex') return (a.dex ?? 9999) - (b.dex ?? 9999) || b.maxCp - a.maxCp;
         if (sortBy === 'atk') return b.atk - a.atk || b.maxCp - a.maxCp;
@@ -287,18 +325,25 @@ export const DexIndex: React.FC<DexIndexProps> = ({ items, locale }) => {
                       {t.cp} {p.maxCp.toLocaleString(t.numberLocale)}
                     </span>
                   </div>
-                  <div className="mt-1 flex items-center gap-2 font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
-                    <span>
-                      {t.atkShort} {p.atk}
-                    </span>
-                    <span>·</span>
-                    <span>
-                      {t.defShort} {p.def}
-                    </span>
-                    <span>·</span>
-                    <span>
-                      {t.staShort} {p.sta}
-                    </span>
+                  <div className="mt-1 flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center gap-2">
+                      <span>
+                        {t.atkShort} {p.atk}
+                      </span>
+                      <span>·</span>
+                      <span>
+                        {t.defShort} {p.def}
+                      </span>
+                      <span>·</span>
+                      <span>
+                        {t.staShort} {p.sta}
+                      </span>
+                    </div>
+                    {formCategory === 'all' && p.dex && (formCountsByDex.get(p.dex) ?? 1) > 1 && (
+                      <span className="rounded-full bg-[#EAF2F0] dark:bg-[#17262A] px-2 py-0.5 font-sans text-[10px] font-bold text-[#0A5C50] dark:text-[#2DD4BF]">
+                        +{(formCountsByDex.get(p.dex) ?? 1) - 1} {locale === 'pt' ? 'formas' : 'forms'}
+                      </span>
+                    )}
                   </div>
                 </div>
               </a>

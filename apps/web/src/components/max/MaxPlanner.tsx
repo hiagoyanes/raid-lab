@@ -3,6 +3,7 @@ import {
   auditMaxChargerSpeed,
   estimateMaxPhase,
   getMaxFutureProofAlert,
+  normalizeType,
   simulateMaxFight,
   type MaxFighter,
   type Move,
@@ -146,7 +147,7 @@ function TeamSlot({ slot, locale, roster, boss, attacks, selection, onChange }: 
       <dl className="space-y-2 border-t border-rose-700/20 pt-3 text-sm dark:border-rose-300/20">
         <div className="flex flex-wrap justify-between gap-x-2">
           <dt>
-            {t.perAttack} · {TYPE_NAMES[locale][fighter.type]}
+            {t.perAttack} · {TYPE_NAMES[locale][normalizeType(fighter.type)]}
           </dt>
           <dd className="font-semibold tabular-nums">{result.perAttack.toLocaleString(numberLocale)}</dd>
         </div>

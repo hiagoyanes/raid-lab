@@ -259,6 +259,9 @@ export function getPokemonArtworkUrls(pokemonId: string, dex?: number): string[]
     pushUnique(`${OFFICIAL_ARTWORK_BASE_URL}/${formVarietyId}.png`);
   } else if (validDex && !FORM_SUFFIX_RE.test(cleanId)) {
     pushUnique(`${OFFICIAL_ARTWORK_BASE_URL}/${validDex}.png`);
+  } else if (local) {
+    // Unmapped forms (e.g. new Legends Z-A Megas) prefer our local official Pokémon GO sprite first.
+    pushUnique(`/sprites/${local}`);
   }
 
   const slug = toShowdownSlug(pokemonId);

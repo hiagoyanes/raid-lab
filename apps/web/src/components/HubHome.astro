@@ -1,11 +1,18 @@
 ---
-import { getPokemonSpriteUrls } from '@raid-lab/data';
+import { getPokemonArtworkUrls } from '@raid-lab/data';
 import snapshot from '@raid-lab/data/live-events.json';
 import { buildWeeklyActionPlan, recommendMegaForCandyXl, resolveRaidBossName, type PassVerdict, type Pokemon } from '@raid-lab/engine';
 import { localizePokemonName, TRANSLATIONS } from '@raid-lab/i18n';
-import { TYPE_META, TypeInlineList } from '@raid-lab/ui';
+import {
+  BattleIcon,
+  MegaHelixIcon,
+  PokedexIcon,
+  TYPE_META,
+  TypeInlineList,
+} from '@raid-lab/ui';
 import PortalFooter from './PortalFooter.astro';
 import PortalHeader from './PortalHeader.astro';
+import { WeeklyCardStudio, type StudioBossOption } from './weekly/WeeklyCardStudio';
 
 interface Props {
   locale: 'pt' | 'en';
@@ -23,13 +30,13 @@ const toolsHref = `/${locale}/tools`;
 const eventsHref = `/${locale}/events`;
 
 const modules = [
-  { title: p.modRaidsTitle, href: raidsHref, status: p.statusLive, live: true, summary: p.modRaidsSummary },
-  { title: p.modDexTitle, href: dexHref, status: p.statusLive, live: true, summary: p.modDexSummary },
-  { title: p.modToolsTitle, href: toolsHref, status: p.statusLive, live: true, summary: p.modToolsSummary },
-  { title: p.modMovesTitle, href: movesHref, status: p.statusLive, live: true, summary: p.modMovesSummary },
-  { title: p.modEventsTitle, href: eventsHref, status: p.statusLive, live: true, summary: p.modEventsSummary },
-  { title: t.maxLab.title, href: `/${locale}/max`, status: p.statusLive, live: true, summary: t.maxLab.description },
-  { title: p.modGuidesTitle, href: `/${locale}/guides`, status: p.statusLive, live: true, summary: p.modGuidesSummary },
+  { id: 'raids', title: p.modRaidsTitle, href: raidsHref, status: p.statusLive, live: true, summary: p.modRaidsSummary },
+  { id: 'dex', title: p.modDexTitle, href: dexHref, status: p.statusLive, live: true, summary: p.modDexSummary },
+  { id: 'tools', title: p.modToolsTitle, href: toolsHref, status: p.statusLive, live: true, summary: p.modToolsSummary },
+  { id: 'moves', title: p.modMovesTitle, href: movesHref, status: p.statusLive, live: true, summary: p.modMovesSummary },
+  { id: 'events', title: p.modEventsTitle, href: eventsHref, status: p.statusLive, live: true, summary: p.modEventsSummary },
+  { id: 'max', title: t.maxLab.title, href: `/${locale}/max`, status: p.statusLive, live: true, summary: t.maxLab.description },
+  { id: 'guides', title: p.modGuidesTitle, href: `/${locale}/guides`, status: p.statusLive, live: true, summary: p.modGuidesSummary },
 ];
 
 function encodeSimHash(payload: Record<string, unknown>): string {
@@ -44,7 +51,7 @@ function encodeSimHash(payload: Record<string, unknown>): string {
 const resolvedRaids = snapshot.raids.map((raid) => {
   const resolved = resolveRaidBossName(raid.name, raid.tier, raid.shiny);
   const pok = resolved.pokemon;
-  const spriteUrl = pok ? (getPokemonSpriteUrls(pok.id)[0] ?? '') : '';
+  const spriteUrl = pok ? (getPokemonArtworkUrls(pok.id, pok.dex)[0] ?? '') : '';
   const simHref = pok
     ? `/${locale}/raids/${encodeSimHash({
         defenderId: pok.id,
@@ -86,6 +93,13 @@ const verdictStyle: Record<PassVerdict, string> = {
   dex_only: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/25',
 };
 const w = t.weekly;
+const studioBosses: StudioBossOption[] = featuredBosses.map((b) => ({
+  id: b.resolved.pokemon!.id,
+  name: b.name,
+  tierCode: b.resolved.raidTierCode,
+  isShadow: b.resolved.isShadow,
+  passVerdict: verdictByBossId.get(b.resolved.pokemon!.id) ?? 'free_daily',
+}));
 ---
 
 <div class="min-h-screen flex flex-col">
@@ -107,39 +121,28 @@ const w = t.weekly;
 
       <div class="relative z-10 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">
         <div class="max-w-2xl space-y-4">
-          <span
-            class="inline-flex items-center rounded-full bg-sky-500/12 border border-sky-500/25 px-3 py-1 font-mono text-[11px] font-bold text-sky-800 dark:text-sky-300"
-          >
-            {p.heroBadge}
-          </span>
-          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#1A3538] dark:text-[#E8F3F4]">
             {p.heroTitle}
           </h1>
-          <p class="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
+          <p class="text-sm sm:text-base leading-relaxed text-[#435E61] dark:text-[#96B1B4]">
             {p.heroLead}
           </p>
-          <div class="pt-2 flex flex-wrap gap-3">
+          <div class="pt-2 flex flex-wrap gap-2.5">
             <a
               href={raidsHref}
-              class="inline-flex items-center gap-2 rounded-[16px] bg-sky-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 transition-colors"
+              class="go-cta inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold shadow-xs"
             >
               {p.ctaRaids}
             </a>
             <a
               href={dexHref}
-              class="glass-control inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10"
+              class="glass-control inline-flex items-center rounded-full px-4 py-2.5 text-sm font-semibold text-[#1A3538] dark:text-[#E8F3F4]"
             >
               {p.ctaDex}
             </a>
             <a
-              href={`/${locale}/roi`}
-              class="glass-control inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10"
-            >
-              {t.roi.navRoiBox}
-            </a>
-            <a
               href={toolsHref}
-              class="glass-control inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10"
+              class="glass-control inline-flex items-center rounded-full px-4 py-2.5 text-sm font-semibold text-[#1A3538] dark:text-[#E8F3F4]"
             >
               {p.ctaTools}
             </a>
@@ -149,16 +152,19 @@ const w = t.weekly;
         {/* Mega Candy XL Daily Recommendation Card inside Hero */}
         {
           topMegaRec && (
-            <div class="glass-control p-4 sm:p-5 space-y-3 border-sky-500/30">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-sky-800 dark:text-sky-300">
-                {e.megaXlTitle}
+            <div class="go-tray p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="go-mega-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
+                  <MegaHelixIcon size={13} />
+                  <span>{e.megaXlTitle}</span>
+                </span>
               </div>
               <a
                 href={`/${locale}/dex/${topMegaRec.mega.id}/`}
-                class="flex items-center gap-3.5 rounded-[14px] bg-white/60 dark:bg-white/[0.04] p-3 hover:bg-white/90 dark:hover:bg-white/[0.08] transition-colors"
+                class="flex items-center gap-3.5 rounded-[12px] border border-[#CFE0DD] dark:border-[#23383D] bg-white dark:bg-[#111C1F] p-3 hover:border-[#BE185D]/50 transition-colors"
               >
                 <img
-                  src={getPokemonSpriteUrls(topMegaRec.mega.id)[0] ?? ''}
+                  src={getPokemonArtworkUrls(topMegaRec.mega.id, topMegaRec.mega.dex)[0] ?? ''}
                   alt={localizePokemonName(topMegaRec.mega.name, locale)}
                   width="56"
                   height="56"
@@ -168,10 +174,10 @@ const w = t.weekly;
                   class="h-14 w-14 shrink-0 object-contain drop-shadow-sm"
                 />
                 <div class="min-w-0 flex-1">
-                  <div class="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                  <div class="truncate text-sm font-extrabold text-[#1A3538] dark:text-[#E8F3F4]">
                     {localizePokemonName(topMegaRec.mega.name, locale)}
                   </div>
-                  <div class="mt-0.5 font-mono text-xs font-bold text-sky-700 dark:text-sky-300">
+                  <div class="mt-0.5 font-mono text-xs font-bold tabular-nums text-[#0E7C6B] dark:text-[#2DD4BF]">
                     {e.megaXlCovers(topMegaRec.coveredCount, topMegaRec.totalBosses)}
                   </div>
                   <div class="mt-1">
@@ -179,7 +185,7 @@ const w = t.weekly;
                   </div>
                 </div>
               </a>
-              <p class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">{e.megaXlSubtitle}</p>
+              <p class="text-[11px] leading-relaxed text-[#435E61] dark:text-[#96B1B4]">{e.megaXlSubtitle}</p>
             </div>
           )
         }
@@ -192,10 +198,10 @@ const w = t.weekly;
         <section class="glass-panel p-5 sm:p-7 space-y-4">
           <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+              <h2 class="text-lg md:text-xl font-extrabold tracking-tight text-[#1A3538] dark:text-[#E8F3F4]">
                 {p.commandCenterTitle}
               </h2>
-              <p class="text-xs text-slate-600 dark:text-slate-300">{p.commandCenterSubtitle}</p>
+              <p class="text-xs md:text-sm text-[#435E61] dark:text-[#96B1B4]">{p.commandCenterSubtitle}</p>
             </div>
             <a href={eventsHref} class="text-xs font-bold text-sky-700 dark:text-sky-300 hover:underline">
               {p.commandCenterAllEvents}
@@ -229,7 +235,7 @@ const w = t.weekly;
                     </div>
                     <div class="mt-1 flex items-center gap-1.5">
                       <TypeInlineList types={pok.types} iconSize={13} locale={locale} showText={false} />
-                      <span class="font-mono text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                      <span class="font-mono text-[10px] font-bold text-[#435E61] dark:text-[#96B1B4]">
                         · {e.simulateBoss}
                       </span>
                     </div>
@@ -244,24 +250,7 @@ const w = t.weekly;
             })}
           </div>
 
-          {weeklyPlan.weeklySearchString && (
-            <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-[16px] border border-sky-500/25 bg-sky-500/8 p-3.5">
-              <div class="min-w-0 space-y-1">
-                <div class="text-xs font-bold text-slate-800 dark:text-slate-100">{w.searchStringTitle}</div>
-                <code class="block truncate font-mono text-xs text-sky-800 dark:text-sky-300">
-                  {weeklyPlan.weeklySearchString}
-                </code>
-              </div>
-              <button
-                type="button"
-                data-copy-text={weeklyPlan.weeklySearchString}
-                data-copied-label={w.copiedStringBtn}
-                class="shrink-0 rounded-[12px] bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-800 transition-colors"
-              >
-                {w.copyStringBtn}
-              </button>
-            </div>
-          )}
+          <WeeklyCardStudio client:visible locale={locale} bosses={studioBosses} />
         </section>
       )
     }
@@ -276,8 +265,40 @@ const w = t.weekly;
             >
               <div class="space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <h2 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors">
-                    {mod.title}
+                  <h2 class="inline-flex items-center gap-2 text-base md:text-lg font-bold text-[#1A3538] dark:text-[#E8F3F4] group-hover:text-[#0E7C6B] dark:group-hover:text-[#2DD4BF] transition-colors">
+                    {mod.id === 'raids' && <BattleIcon size={19} className="brightness-0 opacity-75 dark:brightness-100 dark:opacity-100" />}
+                    {mod.id === 'dex' && <PokedexIcon size={19} />}
+                    {mod.id === 'tools' && (
+                      <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                      </svg>
+                    )}
+                    {mod.id === 'moves' && (
+                      <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                      </svg>
+                    )}
+                    {mod.id === 'events' && (
+                      <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="4" rx="2" />
+                        <line x1="16" x2="16" y1="2" y2="6" />
+                        <line x1="8" x2="8" y1="2" y2="6" />
+                        <line x1="3" x2="21" y1="10" y2="10" />
+                      </svg>
+                    )}
+                    {mod.id === 'max' && (
+                      <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+                        <path d="m2 17 10 5 10-5" />
+                        <path d="m2 12 10 5 10-5" />
+                      </svg>
+                    )}
+                    {mod.id === 'guides' && (
+                      <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                      </svg>
+                    )}
+                    <span>{mod.title}</span>
                   </h2>
                   <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
                     {mod.status}

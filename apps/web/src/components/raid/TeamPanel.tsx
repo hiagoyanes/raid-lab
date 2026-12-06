@@ -74,7 +74,7 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
               <Users size={18} className="text-sky-600 dark:text-sky-400" />
               <span>{t.teamTitle}</span>
               {team.length > 0 && (
-                <span className="font-mono text-sm font-semibold text-slate-400 dark:text-slate-500">
+                <span className="font-mono text-sm font-semibold text-[#435E61] dark:text-[#96B1B4]">
                   {team.length}
                 </span>
               )}

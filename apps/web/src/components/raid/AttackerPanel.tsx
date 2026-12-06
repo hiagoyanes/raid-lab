@@ -1,14 +1,13 @@
 // Simulator tab, left card: the attacker, its level, IVs, moves and shadow bonus.
 import React from 'react';
 import { BookmarkCheck, BookmarkPlus } from 'lucide-react';
+import { MAX_LEVEL, MAX_MEGA_LEVEL } from '@raid-lab/engine';
 import type { BattleConfig, Move, Pokemon } from '@raid-lab/engine/types';
 import { TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { PokemonPicker } from './PokemonPicker';
 import { MovePicker } from './MovePicker';
-import { BestBuddyRibbonIcon, PokedexIcon, ShadowAuraIcon } from '@raid-lab/ui';
+import { BestBuddyRibbonIcon, FieldLabel, InfoTip, MegaHelixIcon, PokedexIcon, ShadowAuraIcon } from '@raid-lab/ui';
 import { openQuickDex } from '../quickDexBus';
-import { FieldLabel } from '@raid-lab/ui';
-import { InfoTip } from '@raid-lab/ui';
 
 interface AttackerPanelProps {
   attacker: Pokemon;
@@ -38,6 +37,9 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
   justSavedToTeam,
 }) => {
   const t = TRANSLATIONS[locale];
+  const isMega = attacker.id.includes('_mega') || attacker.id.includes('_primal');
+  const maxLevel = isMega ? MAX_MEGA_LEVEL : MAX_LEVEL;
+  const presets = isMega ? [...LEVEL_PRESETS, MAX_MEGA_LEVEL] : LEVEL_PRESETS;
   const clampIv = (val: number) => Math.max(0, Math.min(15, Number.isNaN(val) ? 0 : Math.round(val)));
   const isHundo = config.atkIV === 15 && config.defIV === 15 && config.staIV === 15;
 
@@ -101,18 +103,23 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <FieldLabel label={t.levelLabel} info={t.info.level} />
             <div className="flex items-center gap-1">
-              {LEVEL_PRESETS.map((lv) => (
+              {presets.map((lv) => (
                 <button
                   key={lv}
                   type="button"
+                  aria-label={lv === 51 ? '51★' : lv === 53 ? 'Mega 53' : String(lv)}
                   onClick={() => onChange({ atkLevel: lv })}
-                  className={`rounded-[12px] px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums transition-colors ${
+                  className={`inline-flex items-center gap-1 rounded-[10px] px-2 py-1 font-mono text-[11px] font-semibold tabular-nums transition-colors ${
                     config.atkLevel === lv
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                      : 'text-slate-600 hover:bg-slate-900/6 dark:text-slate-300 dark:hover:bg-white/10'
+                      ? lv === 53
+                        ? 'go-mega-pill'
+                        : 'bg-[#0E7C6B] text-white'
+                      : 'text-[#435E61] hover:bg-[#EAF2F0] dark:text-[#96B1B4] dark:hover:bg-[#17262A]'
                   }`}
                 >
-                  {lv === 51 ? '51★' : lv}
+                  {lv === 51 && <BestBuddyRibbonIcon size={13} />}
+                  {lv === 53 && <MegaHelixIcon size={12} />}
+                  <span>{lv}</span>
                 </button>
               ))}
             </div>
@@ -123,9 +130,9 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
               id="atk-level-slider"
               type="range"
               min={1}
-              max={51}
+              max={maxLevel}
               step={0.5}
-              value={config.atkLevel}
+              value={Math.min(config.atkLevel, maxLevel)}
               onChange={(e) => onChange({ atkLevel: parseFloat(e.target.value) })}
               aria-label={t.levelLabel}
               className="apple-slider flex-1"
@@ -133,12 +140,12 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
             <input
               type="number"
               min={1}
-              max={51}
+              max={maxLevel}
               step={0.5}
-              value={config.atkLevel}
+              value={Math.min(config.atkLevel, maxLevel)}
               onChange={(e) => {
                 const v = parseFloat(e.target.value);
-                if (!Number.isNaN(v)) onChange({ atkLevel: Math.max(1, Math.min(51, v)) });
+                if (!Number.isNaN(v)) onChange({ atkLevel: Math.max(1, Math.min(maxLevel, v)) });
               }}
               aria-label={t.levelAria}
               className="glass-control w-20 px-2.5 py-1.5 text-center font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"

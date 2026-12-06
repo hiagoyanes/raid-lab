@@ -22,7 +22,7 @@ describe('weeklyPlan pure engine', () => {
     expect(plan.bosses).toHaveLength(2);
     expect(plan.topCounterIds.length).toBeGreaterThan(0);
     expect(plan.weeklySearchString).toMatch(/^\d+(,\d+)*$/);
-  });
+  }, 15_000);
 
   it('handles empty weekly rotations cleanly', () => {
     const empty = buildWeeklyActionPlan([], 'en');

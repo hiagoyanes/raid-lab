@@ -1,6 +1,6 @@
 ---
 import { TRANSLATIONS } from '@raid-lab/i18n';
-import { BrandPokeballIcon } from '@raid-lab/ui';
+import { BrandPokeballIcon, EliteTmIcon, PokedexIcon, RaidEggIcon } from '@raid-lab/ui';
 
 interface Props {
   locale: 'pt' | 'en';
@@ -15,7 +15,6 @@ const primaryLinks = [
   { id: 'home', href: `/${locale}/`, label: t.raidV2.navWeek },
   { id: 'raids', href: `/${locale}/raids`, label: t.portal.navRaids },
   { id: 'max', href: `/${locale}/max`, label: t.maxLab.nav },
-  { id: 'roi', href: `/${locale}/roi`, label: t.roi.navRoiBox },
 ] as const;
 
 const secondaryLinks = [
@@ -34,7 +33,7 @@ const isMoreActive = active === 'moves' || active === 'types';
 
 <header class="sticky top-0 z-50 px-3 pt-3 sm:px-6 lg:px-8">
   <div
-    class="glass-bar mx-auto flex max-w-[1360px] items-center justify-between gap-2 sm:gap-4 rounded-[20px] px-3 py-2.5 sm:px-5"
+    class="glass-bar mx-auto flex max-w-[1360px] flex-wrap md:flex-nowrap items-center justify-between gap-2 sm:gap-4 rounded-[20px] px-3 py-2.5 sm:px-5"
   >
     <a
       href={`/${locale}/`}
@@ -53,19 +52,19 @@ const isMoreActive = active === 'moves' || active === 'types';
       </span>
     </a>
 
-    <nav aria-label="Primary navigation" class="flex flex-1 sm:flex-initial min-w-0 items-center gap-1.5">
+    <nav aria-label="Primary navigation" class="order-3 flex w-full md:order-none md:w-auto md:flex-initial min-w-0 items-center gap-1.5">
       <div
-        class="flex flex-1 sm:flex-initial min-w-0 items-center gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1 overflow-x-auto apple-scroll"
+        class="flex flex-1 sm:flex-initial min-w-0 items-center gap-1 rounded-[12px] bg-[#EAF2F0] dark:bg-[#17262A] p-1 overflow-x-auto no-scrollbar"
       >
         {
           primaryLinks.map((item) => (
             <a
               href={item.href}
               aria-current={active === item.id ? 'page' : undefined}
-              class={`rounded-[12px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
+              class={`rounded-[9px] px-2.5 sm:px-3.5 py-1.5 text-xs md:text-[13px] font-semibold whitespace-nowrap transition-all ${
                 active === item.id
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-[#0E7C6B] shadow-xs dark:bg-[#111C1F] dark:text-[#2DD4BF]'
+                  : 'text-[#435E61] hover:text-[#1A3538] dark:text-[#96B1B4] dark:hover:text-[#E8F3F4]'
               }`}
             >
               {item.label}
@@ -73,7 +72,7 @@ const isMoreActive = active === 'moves' || active === 'types';
           ))
         }
         <span
-          class="hidden sm:block h-4 w-px bg-slate-900/12 dark:bg-white/15 mx-0.5 shrink-0"
+          class="hidden sm:block h-4 w-px bg-[#CFE0DD] dark:bg-[#23383D] mx-0.5 shrink-0"
           aria-hidden="true"
         ></span>
         {
@@ -81,10 +80,10 @@ const isMoreActive = active === 'moves' || active === 'types';
             <a
               href={item.href}
               aria-current={active === item.id ? 'page' : undefined}
-              class={`rounded-[12px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
+              class={`rounded-[9px] px-2.5 sm:px-3.5 py-1.5 text-xs md:text-[13px] font-semibold whitespace-nowrap transition-all ${
                 active === item.id
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-[#0E7C6B] shadow-xs dark:bg-[#111C1F] dark:text-[#2DD4BF]'
+                  : 'text-[#435E61] hover:text-[#1A3538] dark:text-[#96B1B4] dark:hover:text-[#E8F3F4]'
               }`}
             >
               {item.label}
@@ -95,12 +94,13 @@ const isMoreActive = active === 'moves' || active === 'types';
 
       <details class="relative shrink-0">
         <summary
-          class={`list-none cursor-pointer select-none inline-flex items-center gap-1 rounded-[14px] px-2 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold whitespace-nowrap transition-all ${
+          class={`list-none cursor-pointer select-none inline-flex items-center gap-1.5 rounded-[12px] px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold whitespace-nowrap transition-all ${
             isMoreActive
-              ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-              : 'bg-slate-900/[0.06] text-slate-700 hover:text-slate-900 dark:bg-white/[0.07] dark:text-slate-300 dark:hover:text-white'
+              ? 'bg-white text-[#0E7C6B] shadow-xs dark:bg-[#111C1F] dark:text-[#2DD4BF]'
+              : 'bg-[#EAF2F0] text-[#435E61] hover:text-[#1A3538] dark:bg-[#17262A] dark:text-[#96B1B4] dark:hover:text-[#E8F3F4]'
           }`}
         >
+          <PokedexIcon size={14} className="hidden sm:inline-block" />
           <span>{t.raidV2.navDatabase}</span>
           <svg
             aria-hidden="true"
@@ -123,13 +123,14 @@ const isMoreActive = active === 'moves' || active === 'types';
               <a
                 href={item.href}
                 aria-current={active === item.id ? 'page' : undefined}
-                class={`rounded-[10px] px-3 py-2 text-xs font-semibold transition-colors ${
+                class={`inline-flex items-center gap-2 rounded-[10px] px-3 py-2 text-xs font-semibold transition-colors ${
                   active === item.id
                     ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
                     : 'text-slate-700 hover:bg-slate-900/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.08]'
                 }`}
               >
-                {item.label}
+                {item.id === 'moves' ? <EliteTmIcon size={14} /> : <RaidEggIcon tier="5" size={14} />}
+                <span>{item.label}</span>
               </a>
             ))
           }
@@ -171,7 +172,14 @@ const isMoreActive = active === 'moves' || active === 'types';
           stroke-linejoin="round"
         >
           <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2M12 20v2m-7.07-14.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          <path d="M12 2v2"></path>
+          <path d="M12 20v2"></path>
+          <path d="m4.93 4.93 1.41 1.41"></path>
+          <path d="m17.66 17.66 1.41 1.41"></path>
+          <path d="M2 12h2"></path>
+          <path d="M20 12h2"></path>
+          <path d="m6.34 17.66-1.41 1.41"></path>
+          <path d="m19.07 4.93-1.41 1.41"></path>
         </svg>
       </button>
 

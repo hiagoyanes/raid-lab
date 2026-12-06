@@ -9,10 +9,9 @@ import {
   TRANSLATIONS,
   type Locale,
 } from '@raid-lab/i18n';
-import { PokemonIcon } from '@raid-lab/ui';
-import { TypeIcon } from '@raid-lab/ui';
+import { EnergyBarIndicator, FieldLabel, TypeIcon } from '@raid-lab/ui';
+import { ClickablePokemonAvatar } from '../ClickablePokemonAvatar';
 import { RaidClockBar } from './RaidClockBar';
-import { FieldLabel } from '@raid-lab/ui';
 import { useMonteCarloWorker } from './useMonteCarloWorker';
 import { MonteCarloSummaryCard } from './MonteCarloSummaryCard';
 import { AssumptionsDrawer } from './AssumptionsDrawer';
@@ -47,50 +46,56 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
 
   return (
     <section className="glass-panel relative z-0 p-6 sm:p-7" aria-live="polite">
-      {/* Matchup Header */}
+      {/* Matchup Duel Header with Large HD Pokémon Showcase */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
         <div className="flex items-center gap-3.5 min-w-0">
-          <PokemonIcon
-            pokemonId={result.attacker.id}
-            name={attackerName}
-            primaryType={result.attacker.types[0]}
-            size={48}
-            isShadow={config.atkShadow}
-          />
-          <div className="min-w-0">
-            <h2 className="truncate text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {attackerName} <span className="font-normal text-slate-400 dark:text-slate-500">vs</span> {defenderName}
-            </h2>
+          <div className="go-tray flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-2xl p-1.5">
+            <ClickablePokemonAvatar
+              pokemonId={result.attacker.id}
+              name={attackerName}
+              primaryType={result.attacker.types[0]}
+              size={64}
+              locale={locale}
+              isShadow={config.atkShadow}
+            />
           </div>
-          <PokemonIcon
-            pokemonId={result.defender.id}
-            name={defenderName}
-            primaryType={result.defender.types[0]}
-            size={48}
-            isShadow={config.bossShadow}
-            className="hidden sm:inline-flex"
-          />
+          <div className="min-w-0">
+            <h2 className="truncate text-lg sm:text-xl font-extrabold tracking-tight text-[#1A3538] dark:text-[#E8F3F4]">
+              {attackerName} <span className="font-normal text-[#435E61] dark:text-[#96B1B4]">vs</span> {defenderName}
+            </h2>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
+              <div
+                className={`inline-flex items-center gap-1.5 font-bold text-xs sm:text-sm ${
+                  result.canSolo ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
+                }`}
+              >
+                {result.canSolo ? (
+                  <>
+                    <CheckCircle2 size={16} className="shrink-0" />
+                    <span>{t.soloYes}</span>
+                  </>
+                ) : (
+                  <>
+                    <Users size={16} className="shrink-0" />
+                    <span>{t.needsTrainers(result.recommended)}</span>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="go-tray hidden sm:flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-2xl p-1.5">
+            <ClickablePokemonAvatar
+              pokemonId={result.defender.id}
+              name={defenderName}
+              primaryType={result.defender.types[0]}
+              size={64}
+              locale={locale}
+              isShadow={config.bossShadow}
+            />
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div
-            className={`inline-flex items-center gap-2 font-semibold text-sm ${
-              result.canSolo ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
-            }`}
-          >
-            {result.canSolo ? (
-              <>
-                <CheckCircle2 size={18} className="shrink-0" />
-                <span>{t.soloYes}</span>
-              </>
-            ) : (
-              <>
-                <Users size={18} className="shrink-0" />
-                <span>{t.needsTrainers(result.recommended)}</span>
-              </>
-            )}
-          </div>
-
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onPinComparison}
@@ -106,7 +111,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
       <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-900/[0.07] dark:divide-white/[0.08] py-6 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
         <div className="pb-4 lg:pb-0 lg:pr-6">
           <FieldLabel label={t.raidV2.edpsLabel} info={t.raidV2.edpsInfo} />
-          <div className="mt-1 font-mono text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-sky-600 dark:text-sky-400">
+          <div className="mt-1 font-mono text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-[#0E7C6B] dark:text-[#2DD4BF]">
             {result.edps.toFixed(1)}
           </div>
           <div className="mt-1 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
@@ -226,9 +231,10 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
                 <span className={`font-semibold ${effColor(chargedEffInfo.tone)}`}>{chargedEffInfo.label}</span>
                 {result.chargedSTAB > 1 && ' · STAB'}
               </div>
-              <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                {localizeMoveName(result.chargedMove.id, result.chargedMove.name, locale)}{' '}
-                <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400">
+              <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+                <span>{localizeMoveName(result.chargedMove.id, result.chargedMove.name, locale)}</span>
+                <EnergyBarIndicator energy={result.chargedMove.energy} size="sm" />
+                <span className="font-mono tabular-nums text-[#0E7C6B] dark:text-[#2DD4BF]">
                   ({result.chargedDmg.toFixed(0)} {t.dmgShort})
                 </span>
               </div>

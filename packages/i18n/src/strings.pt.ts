@@ -446,7 +446,7 @@ export const PT_STRINGS = {
     statusPhases45: 'Fases 4–5',
     modRaidsTitle: 'Simulador de Reides',
     modRaidsSummary: 'DPS, TDO, Top Counters em Web Worker, importação do Poke Genie e comparador de ataques.',
-    modDexTitle: 'Database Viva (/dex)',
+    modDexTitle: 'Pokédex',
     modDexSummary:
       '1.754 fichas estáticas instantâneas, PC 100%, fraquezas, ataques oficiais em PT-BR e simulação em 1 clique.',
     modToolsTitle: 'IV Vision & Ferramentas',

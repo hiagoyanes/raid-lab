@@ -106,15 +106,20 @@ export const CPM_TABLE: Record<number, number> = {
   50: 0.8403,
   50.5: 0.84280371,
   51: 0.8453,
+  51.5: 0.84780369,
+  52: 0.8503,
+  52.5: 0.85280366,
+  53: 0.8553,
 };
 
 export const MIN_LEVEL = 1;
 export const MAX_LEVEL = 51;
+export const MAX_MEGA_LEVEL = 53;
 
-/** CP multiplier for a level, snapped to the nearest half level in [1, 51]. */
+/** CP multiplier for a level, snapped to the nearest half level in [1, 53] (51 standard, 53 Mega Lv 4). */
 export function getCPM(level: number): number {
   const safe = Number.isFinite(level) ? level : 40;
-  const snapped = Math.min(MAX_LEVEL, Math.max(MIN_LEVEL, Math.round(safe * 2) / 2));
+  const snapped = Math.min(MAX_MEGA_LEVEL, Math.max(MIN_LEVEL, Math.round(safe * 2) / 2));
   return CPM_TABLE[snapped];
 }
 

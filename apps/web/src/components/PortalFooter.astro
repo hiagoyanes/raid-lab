@@ -18,27 +18,62 @@ const dataDate = new Date(dataMeta.generatedAt).toLocaleDateString(t.numberLocal
 
 <footer class="mx-auto w-full max-w-[1360px] px-4 pb-10 pt-4 sm:px-6 lg:px-8">
   <div
-    class="flex flex-col gap-2 border-t border-slate-900/[0.07] dark:border-white/[0.08] pt-5 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between"
+    class="space-y-4 border-t border-[#CFE0DD] dark:border-[#23383D] pt-5 text-xs md:text-sm text-[#435E61] dark:text-[#96B1B4]"
   >
-    <p>{t.portal.footerNote(dataDate)}</p>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 shrink-0">
-      <a href={`/${locale}/guides/`} class="hover:text-slate-900 dark:hover:text-white transition-colors">
-        {t.portal.navGuides}
-      </a>
-      <a href={`/${locale}/engineering/`} class="hover:text-slate-900 dark:hover:text-white transition-colors">
-        {t.portal.navEngineering}
-      </a>
-      <a href={t.portal.privacyPath} class="hover:text-slate-900 dark:hover:text-white transition-colors">
-        {t.portal.privacyLabel}
-      </a>
-      <a
-        href="https://github.com/hiagoyanes/raid-lab"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="hover:text-slate-900 dark:hover:text-white transition-colors"
-      >
-        GitHub
-      </a>
+    <div class="go-tray flex flex-col gap-2.5 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div class="min-w-0">
+        <div class="font-bold text-[#1A3538] dark:text-[#E8F3F4]">
+          {locale === 'pt' ? 'Tem alguma sugestão ou encontrou um erro?' : 'Have feedback or spotted a calculation bug?'}
+        </div>
+        <p class="text-xs text-[#435E61] dark:text-[#96B1B4]">
+          {
+            locale === 'pt'
+              ? 'Envie ideias de recursos, ajustes de interface ou reporte divergências direto no GitHub.'
+              : 'Share feature ideas, UI improvements, or report math discrepancies directly on GitHub.'
+          }
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a
+          href="https://github.com/hiagoyanes/raid-lab/issues/new?template=sugestao.yml"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="go-cta inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-bold"
+        >
+          {locale === 'pt' ? 'Enviar Feedback' : 'Send Feedback'}
+        </a>
+        <a
+          href="https://github.com/hiagoyanes/raid-lab/issues/new?template=bug-calculo.yml"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="glass-control inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#1A3538] dark:text-[#E8F3F4]"
+        >
+          {locale === 'pt' ? 'Reportar Erro' : 'Report Bug'}
+        </a>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <p>{t.portal.footerNote(dataDate)}</p>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 shrink-0">
+        <a href={`/${locale}/guides/`} class="hover:text-[#1A3538] dark:hover:text-[#E8F3F4] transition-colors">
+          {t.portal.navGuides}
+        </a>
+        <a href={`/${locale}/engineering/`} class="hover:text-[#1A3538] dark:hover:text-[#E8F3F4] transition-colors">
+          {t.portal.navEngineering}
+        </a>
+        <a href={t.portal.privacyPath} class="hover:text-[#1A3538] dark:hover:text-[#E8F3F4] transition-colors">
+          {t.portal.privacyLabel}
+        </a>
+        <a
+          href="https://github.com/hiagoyanes/raid-lab"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-[#1A3538] dark:hover:text-[#E8F3F4] transition-colors"
+        >
+          GitHub
+        </a>
+      </div>
     </div>
   </div>
 </footer>

@@ -1,7 +1,7 @@
 // R0 + R1 tactical navigation, calibrated eDPS, Party Power 2-4, and Monte Carlo strings (pt-BR).
 export const raidV2StringsPT = {
   raidV2: {
-    navWeek: 'Semana',
+    navWeek: 'Home',
     navDatabase: 'Mais',
     party2p: '2 jog.',
     party3p: '3 jog.',

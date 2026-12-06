@@ -1,3 +1,5 @@
+export { CostTrayPill } from './controls/CostTrayPill';
+export { EnergyBarIndicator } from './controls/EnergyBarIndicator';
 export { FieldLabel } from './controls/FieldLabel';
 export { GlassSelect, type GlassSelectOption } from './controls/GlassSelect';
 export { InfoTip } from './controls/InfoTip';

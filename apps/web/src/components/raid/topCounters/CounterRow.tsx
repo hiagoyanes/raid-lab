@@ -5,8 +5,7 @@ import type { Move, Pokemon, TopCounterEntry, TopCounterSort } from '@raid-lab/e
 import { isEliteMove } from '@raid-lab/engine';
 import { localizeMoveName, localizePokemonName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { ClickablePokemonAvatar } from '../../ClickablePokemonAvatar';
-import { TypeIcon, TypeInlineList } from '@raid-lab/ui';
-import { LegacyBadge } from '@raid-lab/ui';
+import { EnergyBarIndicator, LegacyBadge, TypeIcon, TypeInlineList } from '@raid-lab/ui';
 
 interface TopCounterRowProps {
   entry: TopCounterEntry;
@@ -42,6 +41,7 @@ function CounterMoveLine({
   eff,
   nameClassName,
   locale,
+  isCharged = false,
 }: {
   pokemon: Pokemon;
   move: Move;
@@ -49,19 +49,21 @@ function CounterMoveLine({
   eff: number;
   nameClassName: string;
   locale: Locale;
+  isCharged?: boolean;
 }) {
   return (
     <div className="flex items-center gap-1.5">
       <TypeIcon type={move.type} size={15} locale={locale} />
       <span className={nameClassName}>{localizeMoveName(move.id, move.name, locale)}</span>
+      {isCharged && <EnergyBarIndicator energy={move.energy} size="sm" />}
       {isEliteMove(pokemon, move.id) && <LegacyBadge locale={locale} />}
-      {stab > 1 && <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>}
+      {stab > 1 && <span className="text-[10px] font-bold text-[#0369A1] dark:text-[#38BDF8]">STAB</span>}
       <EffectivenessTag eff={eff} />
     </div>
   );
 }
 
-/** A numeric column (DPS, ER, TDO); highlighted with "% of best" when it is the active sort. */
+/** A numeric column (DPS, ER, TDO); highlighted with "% of best" and proportional bar when it is the active sort. */
 function MetricCell({
   value,
   active,
@@ -75,10 +77,23 @@ function MetricCell({
   activeClassName: string;
   idleClassName: string;
 }) {
+  const clampedPct = Math.max(0, Math.min(100, pctOfBest));
   return (
     <td className="py-3.5 px-3 text-right">
       <div className={`font-mono tabular-nums ${active ? activeClassName : idleClassName}`}>{value}</div>
-      {active && <div className="font-mono text-[10px] tabular-nums text-slate-400">{pctOfBest.toFixed(0)}%</div>}
+      {active && (
+        <div className="mt-1 flex flex-col items-end gap-0.5">
+          <div className="h-1 w-14 overflow-hidden rounded-full bg-[#CFE0DD] dark:bg-[#23383D]">
+            <div
+              className="h-full rounded-full bg-[#0E7C6B] dark:bg-[#2DD4BF]"
+              style={{ width: `${clampedPct.toFixed(0)}%` }}
+            />
+          </div>
+          <span className="font-mono text-[10px] tabular-nums text-[#435E61] dark:text-[#96B1B4]">
+            {pctOfBest.toFixed(0)}%
+          </span>
+        </div>
+      )}
     </td>
   );
 }
@@ -101,7 +116,7 @@ export const TopCounterRow: React.FC<TopCounterRowProps> = ({
   const metricVal =
     sortBy === 'edps' ? entry.edps : sortBy === 'dps' ? entry.dps : sortBy === 'tdo' ? entry.tdo : entry.er;
   const pctOfBest = (metricVal / bestScore) * 100;
-  const activeMetric = 'font-bold text-sky-600 dark:text-sky-400';
+  const activeMetric = 'font-bold text-[#0E7C6B] dark:text-[#2DD4BF]';
 
   return (
     <tr
@@ -117,7 +132,7 @@ export const TopCounterRow: React.FC<TopCounterRowProps> = ({
               ? 'text-amber-500 dark:text-amber-400'
               : idx <= 2
                 ? 'text-sky-600 dark:text-sky-400'
-                : 'text-slate-400 dark:text-slate-500'
+                : 'text-[#435E61] dark:text-[#96B1B4]'
           }
         >
           {idx + 1}
@@ -170,6 +185,7 @@ export const TopCounterRow: React.FC<TopCounterRowProps> = ({
             eff={entry.chargedEff}
             nameClassName="font-semibold text-slate-900 dark:text-white"
             locale={locale}
+            isCharged
           />
           {entry.partyPowerShifted && (
             <span

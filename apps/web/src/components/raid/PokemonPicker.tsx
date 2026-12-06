@@ -100,7 +100,7 @@ export const PokemonPicker: React.FC<PokemonPickerProps> = ({
 
           <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
             <TypeInlineList types={selected.types} iconSize={16} locale={locale} />
-            <span className="font-mono text-[11px] tabular-nums text-slate-400 dark:text-slate-500">
+            <span className="font-mono text-[11px] tabular-nums text-[#435E61] dark:text-[#96B1B4]">
               · {t.atkShort} {selected.atk} · {t.defShort} {selected.def}
             </span>
           </div>
@@ -148,7 +148,7 @@ export const PokemonPicker: React.FC<PokemonPickerProps> = ({
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <TypeInlineList types={selected.types} iconSize={16} locale={locale} />
-              <span className="font-mono text-[11px] tabular-nums text-slate-400 dark:text-slate-500">
+              <span className="font-mono text-[11px] tabular-nums text-[#435E61] dark:text-[#96B1B4]">
                 · {t.atkShort} {selected.atk}
               </span>
               {!selected.released && (

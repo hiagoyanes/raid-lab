@@ -444,7 +444,7 @@ export const EN_STRINGS = {
     statusPhases45: 'Phases 4–5',
     modRaidsTitle: 'Raid Simulator',
     modRaidsSummary: 'DPS, TDO, Web Worker Top Counters, Poke Genie import, and moveset rankings.',
-    modDexTitle: 'Live Database (/dex)',
+    modDexTitle: 'Pokédex',
     modDexSummary:
       '1,754 instant static species pages, 100% IV CP tables, weaknesses, movesets, and 1-click raid links.',
     modToolsTitle: 'IV Vision & Tools',

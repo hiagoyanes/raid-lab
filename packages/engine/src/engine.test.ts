@@ -20,13 +20,13 @@ import {
 } from '.';
 
 describe('CP multiplier table', () => {
-  it('covers every half level from 1 to 51', () => {
+  it('covers every half level from 1 to 53 (Mega Lv 4)', () => {
     const levels = Object.keys(CPM_TABLE)
       .map(Number)
       .sort((a, b) => a - b);
-    expect(levels).toHaveLength(101);
+    expect(levels).toHaveLength(105);
     expect(levels[0]).toBe(1);
-    expect(levels[levels.length - 1]).toBe(51);
+    expect(levels[levels.length - 1]).toBe(53);
     for (let i = 1; i < levels.length; i++) {
       expect(levels[i] - levels[i - 1]).toBe(0.5);
       expect(CPM_TABLE[levels[i]]).toBeGreaterThan(CPM_TABLE[levels[i - 1]]);
@@ -45,12 +45,13 @@ describe('CP multiplier table', () => {
     expect(getCPM(40)).toBe(0.7903);
     expect(getCPM(50)).toBe(0.8403);
     expect(getCPM(51)).toBe(0.8453);
+    expect(getCPM(53)).toBe(0.8553);
   });
 
-  it('snaps to the nearest half level and clamps to 1..51', () => {
+  it('snaps to the nearest half level and clamps to 1..53', () => {
     expect(getCPM(40.3)).toBe(getCPM(40.5));
     expect(getCPM(0)).toBe(getCPM(1));
-    expect(getCPM(60)).toBe(getCPM(51));
+    expect(getCPM(60)).toBe(getCPM(53));
   });
 
   it('gives the well-known hundo CPs', () => {
