@@ -163,7 +163,7 @@ const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
                     data-event-end={ev.end ?? ''}
                   >
                     {ev.image && (
-                      <a href={ev.url} class="shrink-0 overflow-hidden rounded-[10px] border border-[#CFE0DD] dark:border-[#23383D]">
+                      <div class="shrink-0 overflow-hidden rounded-[10px] border border-[#CFE0DD] dark:border-[#23383D]">
                         <img
                           src={ev.image}
                           alt=""
@@ -174,7 +174,7 @@ const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
                           referrerpolicy="no-referrer"
                           class="h-[72px] w-full sm:w-32 object-cover"
                         />
-                      </a>
+                      </div>
                     )}
                     <div class="min-w-0 flex-1">
                       <div class="flex flex-wrap items-center gap-1.5">
@@ -186,7 +186,7 @@ const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
                         <span
                           data-event-current
                           hidden
-                          class="rounded-full bg-emerald-600/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
+                          class="rounded-full bg-emerald-600/15 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300"
                         >
                           {e.ongoing}
                         </span>

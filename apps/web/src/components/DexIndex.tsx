@@ -340,7 +340,7 @@ export const DexIndex: React.FC<DexIndexProps> = ({ items, locale }) => {
                       </span>
                     </div>
                     {formCategory === 'all' && p.dex && (formCountsByDex.get(p.dex) ?? 1) > 1 && (
-                      <span className="rounded-full bg-[#EAF2F0] dark:bg-[#17262A] px-2 py-0.5 font-sans text-[10px] font-bold text-[#0E7C6B] dark:text-[#2DD4BF]">
+                      <span className="rounded-full bg-[#EAF2F0] dark:bg-[#17262A] px-2 py-0.5 font-sans text-[10px] font-bold text-[#0A5C50] dark:text-[#2DD4BF]">
                         +{(formCountsByDex.get(p.dex) ?? 1) - 1} {locale === 'pt' ? 'formas' : 'forms'}
                       </span>
                     )}
