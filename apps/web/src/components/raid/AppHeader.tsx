@@ -76,20 +76,20 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             )}
           </div>
 
-          {/* Zone 2: Segmented Navigation (desktop; phones use the bottom bar) */}
+          {/* Zone 2: Pokémon GO-style thin-underline tabs (desktop; phones use the bottom bar) */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1 max-w-full overflow-x-auto apple-scroll"
+            className="hidden md:flex items-center gap-1 border-b border-[#CFE0DD] dark:border-[#23383D] max-w-full overflow-x-auto apple-scroll"
           >
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className={`rounded-[12px] px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                className={`-mb-px border-b-2 px-3 py-2 text-xs font-bold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
                   activeTab === tab.id
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    ? 'border-[#0E7C6B] text-[#0E7C6B] dark:border-[#2DD4BF] dark:text-[#2DD4BF]'
+                    : 'border-transparent text-[#435E61] hover:text-[#1A3538] dark:text-[#96B1B4] dark:hover:text-[#E8F3F4]'
                 }`}
               >
                 {tab.label}

@@ -9,10 +9,8 @@ import {
   TRANSLATIONS,
   type Locale,
 } from '@raid-lab/i18n';
-import { PokemonIcon } from '@raid-lab/ui';
-import { TypeIcon } from '@raid-lab/ui';
+import { EnergyBarIndicator, FieldLabel, PokemonIcon, TypeIcon } from '@raid-lab/ui';
 import { RaidClockBar } from './RaidClockBar';
-import { FieldLabel } from '@raid-lab/ui';
 import { useMonteCarloWorker } from './useMonteCarloWorker';
 import { MonteCarloSummaryCard } from './MonteCarloSummaryCard';
 import { AssumptionsDrawer } from './AssumptionsDrawer';
@@ -106,7 +104,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
       <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-900/[0.07] dark:divide-white/[0.08] py-6 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
         <div className="pb-4 lg:pb-0 lg:pr-6">
           <FieldLabel label={t.raidV2.edpsLabel} info={t.raidV2.edpsInfo} />
-          <div className="mt-1 font-mono text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-sky-600 dark:text-sky-400">
+          <div className="mt-1 font-mono text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-[#0E7C6B] dark:text-[#2DD4BF]">
             {result.edps.toFixed(1)}
           </div>
           <div className="mt-1 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
@@ -226,9 +224,10 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
                 <span className={`font-semibold ${effColor(chargedEffInfo.tone)}`}>{chargedEffInfo.label}</span>
                 {result.chargedSTAB > 1 && ' · STAB'}
               </div>
-              <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                {localizeMoveName(result.chargedMove.id, result.chargedMove.name, locale)}{' '}
-                <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400">
+              <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+                <span>{localizeMoveName(result.chargedMove.id, result.chargedMove.name, locale)}</span>
+                <EnergyBarIndicator energy={result.chargedMove.energy} size="sm" />
+                <span className="font-mono tabular-nums text-[#0E7C6B] dark:text-[#2DD4BF]">
                   ({result.chargedDmg.toFixed(0)} {t.dmgShort})
                 </span>
               </div>

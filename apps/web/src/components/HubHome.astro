@@ -107,39 +107,34 @@ const w = t.weekly;
 
       <div class="relative z-10 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">
         <div class="max-w-2xl space-y-4">
-          <span
-            class="inline-flex items-center rounded-full bg-sky-500/12 border border-sky-500/25 px-3 py-1 font-mono text-[11px] font-bold text-sky-800 dark:text-sky-300"
-          >
-            {p.heroBadge}
-          </span>
-          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#1A3538] dark:text-[#E8F3F4]">
             {p.heroTitle}
           </h1>
-          <p class="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
+          <p class="text-sm sm:text-base leading-relaxed text-[#435E61] dark:text-[#96B1B4]">
             {p.heroLead}
           </p>
-          <div class="pt-2 flex flex-wrap gap-3">
+          <div class="pt-2 flex flex-wrap gap-2.5">
             <a
               href={raidsHref}
-              class="inline-flex items-center gap-2 rounded-[16px] bg-sky-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 transition-colors"
+              class="go-cta inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold shadow-xs"
             >
               {p.ctaRaids}
             </a>
             <a
               href={dexHref}
-              class="glass-control inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10"
+              class="glass-control inline-flex items-center rounded-full px-4 py-2.5 text-sm font-semibold text-[#1A3538] dark:text-[#E8F3F4]"
             >
               {p.ctaDex}
             </a>
             <a
               href={`/${locale}/roi`}
-              class="glass-control inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10"
+              class="glass-control inline-flex items-center rounded-full px-4 py-2.5 text-sm font-semibold text-[#1A3538] dark:text-[#E8F3F4]"
             >
               {t.roi.navRoiBox}
             </a>
             <a
               href={toolsHref}
-              class="glass-control inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10"
+              class="glass-control inline-flex items-center rounded-full px-4 py-2.5 text-sm font-semibold text-[#1A3538] dark:text-[#E8F3F4]"
             >
               {p.ctaTools}
             </a>
@@ -149,13 +144,15 @@ const w = t.weekly;
         {/* Mega Candy XL Daily Recommendation Card inside Hero */}
         {
           topMegaRec && (
-            <div class="glass-control p-4 sm:p-5 space-y-3 border-sky-500/30">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-sky-800 dark:text-sky-300">
-                {e.megaXlTitle}
+            <div class="go-tray p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="go-mega-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
+                  {e.megaXlTitle}
+                </span>
               </div>
               <a
                 href={`/${locale}/dex/${topMegaRec.mega.id}/`}
-                class="flex items-center gap-3.5 rounded-[14px] bg-white/60 dark:bg-white/[0.04] p-3 hover:bg-white/90 dark:hover:bg-white/[0.08] transition-colors"
+                class="flex items-center gap-3.5 rounded-[12px] border border-[#CFE0DD] dark:border-[#23383D] bg-white dark:bg-[#111C1F] p-3 hover:border-[#BE185D]/50 transition-colors"
               >
                 <img
                   src={getPokemonSpriteUrls(topMegaRec.mega.id)[0] ?? ''}
@@ -168,10 +165,10 @@ const w = t.weekly;
                   class="h-14 w-14 shrink-0 object-contain drop-shadow-sm"
                 />
                 <div class="min-w-0 flex-1">
-                  <div class="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                  <div class="truncate text-sm font-extrabold text-[#1A3538] dark:text-[#E8F3F4]">
                     {localizePokemonName(topMegaRec.mega.name, locale)}
                   </div>
-                  <div class="mt-0.5 font-mono text-xs font-bold text-sky-700 dark:text-sky-300">
+                  <div class="mt-0.5 font-mono text-xs font-bold tabular-nums text-[#0E7C6B] dark:text-[#2DD4BF]">
                     {e.megaXlCovers(topMegaRec.coveredCount, topMegaRec.totalBosses)}
                   </div>
                   <div class="mt-1">
@@ -179,7 +176,7 @@ const w = t.weekly;
                   </div>
                 </div>
               </a>
-              <p class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">{e.megaXlSubtitle}</p>
+              <p class="text-[11px] leading-relaxed text-[#435E61] dark:text-[#96B1B4]">{e.megaXlSubtitle}</p>
             </div>
           )
         }
@@ -245,10 +242,10 @@ const w = t.weekly;
           </div>
 
           {weeklyPlan.weeklySearchString && (
-            <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-[16px] border border-sky-500/25 bg-sky-500/8 p-3.5">
+            <div class="go-tray flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between p-3.5">
               <div class="min-w-0 space-y-1">
-                <div class="text-xs font-bold text-slate-800 dark:text-slate-100">{w.searchStringTitle}</div>
-                <code class="block truncate font-mono text-xs text-sky-800 dark:text-sky-300">
+                <div class="text-xs font-bold text-[#1A3538] dark:text-[#E8F3F4]">{w.searchStringTitle}</div>
+                <code class="block truncate font-mono text-xs text-[#0E7C6B] dark:text-[#2DD4BF]">
                   {weeklyPlan.weeklySearchString}
                 </code>
               </div>
@@ -256,7 +253,7 @@ const w = t.weekly;
                 type="button"
                 data-copy-text={weeklyPlan.weeklySearchString}
                 data-copied-label={w.copiedStringBtn}
-                class="shrink-0 rounded-[12px] bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-800 transition-colors"
+                class="go-cta shrink-0 rounded-full px-4 py-2 text-xs font-bold"
               >
                 {w.copyStringBtn}
               </button>
