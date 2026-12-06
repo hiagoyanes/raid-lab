@@ -93,9 +93,10 @@ test('renders Home Hub, accessible theme toggle, JSON-LD, localized Raid Simulat
   await expect(page).toHaveURL(/\/pt\/raids/);
   await expect(page.locator('#results')).toContainText('Cauda do Dragão');
 
-  // WCAG 2.2 SC 2.4.7: Real keyboard Tab into range slider shows visible focus indicator (DEF-06).
+  // WCAG 2.2 SC 2.4.7: Real keyboard Tab from last level preset (Mega 53 on default Mega Rayquaza) into range slider shows visible focus indicator (DEF-06).
   const levelSlider = page.locator('#atk-level-slider');
-  await page.getByRole('button', { name: '51★' }).focus();
+  await expect(levelSlider).toHaveAttribute('max', '53');
+  await page.getByRole('button', { name: 'Mega 53' }).focus();
   await page.keyboard.press('Tab');
   await expect(levelSlider).toBeFocused();
   const sliderOutline = await levelSlider.evaluate((el) => window.getComputedStyle(el).outlineStyle);
