@@ -5,27 +5,66 @@
 
 **[Abrir o Raid Lab: raid-lab.pages.dev](https://raid-lab.pages.dev/)** · [Read in English](README.md)
 
-Bancada tática bilíngue (`pt-BR` oficial do jogo e `en`), gratuita, sem anúncios e sem login para Pokémon GO, construída com o design system **GO-Tactile Clean**: **Simulador de Reides Calibrado (Nv 1–53 Mega Nível 4 + Monte Carlo)**, **Top Counters em Web Worker**, **Estúdio Editável de Cards Táticos & Strings de Busca para WhatsApp/Campfire/Stories**, **Pokédex Estática agrupada por espécie base (`3.500+` páginas)**, **Quadro de Eventos estilo LeekDuck**, **Max Lab** e **Bancada de Ferramentas** (**Rank PvP**, **Planejador de ROI**, **Strings de Busca**, **Custo de Nível** e leitor local **IV Vision**).
+Bancada tática bilíngue (`pt-BR` oficial do jogo e `en`), gratuita, sem anúncios e sem login para Pokémon GO, construída com o design system **GO-Tactile Clean**: **Simulador de Reides Calibrado (Nv 1–53 Mega Nível 4 + Monte Carlo)**, **Top Counters em Web Worker**, **Estúdio de Cards PNG 9:16 (Reides + Dinamax/Gigamax Ativos)**, **Pokédex Estática agrupada por espécie base (`3.533` páginas)**, **Quadro de Eventos estilo LeekDuck**, **Max Lab** e **Bancada de Ferramentas** (**Rank PvP + Tabela Top 30**, **Planejador de ROI**, **Strings de Busca**, **Custo de Nível** e leitor local **IV Vision**).
 
-![O simulador do Raid Lab: Mega Rayquaza contra Giratina (Origem)](docs/images/desktop.webp)
+![Simulador de Reides do Raid Lab no desktop: Mega Rayquaza contra Mega Slowbro](docs/images/desktop.png)
 
 ## Sobre o Projeto
 
-O Raid Lab é um projeto pessoal de estudo e portfólio de engenharia de software assistida por IA. Ele **não tem fins comerciais**: é 100% gratuito, sem anúncios, sem paywalls, sem cadastro obrigatório e sem cookies de rastreamento. É um projeto de fã não oficial, sem vínculo nem endosso da Niantic, Nintendo, Creatures, GAME FREAK ou The Pokémon Company.
+O Raid Lab é um projeto pessoal de estudo e portfólio de engenharia de software. Ele **não tem fins comerciais**: é 100% gratuito, sem anúncios, sem paywalls, sem cadastro obrigatório e sem cookies de rastreamento. É um projeto de fã não oficial, sem vínculo nem endosso da Niantic, Nintendo, Creatures, GAME FREAK ou The Pokémon Company.
 
-## Recursos Entregues
+## Destaques de Engenharia
 
-- **Home Tática & Estúdio de Cards WhatsApp/Campfire (`/pt/`, `/en/`):** Chefes ativos da rotação com veredito de Passe Gratuito vs. Premium, otimizador automático de Mega para Doce GG e **Estúdio Editável** por chefe que gera em 1 clique a **String de Busca**, o **Resumo formatado para WhatsApp/Campfire** e um **Card Vertical PNG (1080×1920)** pronto para Stories.
-- **Simulador de Reides v2 (`/pt/raids`, `/en/raids`):** Layout dividido de 12 colunas no desktop com veredito ao vivo *sticky* acima da dobra, matemática calibrada de `eDPS`/`DPS`/`TDO`/`TTW` (validada contra referências da comunidade), simulador discreto **Monte Carlo** em Web Worker, suporte a **Nível 1–51** (fita de Melhor Companheiro) e **Nível 53 (Mega Nível 4)**, Poder de Grupo, protocolos de Reide Sombrosa e Super Mega, modal flutuante **Quick Pokédex** em qualquer avatar, Planejador de Lobby compartilhável (`#l=`) e importação local de CSV do Poke Genie.
-- **Top Counters (Web Worker):** Ranqueamento fora da *main thread* com os 18 ícones circulares oficiais de tipagem do Pokémon GO, barras segmentadas de energia (`EnergyBarIndicator`) nos Ataques Carregados e barras proporcionais (`% do melhor`).
-- **Pokédex Estática, Eventos & Max Lab (`/pt/dex`, `/pt/events`, `/pt/max`, `/pt/moves`, `/pt/types`):** Mais de 3.500 páginas estáticas pré-renderizadas (`0 KB` de JSON de jogo no cliente), grid da Pokédex agrupado por espécie base com selo `+N formas`, árvores evolutivas/Mega conectadas, quadro de eventos com banners e categorias do LeekDuck e estúdio de dano para Batalhas Max.
-- **Ferramentas (`/pt/tools`):** Rank PvP nas 4.096 combinações de IV (Grande, Ultra e Mestra), Planejador de ROI de Poeira Estelar/Doce GG/MT de Elite, Gerador de Strings de Busca oficiais `pt-BR`/`en`, Calculadora de Custo de Nível e leitor local **IV Vision (Beta)** via Canvas.
+| Pilar | Implementação |
+| --- | --- |
+| **Zero APIs em Runtime** | Hospedagem estática `$0/mês` no Cloudflare Pages; todos os `1.754` Pokémon, `364` ataques e `3.533` páginas são pré-renderizados no build. |
+| **DAG Estrito de Pacotes** | `data -> engine -> i18n -> ui -> web` validado mecanicamente por `scripts/check-architecture.mjs` (zero React/DOM/rede em `@raid-lab/engine`). |
+| **Simulação fora da Main Thread** | Simulador discreto Monte Carlo e ranqueamento completo de Top Counters rodam em Web Workers dedicados (`worker-src 'self'`). |
+| **Mídia 100% Local no Navegador** | **Estúdio de Card PNG 9:16** em Canvas HTML5 (com upload de logo via `data:` URI) e **IV Vision** sem enviar imagens a servidores. |
+| **Gates de Qualidade e A11y** | TypeScript 7 (`strict`), `oxlint --deny-warnings`, Vitest (`219` testes, `>= 95%` cobertura), gate de CSP e Playwright + `@axe-core/playwright` (0 violações WCAG 2.2 AA). |
 
-<p align="center"><img src="docs/images/counters.webp" alt="Ranking de Top Counters contra Giratina (Origem)" width="70%"> <img src="docs/images/mobile.webp" alt="O simulador no celular" width="24%"></p>
+## Recursos Entregues e Galeria
 
-## Arquitetura e Qualidade
+- **Home Tática (`/pt/`):** Chefes ativos da rotação com veredito de Passe Gratuito vs. Premium, otimizador automático de Mega para Doce GG e links diretos para o Simulador.
+- **Simulador de Reides v2 (`/pt/raids`):** Layout dividido de 12 colunas no desktop com veredito ao vivo *sticky*, matemática calibrada de `eDPS`/`DPS`/`TDO`/`TTW`, simulador **Monte Carlo** em Web Worker, suporte a **Nível 1–51** (Melhor Companheiro) e **Nível 53 (Mega Nível 4)**, Poder de Grupo, protocolos de Reide Sombrosa e Super Mega, modal flutuante **Quick Pokédex**, Planejador de Lobby compartilhável (`#l=`) e importação local de CSV do Poke Genie.
+- **Top Counters (Web Worker):** Ranqueamento fora da *main thread* com os 18 ícones circulares oficiais de tipagem do Pokémon GO, barras segmentadas de energia (`EnergyBarIndicator`) e barras proporcionais (`%`).
+- **Pokédex Estática, Eventos & Max Lab (`/pt/dex`, `/pt/events`, `/pt/max`, `/pt/moves`, `/pt/types`):** Pokédex paginada de 72 itens (setas em cima e em baixo), checkbox de Megas/formas alternativas, menu **Mais filtros** com ícones de tipo, matriz de 18 tipos, linha evolutiva alinhada, quadro de eventos estilo LeekDuck e estúdio de dano Max.
+- **Ferramentas (`/pt/tools`):**
+  - **Rank PvP:** Avalia todas as `4.096` combinações de IV (Grande, Ultra e Mestra) com piso de IV e tabela interativa **Top 30 IVs de PvP**.
+  - **Card PNG:** Prévia ao vivo 9:16 em formato de celular para **Reides Ativas** e **Dinamax / Gigamax**, com imagens dos Pokémon, selo do Pokémon GO, **upload da logo da comunidade**, **endereço de encontro** e cópia da String de Busca / WhatsApp.
+  - **ROI de Investimento, Strings de Busca, Custo de Nível e IV Vision (Beta).**
 
-Monorepo `pnpm` *static-first* hospedado gratuitamente no **Cloudflare Pages** (`apps/web` com Astro 6 + React 19 Islands + Tailwind CSS 4; pacotes `@raid-lab/{data,engine,i18n,ui}` com grafo acíclico validado mecanicamente por `scripts/check-architecture.mjs`), TypeScript 7 (`strict`), `oxlint --deny-warnings`, Prettier, Vitest com piso de `>= 95%` de cobertura no motor/estado (`216` testes), ETL diário *Write-Audit-Publish* (`364` ataques, `1.754` Pokémon), gate de CSP estrito e E2E com Playwright + `@axe-core/playwright` (zero violações WCAG 2.2 AA).
+<p align="center">
+  <img src="docs/images/home.png" alt="Home Tática e Otimizador de Mega para Doce GG" width="49%">
+  <img src="docs/images/counters.png" alt="Top Counters com ícones oficiais de tipo e barras de energia" width="49%">
+</p>
+<p align="center">
+  <img src="docs/images/tools.png" alt="Estúdio de Card PNG 9:16 com prévia ao vivo em Ferramentas" width="66%">
+  <img src="docs/images/mobile.png" alt="Simulador de Reides no celular (390px)" width="26%">
+</p>
+
+## Arquitetura e Pipeline ETL
+
+```mermaid
+flowchart LR
+  DATA["@raid-lab/data<br/>1.754 Pokémon · 364 Ataques · Snapshots"] --> ENGINE["@raid-lab/engine<br/>Matemática pura PvE, PvP, Nível & Max"]
+  ENGINE --> I18N["@raid-lab/i18n<br/>Dicionários pt-BR & en"]
+  I18N --> UI["@raid-lab/ui<br/>GO-Tactile Clean + Ícones Oficiais"]
+  UI --> WEB["apps/web<br/>Astro 6 Estático + React 19 Islands"]
+  WEB --> WORKERS["Web Workers<br/>Monte Carlo & Top Counters"]
+  WEB --> CANVAS["Canvas Local<br/>Card PNG 9:16 & IV Vision"]
+```
+
+```mermaid
+flowchart LR
+  GM["Game Master + PvPoke + APK pt-BR"] --> ETL["build-data.mjs"]
+  LD["LeekDuck / ScrapedDuck"] --> EV["build-events.mjs"]
+  ETL --> AUDIT{"Auditoria de Schema & Refs"}
+  EV --> AUDIT
+  AUDIT -- "Aprovado" --> SNAP["Gravação Atômica + Snapshot"]
+  AUDIT -- "Falha" --> FALLBACK["Mantém Snapshot Commitado (Exit 1)"]
+  SNAP --> ASTRO["Build Astro (3.533 Páginas + CSP)"]
+```
 
 ## Como Rodar Localmente
 
