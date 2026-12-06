@@ -5,10 +5,16 @@ import { InvestmentRoiPanel } from './InvestmentRoiPanel';
 import { PowerUpPanel } from './PowerUpPanel';
 import { PvpRankPanel } from './PvpRankPanel';
 import { SearchStringPanel } from './SearchStringPanel';
+import { WeeklyCardStudio, type StudioBossOption } from '../weekly/WeeklyCardStudio';
 
-type ToolTab = 'pvp' | 'search' | 'powerup' | 'vision' | 'roi';
+type ToolTab = 'pvp' | 'search' | 'powerup' | 'vision' | 'roi' | 'card';
 
-export const ToolsWorkbench: React.FC<{ locale: Locale }> = ({ locale }) => {
+interface ToolsWorkbenchProps {
+  locale: Locale;
+  bosses?: StudioBossOption[];
+}
+
+export const ToolsWorkbench: React.FC<ToolsWorkbenchProps> = ({ locale, bosses = [] }) => {
   const t = TRANSLATIONS[locale];
   const [tab, setTab] = useState<ToolTab>('pvp');
   const [scannedIvs, setScannedIvs] = useState<[number, number, number] | undefined>(undefined);
@@ -20,6 +26,7 @@ export const ToolsWorkbench: React.FC<{ locale: Locale }> = ({ locale }) => {
     { id: 'powerup', label: t.tools.tabPowerUp },
     { id: 'vision', label: t.tools.tabVision },
     { id: 'roi', label: t.roi.tabLabel },
+    { id: 'card', label: t.weekly.studio.tabCardPng },
   ];
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -85,6 +92,7 @@ export const ToolsWorkbench: React.FC<{ locale: Locale }> = ({ locale }) => {
           />
         )}
         {tab === 'roi' && <InvestmentRoiPanel locale={locale} />}
+        {tab === 'card' && <WeeklyCardStudio locale={locale} bosses={bosses} layout="studio" />}
       </div>
     </section>
   );

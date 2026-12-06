@@ -175,9 +175,9 @@ export const InvestmentRoiPanel: React.FC<{ locale: Locale }> = ({ locale }) => 
                 variant="artwork"
                 dex={pokemon.dex}
               />
-              <div>
+              <div className="min-w-0 flex flex-col items-start gap-1.5">
                 <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">{displayName}</h2>
-                <TypeInlineList types={pokemon.types} iconSize={16} locale={locale} className="mt-1" />
+                <TypeInlineList types={pokemon.types} iconSize={16} locale={locale} />
                 <a
                   href={`/${locale}/raids${encodeSimHash({
                     attackerId: pokemon.id,
@@ -186,7 +186,7 @@ export const InvestmentRoiPanel: React.FC<{ locale: Locale }> = ({ locale }) => 
                     atkLevel: currentLevel,
                     atkShadow: variant === 'shadow' || pokemon.id.endsWith('_shadow'),
                   })}`}
-                  className="mt-2 inline-flex items-center rounded-[10px] bg-sky-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-sky-800 transition-colors"
+                  className="mt-1 inline-flex items-center rounded-[10px] bg-sky-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-sky-800 transition-colors whitespace-nowrap"
                 >
                   {t.dexDetail.simAttacker}
                 </a>

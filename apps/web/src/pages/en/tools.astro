@@ -1,8 +1,12 @@
 ---
+import snapshot from '@raid-lab/data/live-events.json';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PortalHeader from '../../components/PortalHeader.astro';
 import PortalFooter from '../../components/PortalFooter.astro';
 import { ToolsWorkbench } from '../../components/tools/ToolsWorkbench';
+import { buildStudioBossOptions } from '../../components/weekly/studioBosses';
+
+const studioBosses = buildStudioBossOptions(snapshot, 'en');
 ---
 
 <BaseLayout
@@ -16,7 +20,7 @@ import { ToolsWorkbench } from '../../components/tools/ToolsWorkbench';
     <PortalHeader locale="en" active="tools" altHref="/pt/tools" />
     <main id="main-content" class="mx-auto w-full max-w-[1100px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
       <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Tools</h1>
-      <ToolsWorkbench locale="en" client:load />
+      <ToolsWorkbench locale="en" bosses={studioBosses} client:load />
     </main>
     <PortalFooter locale="en" />
   </div>

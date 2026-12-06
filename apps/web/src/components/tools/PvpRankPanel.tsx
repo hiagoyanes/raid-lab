@@ -181,6 +181,76 @@ export const PvpRankPanel: React.FC<PvpRankPanelProps> = ({ locale, initialIvs }
           </div>
         </div>
       </div>
+
+      <div className="rounded-[18px] border border-slate-900/[0.08] dark:border-white/[0.09] bg-white/55 dark:bg-white/[0.03] p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t.tools.pvpTopTitle}</h3>
+          <span className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+            {localizePokemonName(pokemon.name, locale)}
+          </span>
+        </div>
+
+        <div
+          className="overflow-x-auto rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          tabIndex={0}
+          role="region"
+          aria-label={t.tools.pvpTopTitle}
+        >
+          <table className="w-full min-w-[680px] text-right text-xs font-mono tabular-nums">
+            <thead>
+              <tr className="border-b border-slate-900/[0.08] dark:border-white/[0.09] font-sans text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <th className="py-2 pr-2 text-left">{t.tools.pvpColRank}</th>
+                <th className="py-2 px-2">{t.tools.pvpColLevel}</th>
+                <th className="py-2 px-2">{t.tools.pvpColCp}</th>
+                <th className="py-2 px-2">{t.tools.pvpColAtkIv}</th>
+                <th className="py-2 px-2">{t.tools.pvpColDefIv}</th>
+                <th className="py-2 px-2">{t.tools.pvpColStaIv}</th>
+                <th className="py-2 px-2">{t.tools.pvpColPerfect}</th>
+                <th className="py-2 px-2">{t.tools.pvpColPvpAtk}</th>
+                <th className="py-2 px-2">{t.tools.pvpColPvpDef}</th>
+                <th className="py-2 px-2">{t.tools.pvpColHp}</th>
+                <th className="py-2 pl-2">{t.tools.pvpColStatProd}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
+              {result.topSpreads.map((row) => {
+                const isSelected = row.atkIV === atkIV && row.defIV === defIV && row.staIV === staIV;
+                return (
+                  <tr
+                    key={`${row.atkIV}-${row.defIV}-${row.staIV}`}
+                    onClick={() => {
+                      setAtkDraft(String(row.atkIV));
+                      setDefDraft(String(row.defIV));
+                      setStaDraft(String(row.staIV));
+                    }}
+                    className={`cursor-pointer transition-colors ${
+                      isSelected
+                        ? 'bg-sky-500/12 dark:bg-sky-400/15 font-bold text-slate-900 dark:text-white'
+                        : 'hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200'
+                    }`}
+                  >
+                    <td className="py-2 pr-2 text-left font-bold text-sky-700 dark:text-sky-400">#{row.rank}</td>
+                    <td className="py-2 px-2">{row.level}</td>
+                    <td className="py-2 px-2 font-bold text-slate-900 dark:text-white">
+                      {row.cp.toLocaleString(t.numberLocale)}
+                    </td>
+                    <td className="py-2 px-2">{row.atkIV}</td>
+                    <td className="py-2 px-2">{row.defIV}</td>
+                    <td className="py-2 px-2">{row.staIV}</td>
+                    <td className="py-2 px-2 text-slate-600 dark:text-slate-300">{row.ivPercent.toFixed(1)}%</td>
+                    <td className="py-2 px-2">{row.atk.toFixed(1)}</td>
+                    <td className="py-2 px-2">{row.def.toFixed(1)}</td>
+                    <td className="py-2 px-2">{row.sta}</td>
+                    <td className="py-2 pl-2 font-bold text-emerald-700 dark:text-emerald-400">
+                      {row.percentOfMax.toFixed(2)}%
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 };

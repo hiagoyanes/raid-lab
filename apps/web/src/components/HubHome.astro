@@ -12,7 +12,8 @@ import {
 } from '@raid-lab/ui';
 import PortalFooter from './PortalFooter.astro';
 import PortalHeader from './PortalHeader.astro';
-import { WeeklyCardStudio, type StudioBossOption } from './weekly/WeeklyCardStudio';
+import { WeeklyCardStudio } from './weekly/WeeklyCardStudio';
+import { buildStudioBossOptions } from './weekly/studioBosses';
 
 interface Props {
   locale: 'pt' | 'en';
@@ -93,13 +94,7 @@ const verdictStyle: Record<PassVerdict, string> = {
   dex_only: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/25',
 };
 const w = t.weekly;
-const studioBosses: StudioBossOption[] = featuredBosses.map((b) => ({
-  id: b.resolved.pokemon!.id,
-  name: b.name,
-  tierCode: b.resolved.raidTierCode,
-  isShadow: b.resolved.isShadow,
-  passVerdict: verdictByBossId.get(b.resolved.pokemon!.id) ?? 'free_daily',
-}));
+const studioBosses = buildStudioBossOptions(snapshot, locale);
 ---
 
 <div class="min-h-screen flex flex-col">

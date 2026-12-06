@@ -1,6 +1,6 @@
 // Searchable Moves database table with official pt-BR + EN search and PvE metrics.
 import React, { useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { Move, PokemonType } from '@raid-lab/engine/types';
 import { ALL_TYPES, normalizeType } from '@raid-lab/engine';
 import { localizeMoveName, TRANSLATIONS, TYPE_NAMES, type Locale } from '@raid-lab/i18n';
@@ -22,6 +22,7 @@ export const MovesIndex: React.FC<MovesIndexProps> = ({ moves, locale }) => {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'all' | 'fast' | 'charged'>('all');
   const [selectedType, setSelectedType] = useState<PokemonType | ''>('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const filtered = useMemo(() => {
     const q = normalize(query.trim());
@@ -92,31 +93,71 @@ export const MovesIndex: React.FC<MovesIndexProps> = ({ moves, locale }) => {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t.dex.filterByType}>
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          aria-pressed={selectedType === ''}
-          onClick={() => setSelectedType('')}
-          className={`rounded-full px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-            selectedType === '' ? 'bg-sky-700 text-white' : 'glass-control text-slate-600 dark:text-slate-300'
+          onClick={() => setFiltersOpen((prev) => !prev)}
+          aria-expanded={filtersOpen}
+          className={`glass-control inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+            filtersOpen || selectedType
+              ? 'border-sky-500/45 text-sky-700 dark:text-sky-300'
+              : 'text-slate-700 dark:text-slate-200'
           }`}
         >
-          {t.all}
+          <SlidersHorizontal size={14} />
+          <span>{t.dex.moreFilters}</span>
+          {selectedType && (
+            <span className="rounded-full bg-sky-700 px-1.5 py-0.2 font-mono text-[10px] font-bold text-white">1</span>
+          )}
+          <ChevronDown size={14} className={`transition-transform ${filtersOpen ? 'rotate-180' : ''}`} />
         </button>
-        {ALL_TYPES.map((tp) => (
+
+        {!filtersOpen && selectedType && (
           <button
-            key={tp}
             type="button"
-            aria-pressed={selectedType === tp}
-            onClick={() => setSelectedType(selectedType === tp ? '' : tp)}
-            className={`rounded-full px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-              selectedType === tp ? 'bg-sky-700 text-white' : 'glass-control text-slate-600 dark:text-slate-300'
-            }`}
+            onClick={() => setSelectedType('')}
+            className="inline-flex items-center gap-1.5 rounded-full bg-sky-700 px-2.5 py-1 text-[11px] font-bold text-white"
           >
-            {TYPE_NAMES[locale][tp]}
+            <TypeIcon type={selectedType} size={14} locale={locale} />
+            <span>{TYPE_NAMES[locale][selectedType]}</span>
+            <X size={12} />
           </button>
-        ))}
+        )}
       </div>
+
+      {filtersOpen && (
+        <div className="go-tray p-4 space-y-2">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t.dex.filterByType}
+          </div>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t.dex.filterByType}>
+            <button
+              type="button"
+              aria-pressed={selectedType === ''}
+              onClick={() => setSelectedType('')}
+              className={`rounded-full px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                selectedType === '' ? 'bg-sky-700 text-white' : 'glass-control text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              {t.all}
+            </button>
+            {ALL_TYPES.map((tp) => (
+              <button
+                key={tp}
+                type="button"
+                aria-pressed={selectedType === tp}
+                onClick={() => setSelectedType(selectedType === tp ? '' : tp)}
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                  selectedType === tp ? 'bg-sky-700 text-white' : 'glass-control text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                <TypeIcon type={tp} size={15} locale={locale} />
+                <span>{TYPE_NAMES[locale][tp]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {filtered.length === 0 ? (
         <div className="py-12 text-center space-y-3">

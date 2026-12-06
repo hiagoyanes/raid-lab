@@ -35,4 +35,28 @@ describe('pvpRank', () => {
     const res = evaluatePvpSpread(slaking, 15, 15, 15, 10, 50);
     expect(res.level).toBe(1);
   });
+
+  it('returns sorted Top 30 PvP IV spreads with IV% and Stat Prod% respecting IV floor', () => {
+    const azumarill = POKEMON_MAP['azumarill'];
+    const wild = rankPvpSpread(azumarill, 0, 15, 15, 'great', 50, 0);
+    expect(wild.topSpreads).toHaveLength(30);
+    expect(wild.topSpreads[0].rank).toBe(1);
+    expect(wild.topSpreads[0].percentOfMax).toBeCloseTo(100, 3);
+    expect(wild.topSpreads[0].statProduct).toBeCloseTo(wild.bestSpread.statProduct, 3);
+    expect(wild.topSpreads[0].ivPercent).toBeCloseTo(
+      ((wild.topSpreads[0].atkIV + wild.topSpreads[0].defIV + wild.topSpreads[0].staIV) / 45) * 100,
+      3
+    );
+    for (let i = 1; i < wild.topSpreads.length; i++) {
+      expect(wild.topSpreads[i - 1].statProduct).toBeGreaterThanOrEqual(wild.topSpreads[i].statProduct);
+    }
+
+    const lucky = rankPvpSpread(azumarill, 12, 15, 15, 'great', 50, 12);
+    expect(lucky.topSpreads).toHaveLength(30);
+    expect(lucky.topSpreads.every((s) => s.atkIV >= 12 && s.defIV >= 12 && s.staIV >= 12)).toBe(true);
+
+    const highFloor = rankPvpSpread(azumarill, 15, 15, 15, 'great', 50, 14);
+    expect(highFloor.totalSpreads).toBe(8);
+    expect(highFloor.topSpreads).toHaveLength(8);
+  });
 });

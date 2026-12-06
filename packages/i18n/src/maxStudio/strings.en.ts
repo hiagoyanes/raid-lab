@@ -13,7 +13,7 @@ export const maxStudioStringsEN = {
     speedOptimal: '0.5s · Optimal charger',
     speedModerate: '1.0s · Moderate',
     speedSlow: 'Slow · Delays Max Meter!',
-    gmaxWarning: (pct: number) => `Future-Proof Alert: has a Gigantamax form (+${pct.toFixed(0)}% Max damage).`,
+    gmaxWarning: (pct: number) => `Has a Gigantamax form (+${pct.toFixed(0)}% Max damage).`,
     tankBurstWarning: 'High burst damage risk on tank! Pair Max Guard or switch your lead.',
     costTitle: 'Total Max Cost & Max Particle ROI Simulator',
     costSubtitle: 'Calculate Stardust, Candy, Candy XL, and collection days (800 Max Particles/day cap).',

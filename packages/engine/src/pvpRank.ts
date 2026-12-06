@@ -23,6 +23,12 @@ export interface PvpSpreadMetrics {
   statProduct: number;
 }
 
+export interface PvpRankedSpread extends PvpSpreadMetrics {
+  rank: number;
+  percentOfMax: number;
+  ivPercent: number;
+}
+
 export interface PvpRankResult {
   league: PvpLeague;
   cpCap: number;
@@ -31,6 +37,7 @@ export interface PvpRankResult {
   percentOfMax: number;
   spread: PvpSpreadMetrics;
   bestSpread: PvpSpreadMetrics;
+  topSpreads: PvpRankedSpread[];
 }
 
 function clampIv(iv: number, minIv: number = 0): number {
@@ -98,10 +105,12 @@ export function rankPvpSpread(
   staIV: number,
   league: PvpLeague,
   maxLevel: number = 50,
-  ivFloor: number = 0
+  ivFloor: number = 0,
+  topLimit: number = 30
 ): PvpRankResult {
   const cpCap = PVP_LEAGUE_CAPS[league] ?? Infinity;
   const floor = Number.isFinite(ivFloor) ? Math.max(0, Math.min(15, Math.floor(ivFloor))) : 0;
+  const limit = Number.isFinite(topLimit) ? Math.max(1, Math.floor(topLimit)) : 30;
   const target = evaluatePvpSpread(
     pokemon,
     clampIv(atkIV, floor),
@@ -111,29 +120,47 @@ export function rankPvpSpread(
     maxLevel
   );
 
-  let best: PvpSpreadMetrics | null = null;
+  const all: PvpSpreadMetrics[] = [];
   let betterCount = 0;
-  let totalSpreads = 0;
 
   for (let a = floor; a <= 15; a++) {
     for (let d = floor; d <= 15; d++) {
       for (let s = floor; s <= 15; s++) {
-        totalSpreads++;
         const cand = evaluatePvpSpread(pokemon, a, d, s, cpCap, maxLevel);
-        if (!best || cand.statProduct > best.statProduct) best = cand;
+        all.push(cand);
         if (cand.statProduct > target.statProduct + 1e-6) betterCount++;
       }
     }
   }
 
-  const bestSpread = best ?? target;
+  all.sort(
+    (x, y) =>
+      y.statProduct - x.statProduct ||
+      y.cp - x.cp ||
+      y.atk - x.atk ||
+      y.atkIV - x.atkIV ||
+      y.defIV - x.defIV ||
+      y.staIV - x.staIV
+  );
+
+  const totalSpreads = all.length;
+  const bestSpread = all[0] ?? target;
+  const maxProd = bestSpread.statProduct;
+  const topSpreads: PvpRankedSpread[] = all.slice(0, limit).map((s, idx) => ({
+    ...s,
+    rank: idx + 1,
+    percentOfMax: maxProd > 0 ? (s.statProduct / maxProd) * 100 : 100,
+    ivPercent: ((s.atkIV + s.defIV + s.staIV) / 45) * 100,
+  }));
+
   return {
     league,
     cpCap,
     rank: Math.min(totalSpreads, betterCount + 1),
     totalSpreads,
-    percentOfMax: bestSpread.statProduct > 0 ? (target.statProduct / bestSpread.statProduct) * 100 : 100,
+    percentOfMax: maxProd > 0 ? (target.statProduct / maxProd) * 100 : 100,
     spread: target,
     bestSpread,
+    topSpreads,
   };
 }

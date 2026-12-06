@@ -1,6 +1,6 @@
 ---
 import { TRANSLATIONS } from '@raid-lab/i18n';
-import { BrandPokeballIcon, EliteTmIcon, PokedexIcon, RaidEggIcon } from '@raid-lab/ui';
+import { BrandPokeballIcon } from '@raid-lab/ui';
 
 interface Props {
   locale: 'pt' | 'en';
@@ -100,7 +100,21 @@ const isMoreActive = active === 'moves' || active === 'types';
               : 'bg-[#EAF2F0] text-[#435E61] hover:text-[#1A3538] dark:bg-[#17262A] dark:text-[#96B1B4] dark:hover:text-[#E8F3F4]'
           }`}
         >
-          <PokedexIcon size={14} className="hidden sm:inline-block" />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            class="hidden sm:inline-block h-3.5 w-3.5 opacity-80"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect width="7" height="7" x="3" y="3" rx="1.5"></rect>
+            <rect width="7" height="7" x="14" y="3" rx="1.5"></rect>
+            <rect width="7" height="7" x="3" y="14" rx="1.5"></rect>
+            <rect width="7" height="7" x="14" y="14" rx="1.5"></rect>
+          </svg>
           <span>{t.raidV2.navDatabase}</span>
           <svg
             aria-hidden="true"
@@ -129,7 +143,33 @@ const isMoreActive = active === 'moves' || active === 'types';
                     : 'text-slate-700 hover:bg-slate-900/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.08]'
                 }`}
               >
-                {item.id === 'moves' ? <EliteTmIcon size={14} /> : <RaidEggIcon tier="5" size={14} />}
+                {item.id === 'moves' ? (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    class="h-3.5 w-3.5 shrink-0 opacity-80"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                ) : (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    class="h-3.5 w-3.5 shrink-0 opacity-80"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  </svg>
+                )}
                 <span>{item.label}</span>
               </a>
             ))
