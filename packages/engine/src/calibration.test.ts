@@ -203,6 +203,7 @@ describe('Math v2 calibration oracles', () => {
       includeUnreleased: false,
     };
 
+    // https://www.pokebattler.com/raids/slowbro_mega
     // 1. Mega Slowbro (T4): Dawn Wings #1, Shadow Zekrom picks Fusion Bolt over Wild Charge,
     // Mega Raichu Y uses Zap Cannon+, and boss movesets exclude player-only Chilling Water+.
     const slowbroBossSets = getBossMovesets(POKEMON_MAP['slowbro_mega']);
@@ -226,6 +227,7 @@ describe('Math v2 calibration oracles', () => {
     expect(zekrom?.chargedMove.id).toBe('FUSION_BOLT');
     expect(POKEMON_MAP['raichu_mega_y'].charged).toContain('ZAP_CANNON_PLUS');
 
+    // https://www.pokebattler.com/raids/REGIDRAGO
     // 2. Regidrago (T5): Eternatus & Mega Rayquaza top 2 with TTW aligned to Pokébattler (210-235s),
     // and Mega Dragonite uses Outrage+ in top 10.
     const regiTop = rankTopCounters(
@@ -249,6 +251,7 @@ describe('Math v2 calibration oracles', () => {
     const megaDragonite = regiTop.slice(0, 10).find((e) => e.pokemon.id === 'dragonite_mega');
     expect(megaDragonite?.chargedMove.id).toBe('OUTRAGE_PLUS');
 
+    // https://www.pokebattler.com/raids/dialga_shadow_form
     // 3. Shadow Dialga (T5 Shadow, default unsubdued 60%-15% Enrage):
     // Mega Mewtwo X (Dynamic Punch+), Mega Lucario, Primal Groudon in top 4;
     // Mega Lucario TTW aligns with Pokébattler (~800-930s) and drops to ~420-520s when subdued with 8 Purified Gems.

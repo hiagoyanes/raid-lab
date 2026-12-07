@@ -147,6 +147,7 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
       defFastId: getDefaultMoveForPokemon(pokemon, 'fast'),
       defChargedId: getDefaultMoveForPokemon(pokemon, 'charged'),
       bossShadow: pokemon.id.endsWith('_shadow'),
+      bossShadowSubdued: false,
     }));
   };
 
@@ -163,6 +164,7 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
         atkChargedId: prev.defChargedId,
         atkShadow: nextAtk.id.endsWith('_shadow') || prev.bossShadow,
         bossShadow: nextDef.id.endsWith('_shadow') || prev.atkShadow,
+        bossShadowSubdued: false,
         defType1: nextDef.types[0] || 'Normal',
         defType2: nextDef.types[1] || '',
         defFastId: prev.atkFastId,

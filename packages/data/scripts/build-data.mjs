@@ -281,7 +281,9 @@ async function main() {
     id = MOVE_ID_ALIASES[id] ?? id;
     gmMoveToAppId.set(s.movementId, id);
     gmMoveToAppId.set(rawName, id);
-    const ptLabel = i18nPtMap[`move_name_${moveNum}`];
+    // Move 0488 is missing from the current pt-BR snapshot.
+    // https://bulbapedia.bulbagarden.net/wiki/Chilling_Water_(move)#In_other_languages
+    const ptLabel = i18nPtMap[`move_name_${moveNum}`] ?? (moveNum === '0488' ? 'Água Fria' : undefined);
     if (ptLabel) movesPt[id] = ptLabel;
 
     const defaults = [];

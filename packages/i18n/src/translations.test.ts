@@ -14,6 +14,11 @@ describe('@raid-lab/i18n localization helpers', () => {
     expect(localizeMoveName('NONEXISTENT_MOVE', 'Custom Move', 'pt')).toBe('Custom Move');
   });
 
+  it('localizes Chilling Water and its Mega Plus variant from the generated dictionary', () => {
+    expect(localizeMoveName('CHILLING_WATER', 'Chilling Water', 'pt')).toBe('Água Fria');
+    expect(localizeMoveName('CHILLING_WATER_PLUS', 'Chilling Water+', 'pt')).toBe('Água Fria+');
+  });
+
   it('localizes Pokémon form suffixes in pt-BR and leaves English intact', () => {
     expect(localizePokemonName('Giratina (Origin)', 'pt')).toBe('Giratina (Origem)');
     expect(localizePokemonName('Mewtwo (Shadow)', 'pt')).toBe('Mewtwo (Sombroso)');
