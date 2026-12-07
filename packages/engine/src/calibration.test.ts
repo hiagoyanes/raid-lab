@@ -1,6 +1,13 @@
 // Independent calibration oracle checks vs. Pokémon GO mechanics & DialgaDex/Pokébattler behavior.
 import { describe, expect, it } from 'vitest';
-import { calculateRaidBattle, rankAttackerMovesets, rankTopCounters, simulateRaidMonteCarlo } from '.';
+import {
+  calculateRaidBattle,
+  getBossMovesets,
+  POKEMON_MAP,
+  rankAttackerMovesets,
+  rankTopCounters,
+  simulateRaidMonteCarlo,
+} from '.';
 import { machampVsTyranitar } from './testFixtures';
 
 describe('Math v2 calibration oracles', () => {
@@ -185,5 +192,108 @@ describe('Math v2 calibration oracles', () => {
     expect(zacianTop.slice(0, 6).some((e) => e.pokemon.id === 'charizard_mega_y')).toBe(true);
     expect(zacianTop.slice(0, 6).some((e) => e.pokemon.id === 'groudon_primal')).toBe(true);
     expect(zacianTop.some((e) => e.pokemon.id === 'deoxys_attack')).toBe(false);
+  });
+
+  it('calibrates Mega Slowbro, Regidrago, and Shadow Dialga against Pokébattler/GO Hub benchmarks (v3)', () => {
+    const allMegas = {
+      includeMega: true,
+      oneMega: false,
+      includeElite: true,
+      includeShadow: true,
+      includeUnreleased: false,
+    };
+
+    // https://www.pokebattler.com/raids/slowbro_mega
+    // 1. Mega Slowbro (T4): Dawn Wings #1, Shadow Zekrom picks Fusion Bolt over Wild Charge,
+    // Mega Raichu Y uses Zap Cannon+, and boss movesets exclude player-only Chilling Water+.
+    const slowbroBossSets = getBossMovesets(POKEMON_MAP['slowbro_mega']);
+    expect(slowbroBossSets.some((b) => b.charged.id.endsWith('_PLUS'))).toBe(false);
+    const slowbroTop = rankTopCounters(
+      machampVsTyranitar({
+        defenderId: 'slowbro_mega',
+        defType1: 'Water',
+        defType2: 'Psychic',
+        defFastId: 'WATER_GUN',
+        defChargedId: 'WATER_PULSE',
+        raidTier: '4',
+      }),
+      allMegas,
+      'edps',
+      40,
+      20
+    );
+    expect(slowbroTop[0].pokemon.id).toBe('necrozma_dawn_wings');
+    const zekrom = slowbroTop.find((e) => e.pokemon.id === 'zekrom_shadow');
+    expect(zekrom?.chargedMove.id).toBe('FUSION_BOLT');
+    expect(POKEMON_MAP['raichu_mega_y'].charged).toContain('ZAP_CANNON_PLUS');
+
+    // https://www.pokebattler.com/raids/REGIDRAGO
+    // 2. Regidrago (T5): Eternatus & Mega Rayquaza top 2 with TTW aligned to Pokébattler (210-235s),
+    // and Mega Dragonite uses Outrage+ in top 10.
+    const regiTop = rankTopCounters(
+      machampVsTyranitar({
+        defenderId: 'regidrago',
+        defType1: 'Dragon',
+        defType2: '',
+        defFastId: 'BITE',
+        defChargedId: 'HYPER_BEAM',
+        raidTier: '5',
+      }),
+      allMegas,
+      'edps',
+      40,
+      15
+    );
+    expect(['eternatus', 'rayquaza_mega']).toContain(regiTop[0].pokemon.id);
+    expect(['eternatus', 'rayquaza_mega']).toContain(regiTop[1].pokemon.id);
+    expect(regiTop[0].totalTimeWithRelobby).toBeGreaterThan(205);
+    expect(regiTop[0].totalTimeWithRelobby).toBeLessThan(235);
+    const megaDragonite = regiTop.slice(0, 10).find((e) => e.pokemon.id === 'dragonite_mega');
+    expect(megaDragonite?.chargedMove.id).toBe('OUTRAGE_PLUS');
+
+    // https://www.pokebattler.com/raids/dialga_shadow_form
+    // 3. Shadow Dialga (T5 Shadow, default unsubdued 60%-15% Enrage):
+    // Mega Mewtwo X (Dynamic Punch+), Mega Lucario, Primal Groudon in top 4;
+    // Mega Lucario TTW aligns with Pokébattler (~800-930s) and drops to ~420-520s when subdued with 8 Purified Gems.
+    const dialgaCfg = machampVsTyranitar({
+      defenderId: 'dialga',
+      defType1: 'Steel',
+      defType2: 'Dragon',
+      defFastId: 'METAL_CLAW',
+      defChargedId: 'IRON_HEAD',
+      raidTier: '5',
+      bossShadow: true,
+      bossShadowSubdued: false,
+    });
+    const dialgaUnsubdued = rankTopCounters(dialgaCfg, allMegas, 'edps', 40, 10);
+    const top4Ids = dialgaUnsubdued.slice(0, 4).map((e) => e.pokemon.id);
+    expect(top4Ids).toContain('mewtwo_mega_x');
+    expect(top4Ids).toContain('lucario_mega');
+    expect(top4Ids).toContain('groudon_primal');
+    const mewtwoX = dialgaUnsubdued.find((e) => e.pokemon.id === 'mewtwo_mega_x')!;
+    expect(mewtwoX.chargedMove.id).toBe('DYNAMIC_PUNCH_PLUS');
+    const lucarioEnraged = dialgaUnsubdued.find((e) => e.pokemon.id === 'lucario_mega')!;
+    expect(lucarioEnraged.totalTimeWithRelobby).toBeGreaterThan(780);
+    expect(lucarioEnraged.totalTimeWithRelobby).toBeLessThan(950);
+
+    const dialgaSubdued = rankTopCounters({ ...dialgaCfg, bossShadowSubdued: true }, allMegas, 'edps', 40, 10);
+    const lucarioSubdued = dialgaSubdued.find((e) => e.pokemon.id === 'lucario_mega')!;
+    expect(lucarioSubdued.totalTimeWithRelobby).toBeGreaterThan(410);
+    expect(lucarioSubdued.totalTimeWithRelobby).toBeLessThan(520);
+
+    // Monte Carlo unsubdued Shadow Dialga (stopping enrage at 15% HP) agrees with Pokébattler (~2.6-3.6 est).
+    const mcLucario = simulateRaidMonteCarlo({
+      config: {
+        ...dialgaCfg,
+        attackerId: 'lucario_mega',
+        atkFastId: 'FORCE_PALM',
+        atkChargedId: 'AURA_SPHERE',
+      },
+      trainerCount: 4,
+      runs: 40,
+      seed: 2026,
+    })!;
+    expect(mcLucario.estimator).toBeGreaterThan(2.5);
+    expect(mcLucario.estimator).toBeLessThan(3.7);
   });
 });

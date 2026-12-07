@@ -67,7 +67,11 @@ export const PT_STRINGS = {
   overrideTypesActive: 'Tipagem alterada',
   resetTypesBtn: 'Restaurar',
   shadowRaidBtn: 'Reide Sombrosa',
-  shadowRaidActive: 'Chefe Sombroso (+20% ATQ)',
+  shadowRaidActive: 'Chefe Sombroso',
+  purifiedGemsBtn: '8 Joias Purificadas',
+  purifiedGemsActive: '8 Joias Purificadas (Calmo)',
+  purifiedGemsInfo:
+    'Chefes Sombrosos (N3/N5) entram em Fúria entre 60% e 15% de PS (+80% ATQ, 3× DEF). Por padrão calculamos sem Joias (padrão Pokébattler). Ative para simular 8 Joias Purificadas (máx. 5 por treinador; requer 2+ treinadores).',
   type1: 'Tipo 1',
   type2: 'Tipo 2',
   none: 'Nenhum',
@@ -159,9 +163,9 @@ export const PT_STRINGS = {
   superMegaNoteTitle: 'Super Mega Reide (Nível 7):',
   superMegaNoteBody:
     'PS de 25.000 ainda não confirmado, + 7–10 escudos (cada treinador quebra 1 escudo com Ataque Carregado Mega). Os escudos não entram no cálculo: o tempo real será maior.',
-  shadowRaidNoteTitle: 'Reide Sombrosa (Enfurecido):',
+  shadowRaidNoteTitle: 'Reide Sombrosa (Fúria 60%–15% PS):',
   shadowRaidNoteBody:
-    'O Chefe Sombroso causa 20% mais dano e fica enfurecido perto de 60% de PS. São necessárias 8 Joias Purificadas (máx. 5 por treinador) para acalmá-lo.',
+    'O Chefe Sombroso entra em Fúria entre 60% e 15% de PS (+80% ATQ, 3× DEF). O cálculo considera o chefe enfurecido por padrão; ative "8 Joias Purificadas" para simular o chefe acalmado (máx. 5 por treinador).',
 
   // Ranking
   rankingTitle: (atk: string, def: string) => `${atk} contra ${def}`,

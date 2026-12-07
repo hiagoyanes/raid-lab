@@ -24,6 +24,7 @@ interface TopCountersBossHeaderProps {
   config: BattleConfig;
   locale: Locale;
   onSelectDefender: (pokemon: Pokemon) => void;
+  onChange?: (patch: Partial<BattleConfig>) => void;
 }
 
 /** Boss card on top of the Top Counters tab: who, tier, moves, weaknesses, and a boss switcher. */
@@ -35,6 +36,7 @@ export const TopCountersBossHeader: React.FC<TopCountersBossHeaderProps> = ({
   config,
   locale,
   onSelectDefender,
+  onChange,
 }) => {
   const t = TRANSLATIONS[locale];
   const defenderName = localizePokemonName(defender.name, locale);
@@ -78,6 +80,24 @@ export const TopCountersBossHeader: React.FC<TopCountersBossHeaderProps> = ({
                     <ShadowAuraIcon size={13} />
                     {t.shadowRaidActive}
                   </span>
+                  {config.raidTier !== '1' && onChange && (
+                    <span className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={Boolean(config.bossShadowSubdued)}
+                        onClick={() => onChange({ bossShadowSubdued: !config.bossShadowSubdued })}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                          config.bossShadowSubdued
+                            ? 'border-emerald-500/45 bg-emerald-500/14 text-emerald-700 dark:text-emerald-300'
+                            : 'border-slate-900/12 dark:border-white/15 bg-white/60 dark:bg-white/[0.04] text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-white/[0.08]'
+                        }`}
+                      >
+                        {config.bossShadowSubdued ? t.purifiedGemsActive : t.purifiedGemsBtn}
+                      </button>
+                      <InfoTip text={t.purifiedGemsInfo} label={t.purifiedGemsBtn} />
+                    </span>
+                  )}
                 </>
               )}
             </div>

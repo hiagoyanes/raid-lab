@@ -49,12 +49,13 @@ export function getDefaultMoveForPokemon(pokemon: Pokemon, category: 'fast' | 'c
 }
 
 /**
- * Boss movesets to evaluate. Raid bosses don't use Elite TM moves, so those are
- * left out unless they are the only option.
+ * Boss movesets to evaluate. Raid bosses don't use Elite TM moves or player-only
+ * Mega/Apex Plus moves (`*_PLUS`), so those are left out unless they are the only option.
  */
 export function getBossMovesets(defender: Pokemon): BossMoveset[] {
+  const isPlayerOnlyPlus = (m: Move) => m.id.endsWith('_PLUS') || m.id.endsWith('_PLUS_PLUS');
   const pick = (cat: 'fast' | 'charged') => {
-    const regular = getPokemonNativeMoves(defender, cat, { includeElite: false });
+    const regular = getPokemonNativeMoves(defender, cat, { includeElite: false }).filter((m) => !isPlayerOnlyPlus(m));
     return regular.length ? regular : getPokemonNativeMoves(defender, cat);
   };
   const out: BossMoveset[] = [];

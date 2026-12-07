@@ -127,6 +127,34 @@ test('renders Home Hub, accessible theme toggle, JSON-LD, localized Raid Simulat
   expect(errors).toEqual([]);
 });
 
+test('shares Purified Gems across raid tabs and resets them when the boss changes', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/pt/raids/');
+
+  const gems = page.getByRole('switch', { name: /8 Joias Purificadas/ });
+  const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+  await expect(gems).toHaveCount(0);
+  await page.getByRole('switch', { name: 'Reide Sombrosa' }).click();
+  await expect(gems).toHaveAttribute('aria-checked', 'false');
+  await gems.focus();
+  await expect(gems).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(gems).toHaveAttribute('aria-checked', 'true');
+
+  await nav.getByRole('button').nth(1).click();
+  await expect(gems).toHaveAttribute('aria-checked', 'true');
+  await gems.click();
+  await nav.getByRole('button', { name: 'Simulador' }).click();
+  await expect(gems).toHaveAttribute('aria-checked', 'false');
+  await gems.click();
+
+  const swap = page.getByRole('button', { name: 'Inverter Atacante e Chefe' });
+  await swap.click();
+  await expect(gems).toHaveCount(0);
+  await swap.click();
+  await expect(gems).toHaveAttribute('aria-checked', 'false');
+});
+
 test('renders Pokédex, trailing-slash canonicals, Lucky PvP Rank #1, Tools tabs, and 320px reflow across all routes under CSP', async ({
   page,
 }) => {

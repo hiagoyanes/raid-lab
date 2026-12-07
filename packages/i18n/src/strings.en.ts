@@ -67,7 +67,11 @@ export const EN_STRINGS = {
   overrideTypesActive: 'Types overridden',
   resetTypesBtn: 'Reset',
   shadowRaidBtn: 'Shadow Raid',
-  shadowRaidActive: 'Shadow Boss (+20% ATK)',
+  shadowRaidActive: 'Shadow Boss',
+  purifiedGemsBtn: '8 Purified Gems',
+  purifiedGemsActive: '8 Purified Gems (Subdued)',
+  purifiedGemsInfo:
+    'Shadow Raid Bosses (T3/T5) enrage between 60% and 15% HP (+80% ATK, 3× DEF). Rankings default to no gems (Pokébattler standard). Enable to model 8 Purified Gems (max 5 per trainer; requires 2+ trainers).',
   type1: 'Type 1',
   type2: 'Type 2',
   none: 'None',
@@ -159,9 +163,9 @@ export const EN_STRINGS = {
   superMegaNoteTitle: 'Super Mega Raid (Tier 7):',
   superMegaNoteBody:
     '25,000 HP not confirmed yet, + 7–10 shields (each trainer breaks 1 shield with a Mega Charged Attack). Shields are not modeled: real time will be longer.',
-  shadowRaidNoteTitle: 'Shadow Raid Boss (Enraged):',
+  shadowRaidNoteTitle: 'Shadow Raid Boss (Enrage 60%–15% HP):',
   shadowRaidNoteBody:
-    'Shadow Bosses deal +20% damage and become Enraged around 60% HP. 8 Purified Gems (max 5 per trainer) are needed to subdue them.',
+    'Shadow Bosses enrage between 60% and 15% HP (+80% ATK, 3× DEF). Calculations assume no Purified Gems by default; enable "8 Purified Gems" to model a subdued boss (max 5 per trainer).',
 
   // Ranking
   rankingTitle: (atk: string, def: string) => `${atk} vs ${def}`,
