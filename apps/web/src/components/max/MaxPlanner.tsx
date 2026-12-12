@@ -47,6 +47,7 @@ const turnOptions = moveLevels.map((value) => ({ value, label: String(value) }))
 const levelOptions = [20, 25, 30, 35, 40, 45, 50, 51].map((value) => ({ value, label: String(value) }));
 
 interface SlotSelection {
+  guardLevel?: MaxMoveLevel;
   pokemonId: string;
   level: number;
   moveId: string;
@@ -59,6 +60,7 @@ function fighterFor(selection: SlotSelection, roster: PlannerPokemon[]): MaxFigh
   return {
     pokemon,
     fastMove,
+    guardLevel: selection.guardLevel,
     type: pokemon.signature ?? fastMove.type,
     level: selection.level,
     attackIv: 15,
@@ -101,6 +103,18 @@ function TeamSlot({ slot, locale, roster, boss, attacks, selection, onChange }: 
           <PokedexIcon size={14} />
         </button>
       </legend>
+      <p className="text-sm font-bold">{TRANSLATIONS[locale].field.roles[slot - 1]}</p>
+      {pokemonId === 'zamazenta_crowned_shield' && (
+        <GlassSelect
+          ariaLabel={TRANSLATIONS[locale].maxStudio.maxMoveGuard}
+          value={selection.guardLevel ?? 0}
+          options={[0, 1, 2, 3].map((value) => ({
+            value,
+            label: TRANSLATIONS[locale].maxStudio.maxMoveGuard + ' · ' + value,
+          }))}
+          onChange={(n) => onChange({ ...selection, guardLevel: n === 0 ? undefined : (n as MaxMoveLevel) })}
+        />
+      )}
       <GlassSelect
         value={pokemonId}
         options={roster.map(({ id, label, types }) => ({

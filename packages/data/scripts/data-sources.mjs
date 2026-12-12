@@ -74,6 +74,7 @@ export function checkGameMaster(gm) {
       !validString(id) ||
       !entry.data ||
       (/^V\d{4}_POKEMON_/.test(id) && !s) ||
+      (/^V\d{4}_MOVE_/.test(id) && !m) ||
       (s &&
         (!validString(s.pokemonId) ||
           !validString(s.type) ||

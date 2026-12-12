@@ -7,6 +7,13 @@ import {
   TRANSLATIONS,
 } from './translations';
 
+function keys(value: unknown, prefix = ''): string[] {
+  if (!value || typeof value !== 'object') return [prefix];
+  return Object.entries(value)
+    .flatMap(([key, item]) => keys(item, prefix + '.' + key))
+    .sort();
+}
+it('keeps nested translation paths in sync', () => expect(keys(TRANSLATIONS.pt)).toEqual(keys(TRANSLATIONS.en)));
 describe('@raid-lab/i18n localization helpers', () => {
   it('localizes official pt-BR move names and preserves English names', () => {
     expect(localizeMoveName('DRAGON_TAIL', 'Dragon Tail', 'pt')).toBe('Cauda do Dragão');

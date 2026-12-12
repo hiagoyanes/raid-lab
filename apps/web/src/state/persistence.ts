@@ -80,6 +80,7 @@ export function sanitizeConfig(input: unknown, defaults: BattleConfig): BattleCo
   out.friendship = matchedFriendship ?? defaults.friendship;
   if (out.superMegaLevel !== undefined && ![1, 2, 3, 4].includes(out.superMegaLevel))
     out.superMegaLevel = defaults.superMegaLevel;
+  if (out.relobbySeconds !== undefined && ![5, 10, 15, 20].includes(out.relobbySeconds)) out.relobbySeconds = 10;
   const rawParty = out.partyPower;
   const migratedParty = Math.abs(rawParty - 4 / 3) < 1e-4 ? 2 : Math.abs(rawParty - 1.5) < 1e-4 ? 3 : rawParty;
   const matchedParty = ALLOWED_PARTY_POWER.find((v) => Math.abs(v - migratedParty) < 1e-6);

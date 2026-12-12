@@ -120,6 +120,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
   if (rankingInput.key !== inputKey) setRankingInput({ key: inputKey, config });
 
   const {
+    failed,
     entries: allCounters,
     sortBy: resolvedSort,
     isUpdating,
@@ -216,6 +217,14 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
             {t.field.mine} · {ownedIds.size}
           </button>
         </div>
+        {failed && (
+          <div role="alert">
+            {t.field.retry}
+            <button className="glass-control" onClick={() => location.reload()}>
+              ↻ {t.resetTooltip}
+            </button>
+          </div>
+        )}
         <FieldFilters
           config={config}
           locale={locale}

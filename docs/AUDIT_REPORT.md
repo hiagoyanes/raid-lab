@@ -217,3 +217,82 @@ Changed files (including this report)
 - packages/i18n/src/field.pt.ts
 - packages/i18n/src/strings.en.ts
 - packages/i18n/src/strings.pt.ts
+
+## Field verification and outstanding scope
+
+- Phase 5 review also added configurable rejoin and one-slot Mega timelines, Crowned Shield's Guard control, a RaidLab-only card signature and corrected the mobile navigation and Escape key after browser testing.
+- 61 Mega sprites now total 188912 B, maximum 4544 B. The overall sprite budget passed. Historical unreleased forms continue to use fallbacks. Static route payload and hydrated worker bytes are different measurements. The catalogue and worker chunks are still larger than 50 KiB. No claim of meeting a 50 KiB cold-load budget.
+- The stats and campaign consent loader passed five isolated mock cases (undecided, declined, statistics only, campaigns only, both). The root function passed three local language and query cases. No live analytics, tracking cookies, production deployment, physical devices, Cloudflare routing or scheduled failure notifications were exercised. Test provider behavior and legal requirements separately before enabling public IDs.
+- The weekly plan reads the reviewed snapshot, not the editorial draft. It cannot guarantee live availability. Search resolves type and move matches to Pokédex entries, not a separate type ranking. Budget is a species filter. Box ownership does not resimulate stored IVs. Calendar matching in ROI uses named events, so unannounced rotations are excluded.
+- The Max planner uses a fixed meter-per-hit scenario and Fast Attacks during normal turns. No charged rotation, detailed switch window or live enrage simulation. Guard is user-selected. The Mega ally scalar is an assumed uptime, without a full field-versus-bench timeline. The Super Mega curve is a scenario assumption, not a claim about every move. Review [official Mega guidance](https://pokemongo.com/news/more-mega-updates-2026) before publishing it as a game rule.
+- Other release checks: validate new targets in sunlight and iOS WebViews, verify preview install and consent behavior, confirm snapshot dates and visual shield notes. Google Analytics, Meta and Umami are the supported optional providers. No external tracking IDs are supplied.
+
+## Phase 5 · Gate releases with Astro, mobile tests, privacy controls and measurement
+
+Before: 469773 B JS gzip, 2690944 B sprites, 241 tests.
+
+After: 470371 B JS gzip, 2690944 B sprites, 243 tests.
+
+Final local check 0 including assets, Astro Check (0 errors, 0 warnings, 4 hints), architecture, TypeScript, oxlint, Prettier, 243 passing tests, 96.70% lines, CSP and 3553 pages. Offline ETL dry run 0 (1 release flag inferred). Playwright exit 0 with 12 scenarios including offline week, clipboard failure, bilingual mobile navigation and axe. Local Lighthouse /pt/semana/ 100 performance, 100 accessibility, 100 SEO. Advisory threshold 95. Final HTML / inline data gzip bytes: PT raids 3737 / 111, EN raids 3673 / 106, PT Regidrago 8247 / 165, EN Regidrago 8145 / 164, PT week 11095 / 355, EN week 10930 / 349. Lazy search 35920 B. Workers 85864 and 85386 B. See outstanding scope above.
+
+Changed files (including this report)
+
+- docs/AUDIT_REPORT.md
+- .env.example
+- .github/workflows/ci.yml
+- .github/workflows/data-refresh.yml
+- .github/workflows/events-refresh.yml
+- .github/workflows/weekly-digest.yml
+- .gitignore
+- .prettierignore
+- AGENTS.md
+- CHANGELOG.md
+- DESIGN.md
+- PRODUCT.md
+- README.md
+- README.pt-BR.md
+- apps/web/astro.config.mjs
+- apps/web/package.json
+- apps/web/public/_headers
+- apps/web/public/consent.js
+- apps/web/public/field.js
+- apps/web/public/sw.js
+- apps/web/src/components/EventsPage.astro
+- apps/web/src/components/GuidesPage.astro
+- apps/web/src/components/max/MaxLabPage.astro
+- apps/web/src/components/max/MaxPlanner.tsx
+- apps/web/src/components/raid/AppHeader.tsx
+- apps/web/src/components/raid/AssumptionsDrawer.tsx
+- apps/web/src/components/raid/FieldFilters.tsx
+- apps/web/src/components/raid/RaidApp.tsx
+- apps/web/src/components/raid/TopCountersPanel.tsx
+- apps/web/src/components/raid/lobby/LobbyPlannerPanel.tsx
+- apps/web/src/components/raid/topCounters/useTopCountersWorker.ts
+- apps/web/src/components/weekly/WeeklyCardStudio.tsx
+- apps/web/src/components/weekly/cardImageLoader.ts
+- apps/web/src/components/weekly/tacticalCardCanvas.ts
+- apps/web/src/layouts/BaseLayout.astro
+- apps/web/src/pages/en/privacy.astro
+- apps/web/src/pages/pt/privacidade.astro
+- apps/web/src/state/defaultConfig.ts
+- apps/web/src/state/persistence.ts
+- docs/PROGRESS.md
+- docs/dps-model.md
+- docs/maintaining.md
+- e2e/field.spec.ts
+- package.json
+- packages/data/scripts/data-sources.mjs
+- packages/engine/src/battleModel.ts
+- packages/engine/src/bossScenarios.ts
+- packages/engine/src/calibration.test.ts
+- packages/engine/src/monteCarlo.ts
+- packages/engine/src/raidBattle.ts
+- packages/engine/src/rankings.ts
+- packages/engine/src/types.ts
+- packages/i18n/src/field.en.ts
+- packages/i18n/src/field.pt.ts
+- packages/i18n/src/method.ts
+- packages/i18n/src/translations.test.ts
+- pnpm-lock.yaml
+- scripts/check-assets.mjs
+- scripts/lighthouse.mjs

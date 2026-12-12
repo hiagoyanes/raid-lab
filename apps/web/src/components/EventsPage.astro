@@ -93,11 +93,12 @@ const path = `/${locale}/events/`;
 const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
 ---
 
-<BaseLayout title={`${e.title} · Raid Lab`} description={e.description} locale={locale} canonicalPath={path} {altPath}>
+<BaseLayout title={`${e.title} · Raid Lab`} description={e.description} locale={locale} canonicalPath={path} {altPath} jsonLd={events.filter(ev=>ev.start&&ev.end).map(ev=>({'@context':'https://schema.org','@type':'Event',name:ev.name,startDate:ev.start,endDate:ev.end,url:ev.url}))}>
   <div class="min-h-screen flex flex-col">
     <PortalHeader {locale} active="events" altHref={altPath} />
     <main id="main-content" class="mx-auto w-full max-w-[1200px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
       <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{e.title}</h1>
+      <details open class="glass-panel my-3 p-4"><summary>{t.field.brief}</summary><p>{t.field.rotation} {snapshot.updatedAt.slice(0,10)}</p><a class="underline" href={locale==='pt'?'/pt/semana/':'/en/week/'}>{t.weekly.planTitle}</a></details>
 
       {/* Mega Candy XL Optimizer Banner */}
       {

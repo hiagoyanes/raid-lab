@@ -147,10 +147,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#1A3538] dark:text-[#E8F3F4]">
               {t.appTitle}
             </h1>
-            <nav
-              aria-label="Primary navigation"
-              className="hidden md:flex items-center gap-1 overflow-x-auto overflow-y-hidden"
-            >
+            <nav aria-label="Primary navigation" className="flex items-center gap-1 overflow-x-auto overflow-y-hidden">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}

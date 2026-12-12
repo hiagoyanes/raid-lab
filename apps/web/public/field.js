@@ -22,7 +22,7 @@ async function open(){
  dialog.showModal();input.focus();
  try{if(!index){list.textContent='…';index=await (await fetch('/search.json')).json()}show()}catch{list.textContent=dialog.dataset.error}
 }
-input.addEventListener('input',show);
+input.addEventListener('input',show);dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dialog.close()}});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable]')&&!document.querySelector('dialog[open]')){e.preventDefault();open()}});
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-global-search]'))open();

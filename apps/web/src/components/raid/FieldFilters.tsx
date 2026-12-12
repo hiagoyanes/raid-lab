@@ -77,6 +77,22 @@ export function FieldFilters({ config, locale, onChange, level, setLevel, childr
             onChange={(superMegaLevel) => onChange({ superMegaLevel })}
           />
         </div>
+        <div className="my-3">
+          <GlassSelect
+            value={config.relobbySeconds ?? 10}
+            options={[5, 10, 15, 20].map((value) => ({ value, label: 'Relobby · ' + value + ' s' }))}
+            ariaLabel="Relobby"
+            onChange={(relobbySeconds) => onChange({ relobbySeconds })}
+          />
+        </div>
+        <label className="min-h-11 flex gap-2 items-center">
+          <input
+            type="checkbox"
+            checked={Boolean(config.soloMega)}
+            onChange={(e) => onChange({ soloMega: e.target.checked })}
+          />
+          Mega / Primal · {t.field.revive}
+        </label>
         <BattleModifiersBar config={config} locale={locale} onChange={onChange} />
       </dialog>
     </div>

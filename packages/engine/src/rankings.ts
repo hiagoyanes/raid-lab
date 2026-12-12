@@ -7,6 +7,7 @@ import {
   evaluate,
   matchupContext,
   soloTimeline,
+  rejoin,
   trainersNeeded,
   type AttackerContext,
   type BossPressure,
@@ -68,7 +69,7 @@ export function rankAttackerMovesets(config: BattleConfig): MovesetRankEntry[] {
   for (const fast of fastList) {
     for (const charged of chargedList) {
       const ev = evaluate(att, fast, charged, boss.fast, boss.charged, ctx, pressure);
-      const solo = soloTimeline(tier.hp, ev.dps, ev.tdo);
+      const solo = soloTimeline(tier.hp, ev.dps, ev.tdo, rejoin(config, attacker));
       entries.push({
         fastMove: fast,
         chargedMove: charged,
@@ -225,11 +226,11 @@ export function rankTopCounters(
           best.soloMoveset = soloBestKey;
         }
       }
-      const solo = soloTimeline(tier.hp, best.dps, best.tdo);
+      const solo = soloTimeline(tier.hp, best.dps, best.tdo, rejoin(config, p));
       best.timeToWin = solo.fightTime;
       best.totalTimeWithRelobby = solo.total;
       best.canSolo = solo.total <= tier.timer;
-      best.recommended = trainersNeeded(tier.hp, best.dps, best.tdo, tier.timer).trainers;
+      best.recommended = trainersNeeded(tier.hp, best.dps, best.tdo, tier.timer, rejoin(config, p)).trainers;
       results.push(best);
     }
   }

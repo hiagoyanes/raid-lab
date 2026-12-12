@@ -1,4 +1,6 @@
 export const field = {
+  roles: ['Carregador · 0,5 s', 'Tanque', 'Atacante Max / Cura'],
+  revive: 'Reviver após cada desmaio',
   brief: 'Resumo em 30 segundos',
   calendar: 'Adicionar ao calendário',
   budget: 'Time acessível',

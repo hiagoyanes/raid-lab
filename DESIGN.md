@@ -39,3 +39,7 @@ Heavy frosted-glass (`backdrop-blur`) cards are retired in favor of crisp, solid
 - **Declare elevation once:** Use a crisp `1px` border and a subtle grounding shadow; avoid stacked blur layers. Card radius is `14px–16px`; full pills (`9999px`) are reserved for small badges, chips, and compact CTAs.
 - **Browser surface theming:** `::selection`, `caret-color`, `:focus-visible`, and scrollbars are themed to GO Teal / Electric Blue.
 - **Accessibility & 320px:** Every interactive target is `≥ 44×44px`, keyboard-focusable, respects `prefers-reduced-motion`, and reflows cleanly at `320px`.
+
+## Field controls
+
+Keep weather, level and Party Power visible while scrolling. Advanced settings use a modal sheet with a 20px radius. Keep the verdict near the first interaction. Use text and symbols alongside color for party changes, rank and ownership.

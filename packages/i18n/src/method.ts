@@ -28,7 +28,7 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
           paragraphs: [
             'O atacante ganha energia com os Ataques Ágeis e com o dano recebido (0,5 de energia por PS perdido). O modelo calibrado desconta a energia desperdiçada ao desmaiar (média de metade do custo do carregado) e calcula o eDPS incluindo 2,5s médios de troca/relobby por Pokémon.',
             'Se você escolher esquivar, cada carregado do chefe causa 75% menos dano, mas custa 0,5s sem atacar.',
-            'Poder de Grupo (2 a 4 jogadores) carrega a cada 18/9/6 Ataques Ágeis por treinador (2/3/4 jogadores) e dobra (2×) o próximo carregado. Além disso, rodamos 200 simulações Monte Carlo discretas com semente determinística para estimar taxa de vitória, sobra P10–P90 e Estimator.',
+            'O retorno leva 5–20 s. No modo Mega solo, cada desmaio exige retorno. Poder de Grupo (2 a 4 jogadores) carrega a cada 18/9/6 Ataques Ágeis por treinador (2/3/4 jogadores) e dobra (2×) o próximo carregado. Além disso, rodamos 200 simulações Monte Carlo discretas com semente determinística para estimar taxa de vitória, sobra P10–P90 e Estimator.',
           ],
         },
         {
@@ -73,7 +73,7 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
           paragraphs: [
             'The attacker gains energy from fast moves and from damage taken (0.5 energy per HP lost). The calibrated model deducts expected energy lost on fainting (half the charged move cost on average) and reports eDPS including 2.5s average swap/relobby downtime per life.',
             'If you dodge, each boss charged move deals 75% less damage but costs 0.5s of attack time.',
-            'Party Power (2–4 players) charges every 18/9/6 Fast Attacks per trainer (2/3/4 players) and doubles (2×) the next charged move. We also run 200 deterministic seeded Monte Carlo discrete simulations in a Web Worker to report win rate, P10–P90 time remaining, and Estimator.',
+            'Rejoining takes 5–20 s. Solo Mega rejoins after each faint. Party Power (2–4 players) charges every 18/9/6 Fast Attacks per trainer (2/3/4 players) and doubles (2×) the next charged move. We also run 200 deterministic seeded Monte Carlo discrete simulations in a Web Worker to report win rate, P10–P90 time remaining, and Estimator.',
           ],
         },
         {

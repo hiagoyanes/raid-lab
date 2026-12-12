@@ -29,6 +29,8 @@ export interface BattleConfig {
   /** Party Power player count: 1 (off), 2 (duo), 3 (trio), or 4 (quad). */
   partyPower: number;
   superMegaLevel?: number;
+  soloMega?: boolean;
+  relobbySeconds?: number;
   adventureEffect: AdventureEffect;
   /** 1 = no dodging; 0.25 = dodge every boss charged move (75% less damage, costs time). */
   dodgeBoss: number;

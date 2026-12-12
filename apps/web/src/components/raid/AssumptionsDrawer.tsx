@@ -35,7 +35,15 @@ export const AssumptionsDrawer: React.FC<AssumptionsDrawerProps> = ({ config, mc
           <li>{v2.assumptionsMegaRule}</li>
           <li>{v2.assumptionsBossStab}</li>
           <li>{v2.assumptionsPartyRule(config.partyPower)}</li>
-          <li>{v2.assumptionsRelobbyRule}</li>
+          <li>
+            {config.relobbySeconds === 10 && !config.soloMega
+              ? v2.assumptionsRelobbyRule
+              : 'Relobby · ' +
+                (config.relobbySeconds ?? 10) +
+                ' s · ' +
+                (config.soloMega ? 'Mega / Primal ×1 · ' : '') +
+                'Standard ×6'}
+          </li>
           {mc && <li>{v2.assumptionsMonteCarlo(mc.runs, mc.seed)}</li>}
         </ul>
       </div>

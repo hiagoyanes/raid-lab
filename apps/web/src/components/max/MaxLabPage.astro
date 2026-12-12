@@ -52,6 +52,7 @@ const species = [
   { id: 'blastoise', signature: 'Water' },
   { id: 'gengar', signature: 'Ghost' },
   { id: 'blissey' },
+  { id: 'zamazenta_crowned_shield' },
   { id: 'metagross' },
   { id: 'excadrill' },
   { id: 'machamp' },
@@ -62,7 +63,7 @@ const roster: PlannerPokemon[] = species.map(({ id, signature }) => {
   const kind = signature ? 'gigantamax' : 'dynamax';
   return {
     id,
-    label: `${localizePokemonName(pokemon.name, locale)} ${t[kind]}`,
+    label: id==='zamazenta_crowned_shield'?localizePokemonName(pokemon.name,locale):`${localizePokemonName(pokemon.name, locale)} ${t[kind]}`,
     atk: pokemon.atk,
     def: pokemon.def,
     sta: pokemon.sta,

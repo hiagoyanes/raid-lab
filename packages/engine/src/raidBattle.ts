@@ -6,6 +6,7 @@ import {
   evaluate,
   matchupContext,
   soloTimeline,
+  rejoin,
   trainersNeeded,
 } from './battleModel';
 import { bossMovesetScenarios } from './bossScenarios';
@@ -40,8 +41,8 @@ export function calculateRaidBattle(config: BattleConfig): CalculationResult | n
   const ev = evaluate(att, fastMove, chargedMove, defFast, defCharged, ctx);
   const { doubleWeakTypes, weakTypes } = getDefensiveWeaknesses(ctx.defTypes);
 
-  const solo = soloTimeline(tier.hp, ev.dps, ev.tdo);
-  const group = trainersNeeded(tier.hp, ev.dps, ev.tdo, tier.timer);
+  const solo = soloTimeline(tier.hp, ev.dps, ev.tdo, rejoin(config, attacker));
+  const group = trainersNeeded(tier.hp, ev.dps, ev.tdo, tier.timer, rejoin(config, attacker));
 
   // A whole cycle (enough fast moves for one charged move, ignoring damage-taken
   // energy) is still shown as a readable breakdown.

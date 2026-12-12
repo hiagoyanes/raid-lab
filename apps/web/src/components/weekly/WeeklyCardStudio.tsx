@@ -445,6 +445,7 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
+            data-tool="export"
             onClick={() => void downloadTacticalCardPng(cardPayload)}
             className="go-cta inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold"
           >

@@ -187,3 +187,15 @@ describe('Math v2 calibration oracles', () => {
     expect(zacianTop.some((e) => e.pokemon.id === 'deoxys_attack')).toBe(false);
   });
 });
+
+it('models one Mega per rejoin separately from six identical attackers', () => {
+  const base = machampVsTyranitar({
+    attackerId: 'abomasnow_mega',
+    atkFastId: 'RAZOR_LEAF',
+    atkChargedId: 'ENERGY_BALL',
+  });
+  const six = calculateRaidBattle(base)!;
+  const one = calculateRaidBattle({ ...base, soloMega: true, relobbySeconds: 15 })!;
+  expect(one.edps).toBeLessThan(six.edps);
+  expect(one.totalTimeWithRelobby - one.timeToWin).toBeCloseTo(one.faintsSolo * 15, 5);
+});

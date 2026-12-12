@@ -108,19 +108,30 @@ export function attackerRates(
   };
 }
 
+export interface Rejoin {
+  teamSize?: number;
+  relobbySeconds?: number;
+}
+export function rejoin(config: Pick<BattleConfig, 'soloMega' | 'relobbySeconds'>, pokemon: Pokemon): Rejoin {
+  return {
+    teamSize: config.soloMega && isMegaOrPrimal(pokemon) ? 1 : 6,
+    relobbySeconds: [5, 10, 15, 20].includes(config.relobbySeconds ?? 0) ? config.relobbySeconds : 10,
+  };
+}
 /** Time to beat `hp` with one trainer's chain of attackers, including swaps and relobbies. */
 export function soloTimeline(
   hp: number,
   dps: number,
-  tdo: number
+  tdo: number,
+  { teamSize = 6, relobbySeconds = 10 }: Rejoin = {}
 ): { pokemonUsed: number; faints: number; fightTime: number; overhead: number; total: number } {
   const safeHp = Number.isFinite(hp) && hp > 0 ? hp : 1;
   const safeDps = Number.isFinite(dps) && dps > 0.01 ? dps : 0.01;
   const safeTdo = Number.isFinite(tdo) && tdo > 1 ? tdo : 1;
   const pokemonUsed = Math.max(1, Math.ceil(safeHp / safeTdo));
   const faints = pokemonUsed - 1;
-  const relobbies = Math.floor(faints / BATTLE.partySize);
-  const overhead = (faints - relobbies) * BATTLE.swapSeconds + relobbies * BATTLE.relobbySeconds;
+  const relobbies = Math.floor(faints / teamSize);
+  const overhead = (faints - relobbies) * BATTLE.swapSeconds + relobbies * relobbySeconds;
   const fightTime = safeHp / safeDps;
   return { pokemonUsed, faints, fightTime, overhead, total: fightTime + overhead };
 }
@@ -130,11 +141,12 @@ export function trainersNeeded(
   hp: number,
   dps: number,
   tdo: number,
-  timer: number
+  timer: number,
+  options: Rejoin = {}
 ): { trainers: number; faints: number; time: number } {
-  let last = soloTimeline(hp, dps, tdo);
+  let last = soloTimeline(hp, dps, tdo, options);
   for (let n = 1; n <= BATTLE.maxTrainers; n++) {
-    last = soloTimeline(hp / n, dps, tdo);
+    last = soloTimeline(hp / n, dps, tdo, options);
     if (last.total <= timer) return { trainers: n, faints: last.faints, time: last.total };
   }
   return { trainers: BATTLE.maxTrainers, faints: last.faints, time: last.total };
@@ -164,6 +176,8 @@ export interface MatchupContext {
   /** Boost from a Mega ally: 1 (none), 1.1 or 1.3. */
   megaAllyBoost: number;
   partyPower: number;
+  soloMega?: boolean;
+  relobbySeconds?: number;
 }
 
 export type BossPressure = ReturnType<typeof bossPressure>;
@@ -272,7 +286,8 @@ export function evaluate(
   const chargedDmg = chargedDmgBase * effectivePartyMult;
   const tdo = effectiveFastCasts * fastDmg + effectiveChargedCasts * chargedDmg;
   const dps = tdo / ttf;
-  const edps = tdo / (ttf + BATTLE.avgLifeOverheadSeconds);
+  const { teamSize = 6, relobbySeconds = 10 } = rejoin(ctx, att.pokemon);
+  const edps = tdo / (ttf + ((teamSize - 1) * BATTLE.swapSeconds + relobbySeconds) / teamSize);
   const rates = {
     dps,
     fastPerSec,
@@ -342,6 +357,8 @@ export function matchupContext(config: BattleConfig, defender: Pokemon): Matchup
     sharedAtkMult: safeFriendship * adventureAtkMult,
     megaAllyBoost: safeMegaAlly,
     partyPower: safePartyPower,
+    soloMega: config.soloMega,
+    relobbySeconds: config.relobbySeconds,
   };
 }
 

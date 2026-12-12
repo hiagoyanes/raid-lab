@@ -1,4 +1,4 @@
-const version='raidlab-field-v3-';
+const version='raidlab-field-v4-';
 const shell=version+'shell', sprites=version+'sprites', bundles=version+'bundles';
 const pages=['/pt/semana/','/en/week/','/field.js','/pt/','/en/','/favicon.svg','/theme-init.js','/img-fallback.js','/copy-string.js','/root-redirect.js','/pwa-register.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{

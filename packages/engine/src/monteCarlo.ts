@@ -1,6 +1,6 @@
 // Deterministic seeded Monte Carlo discrete Raid Battle simulator (Overlay G).
 // Pure module: zero DOM, network, or Node APIs. Runs identically in Vitest and Web Workers.
-import { adventureDefMult, attackerContext, matchupContext } from './battleModel';
+import { rejoin, adventureDefMult, attackerContext, matchupContext } from './battleModel';
 import { MOVES_MAP, POKEMON_MAP } from './gameData';
 import { getMegaMultiplier, getWeatherMultiplier, isMegaOrPrimal } from './modifiers';
 import { BATTLE, getRaidTierInfo } from './raidTiers';
@@ -288,7 +288,7 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
   const bossFastEnergy = Math.max(0, bossFast.energy);
   const bossChargedEnergy = Math.max(1, bossCharged.energy || 50);
   const swapMs = BATTLE.swapSeconds * 1000;
-  const relobbyMs = BATTLE.relobbySeconds * 1000;
+  const relobbyMs = (rejoin(config, defender).relobbySeconds ?? 10) * 1000;
   const dodgeMs = ctx.dodging ? BATTLE.dodgeSeconds * 1000 : 0;
   const usePartyPower = ctx.partyPower >= 2 && trainerCount >= 2;
   const enrageThreshold = Math.floor(tier.hp * BATTLE.shadowEnrageHpFraction);
@@ -364,7 +364,8 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
             tr.faints++;
             tr.energy = 0;
             tr.pendingHitMs = INF_MS;
-            const partyPos = tr.faints % BATTLE.partySize;
+            const partyPos =
+              tr.faints % (config.soloMega && tr.slots.length === 1 && tr.slots[0].isMega ? 1 : BATTLE.partySize);
             tr.slotIndex = tr.faints % tr.slots.length;
             tr.hp = tr.slots[tr.slotIndex].maxHp;
             if (partyPos === 0) {

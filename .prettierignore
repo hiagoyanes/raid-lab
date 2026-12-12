@@ -16,3 +16,5 @@ packages/data/src/*.json
 packages/data/snapshots/
 # Astro templates use Astro's own syntax
 *.astro
+
+lighthouse-report.html

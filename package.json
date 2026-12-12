@@ -28,7 +28,7 @@
     "test:e2e": "playwright test",
     "data": "node packages/data/scripts/build-data.mjs",
     "sprites": "node packages/data/scripts/build-sprites.mjs",
-    "check": "pnpm run lint && pnpm run format:check && pnpm run test:coverage && pnpm run build"
+    "check": "node scripts/check-assets.mjs && pnpm --filter @raid-lab/web exec astro check && pnpm run lint && pnpm run format:check && pnpm run test:coverage && pnpm run build"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -37,6 +37,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "lighthouse": "^13.8.0",
     "oxlint": "^1.95.0",
     "prettier": "^3.10.1",
     "sharp": "^0.34.5",

@@ -39,3 +39,18 @@ jobs:
           body: Verify linked event dates, local times and availability before approving this editorial draft.
           draft: always-true
           add-paths: docs/weekly-digest.md
+
+  notify:
+    needs: draft
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Report scheduled failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create automation-failure --color B91C1C --force
+          gh issue create --label automation-failure --title "Scheduled weekly-digest failed" --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

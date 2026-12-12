@@ -466,25 +466,6 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
         </p>
       </footer>
 
-      <div className="md:hidden px-3 overflow-x-auto">
-        <nav aria-label="Primary navigation" className="glass-bar grid grid-cols-7 gap-0.5 rounded-[18px] p-1">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              aria-current={activeTab === tab.id ? 'page' : undefined}
-              className={`rounded-[13px] px-0.5 py-2 text-[10.5px] font-semibold leading-tight truncate transition-all ${
-                activeTab === tab.id
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                  : 'text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              {tab.short}
-            </button>
-          ))}
-        </nav>
-      </div>
       <PokemonQuickDexModal locale={locale} />
     </div>
   );

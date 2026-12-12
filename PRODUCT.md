@@ -18,3 +18,7 @@ RaidLab is a fast, bilingual (`pt-BR` / `en`), zero-login Pokémon GO tactical w
 - **Sunlight-first ergonomics:** High-contrast surfaces (`>= 4.5:1` WCAG 2.2 AA), tabular digits (`tabular-nums`), and zero-scroll above-the-fold verdicts on mobile.
 - **Official Pokémon GO terminology:** Faithful `pt-BR` and `en` in-game strings (`Reide`, `Ataque Ágil`, `Ataque Carregado`, `Poeira Estelar`, `Doce GG`, `MT de Elite`, `PC`, `PS`, `Sombroso`, `Purificado`).
 - **Transparent math:** Pure TypeScript engine in `packages/engine/src/`, calibrated against community benchmarks (GO Hub / Pokebattler).
+
+## Field planning
+
+Use /pt/semana/ or /en/week/ for a dated rotation and boss-specific sharing. Keep the free web experience independent of consent. Saved teams and portable backups remain user-controlled. Budget and Box rankings filter species, not individual IV performance.
