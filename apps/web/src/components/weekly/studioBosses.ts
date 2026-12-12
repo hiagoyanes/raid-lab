@@ -336,7 +336,13 @@ export function computeStudioCardData(params: {
 
   const ranked = rankTopCounters(
     cfg,
-    { includeMega, oneMega: false, includeElite: true, includeShadow, includeUnreleased: false },
+    {
+      includeMega,
+      oneMega: false,
+      includeElite: includeMega || includeShadow,
+      includeShadow,
+      includeUnreleased: false,
+    },
     'edps',
     attackerLevel,
     counterCount

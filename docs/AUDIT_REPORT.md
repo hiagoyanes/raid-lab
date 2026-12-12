@@ -177,3 +177,43 @@ Changed files (including this report)
 - apps/web/src/layouts/BaseLayout.astro
 - apps/web/src/state/topCountersPrefs.ts
 - packages/ui/src/styles/glass.css
+
+## Phase 4 · Connect weekly plans, boss cards, search, Box and investment tools
+
+Before: 464585 B JS gzip, 2690944 B sprites, 241 tests.
+
+After: 469773 B JS gzip, 2690944 B sprites, 241 tests.
+
+check 0 and 8 Playwright scenarios. 3553 pages, 20 generated OG files. Dated snapshot, not live availability. Search maps type and move matches to dex entries. ROI uses name matches against benchmark coverage. Offline cache covers static weekly information, not interactive tools. Review game-specific shield advice and field test sharing before release.
+
+Changed files (including this report)
+
+- docs/AUDIT_REPORT.md
+- apps/web/public/_headers
+- apps/web/public/copy-string.js
+- apps/web/public/field.js
+- apps/web/public/pwa-register.js
+- apps/web/public/sw.js
+- apps/web/src/components/EventsPage.astro
+- apps/web/src/components/HubHome.astro
+- apps/web/src/components/PortalHeader.astro
+- apps/web/src/components/max/MaxLabPage.astro
+- apps/web/src/components/raid/AppHeader.tsx
+- apps/web/src/components/raid/RaidApp.tsx
+- apps/web/src/components/raid/TopCountersPanel.tsx
+- apps/web/src/components/raid/team/BoxUtilityBar.tsx
+- apps/web/src/components/raid/topCounters/CounterRow.tsx
+- apps/web/src/components/tools/InvestmentRoiPanel.tsx
+- apps/web/src/components/weekly/WeeklyCardStudio.tsx
+- apps/web/src/components/weekly/studioBosses.ts
+- apps/web/src/layouts/BaseLayout.astro
+- apps/web/src/pages/en/boss/[slug].astro
+- apps/web/src/pages/en/week.astro
+- apps/web/src/pages/og/[key].png.ts
+- apps/web/src/pages/pt/boss/[slug].astro
+- apps/web/src/pages/pt/semana.astro
+- apps/web/src/pages/search.json.ts
+- packages/i18n/src/field.en.ts
+- packages/i18n/src/field.pt.ts
+- packages/i18n/src/strings.en.ts
+- packages/i18n/src/strings.pt.ts

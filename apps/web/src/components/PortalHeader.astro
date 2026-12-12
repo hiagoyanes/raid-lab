@@ -52,6 +52,7 @@ const isMoreActive = active === 'moves' || active === 'types';
       </span>
     </a>
 
+    <button class="glass-control px-3" data-global-search aria-label={t.field.search}>⌕ /</button>
     <nav aria-label="Primary navigation" class="order-3 flex w-full md:order-none md:w-auto md:flex-initial min-w-0 items-center gap-1.5">
       <div
         class="flex flex-1 sm:flex-initial min-w-0 items-center gap-1 rounded-[12px] bg-[#EAF2F0] dark:bg-[#17262A] p-1 overflow-x-auto no-scrollbar"
@@ -224,7 +225,7 @@ const isMoreActive = active === 'moves' || active === 'types';
       </button>
 
       <a
-        href={altHref}
+        data-locale-switch href={altHref}
         class="glass-control inline-flex h-9 min-w-[40px] items-center justify-center px-2.5 font-mono text-xs font-bold tracking-wide text-slate-800 dark:text-slate-100"
         aria-label={`${locale.toUpperCase()} — ${t.portal.switchLocaleAria}`}
         title={t.portal.switchLocaleAria}

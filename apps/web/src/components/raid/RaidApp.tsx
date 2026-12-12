@@ -287,7 +287,7 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
     const nextLocale: Locale = locale === 'pt' ? 'en' : 'pt';
     savePrefs({ locale: nextLocale, darkMode });
     if (localeSwitchHref && typeof window !== 'undefined') {
-      window.location.assign(`${localeSwitchHref}${window.location.hash}`);
+      window.location.assign(`${localeSwitchHref}${window.location.search}${window.location.hash}`);
       return;
     }
     setLocale(nextLocale);
@@ -376,6 +376,7 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
 
         {activeTab === 'topCounters' && (
           <TopCountersPanel
+            team={savedTeam}
             onChange={updateConfig}
             defender={defender}
             defFast={defFast}
@@ -401,7 +402,9 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
             defender={defender}
             locale={locale}
             onSaveCurrentAttacker={handleSaveCurrentToTeam}
-            onImportTeamMembers={(members) => setSavedTeam((prev) => [...members, ...prev])}
+            onImportTeamMembers={(members) =>
+              setSavedTeam((prev) => [...members.map((m) => ({ ...m, id: crypto.randomUUID() })), ...prev])
+            }
             onLoadTeamMember={handleLoadTeamMember}
             onDeleteTeamMember={(id) => setSavedTeam((prev) => prev.filter((item) => item.id !== id))}
             onClearTeam={() => setSavedTeam([])}

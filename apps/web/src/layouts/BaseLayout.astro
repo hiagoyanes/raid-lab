@@ -3,7 +3,7 @@ import { TRANSLATIONS } from '@raid-lab/i18n';
 import '../styles/app.css';
 
 interface Props {
-  title: string;
+  image?:string;title: string;
   description: string;
   locale: 'pt' | 'en';
   canonicalPath: string;
@@ -42,7 +42,7 @@ const safeJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={`${siteOrigin}/og-image.png`} />
+    <meta property="og:image" content={siteOrigin+(Astro.props.image??'/og-image.png')} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
@@ -74,8 +74,12 @@ const safeJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
       {t.skipToMainContent}
     </a>
     <slot />
+<dialog id="global-search" class="field-sheet" data-error={t.field.retry} data-empty={t.field.noData}>
+<form method="dialog" class="flex gap-2"><input type="search" autocomplete="off" class="glass-control min-w-0 flex-1 px-3" placeholder={t.field.search} aria-label={t.field.search}/><button class="glass-control">OK</button></form><ul aria-live="polite"></ul>
+</dialog>
+<script is:inline defer src="/field.js"></script>
     <footer class="mx-auto max-w-3xl px-5 pb-10 text-center text-sm">
-      <p>{t.field.msg}</p>
+      <p id="cache-confirmation" hidden>✓ {t.field.offline}</p><p>{t.field.msg}</p>
       <a class="inline-flex items-center min-h-11 underline" href="https://github.com/bigfoott/ScrapedDuck">ScrapedDuck</a> ·
       <a class="inline-flex items-center min-h-11 underline" href="https://leekduck.com/">LeekDuck.com</a>
     </footer>

@@ -1,10 +1,10 @@
-const version='raidlab-field-v2-';
+const version='raidlab-field-v3-';
 const shell=version+'shell', sprites=version+'sprites', bundles=version+'bundles';
-const pages=['/pt/','/en/','/favicon.svg','/theme-init.js','/img-fallback.js','/copy-string.js','/root-redirect.js','/pwa-register.js'];
+const pages=['/pt/semana/','/en/week/','/field.js','/pt/','/en/','/favicon.svg','/theme-init.js','/img-fallback.js','/copy-string.js','/root-redirect.js','/pwa-register.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(shell);
  await cache.addAll(pages);
- for(const path of ['/pt/','/en/']){
+ for(const path of ['/pt/','/en/','/pt/semana/','/en/week/']){
  const html=await (await cache.match(path)).text();
  const styles=[...html.matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map(m=>m[1]);
  await cache.addAll([...new Set(styles)]);

@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HubHome from '../../components/HubHome.astro';
+import { TRANSLATIONS } from '@raid-lab/i18n';
+const t=TRANSLATIONS.pt;
+---
+<BaseLayout title={t.weekly.planTitle+' · RaidLab'} description={t.weekly.searchStringTitle} locale="pt" canonicalPath="/pt/semana" altPath="/en/week" image="/og/pt-week.png">
+<HubHome week locale="pt"/>
+</BaseLayout>

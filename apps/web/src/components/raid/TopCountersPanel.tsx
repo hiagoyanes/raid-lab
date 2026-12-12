@@ -6,6 +6,7 @@ import type {
   Move,
   Pokemon,
   PokemonType,
+  SavedTeamPokemon,
   TopCounterEntry,
   TopCounterFilters,
   TopCounterSort,
@@ -23,6 +24,7 @@ import { TopCounterRow } from './topCounters/CounterRow';
 import { InfoTip } from '@raid-lab/ui';
 
 interface TopCountersPanelProps {
+  team: SavedTeamPokemon[];
   onChange: (patch: Partial<BattleConfig>) => void;
   defender: Pokemon;
   defFast: Move;
@@ -81,6 +83,7 @@ function FilterToggle({
 }
 
 export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
+  team,
   onChange,
   defender,
   defFast,
@@ -122,9 +125,31 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
     isUpdating,
   } = useTopCountersWorker(rankingInput.config, filters, sortBy, counterLevel);
 
+  const [owned, setOwned] = useState(false);
+  const ownedIds = useMemo(
+    () =>
+      new Set(
+        team.map((m) => (m.isShadow && !m.pokemonId.endsWith('_shadow') ? m.pokemonId + '_shadow' : m.pokemonId))
+      ),
+    [team]
+  );
+  const [budget, setBudget] = useState(false);
   const displayedCounters = useMemo(
-    () => searchTopCounters(allCounters, searchQuery, (name) => localizePokemonName(name, locale), 30),
-    [allCounters, searchQuery, locale]
+    () =>
+      searchTopCounters(
+        allCounters.filter(
+          (e) =>
+            (!owned || ownedIds.has(e.pokemon.id)) &&
+            (!budget ||
+              (!e.isShadow &&
+                !e.usesElite &&
+                !/_mega|_primal|necrozma_d|kyurem_(black|white)|_crowned_|_fusion/.test(e.pokemon.id)))
+        ),
+        searchQuery,
+        (name) => localizePokemonName(name, locale),
+        30
+      ),
+    [allCounters, searchQuery, locale, budget, owned, ownedIds]
   );
 
   const bestScore = allCounters[0]
@@ -164,6 +189,33 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
         aria-busy={isUpdating}
         className={`glass-panel relative z-10 p-6 sm:p-7 transition-opacity ${isUpdating ? 'opacity-70' : ''}`}
       >
+        <div className="flex flex-wrap gap-2">
+          <button
+            className={budget ? 'go-cta px-3' : 'glass-control px-3'}
+            aria-pressed={budget}
+            onClick={() => {
+              setBudget(!budget);
+              if (!budget) {
+                setFilters({
+                  ...DEFAULT_TOP_COUNTERS_PREFS.filters,
+                  includeMega: false,
+                  includeShadow: false,
+                  includeElite: false,
+                });
+                setCounterLevel(50);
+              } else setFilters(initialPrefs.filters);
+            }}
+          >
+            {t.field.budget}
+          </button>
+          <button
+            aria-pressed={owned}
+            className={owned ? 'go-cta px-3' : 'glass-control px-3'}
+            onClick={() => setOwned(!owned)}
+          >
+            {t.field.mine} · {ownedIds.size}
+          </button>
+        </div>
         <FieldFilters
           config={config}
           locale={locale}
@@ -286,6 +338,8 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                   onClick={() => {
                     setSearchQuery('');
                     setFilters(DEFAULT_TOP_COUNTERS_PREFS.filters);
+                    setOwned(false);
+                    setBudget(false);
                   }}
                 >
                   {t.clearFilters}
@@ -315,6 +369,8 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                     <TopCounterRow
                       key={entry.pokemon.id}
                       entry={entry}
+                      level={counterLevel}
+                      owned={ownedIds.has(entry.pokemon.id)}
                       rank={rank}
                       sortBy={resolvedSort}
                       bestScore={bestScore}

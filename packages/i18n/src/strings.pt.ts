@@ -1,3 +1,4 @@
+import { field } from './field.pt';
 import { eventsStringsPT } from './events/strings.pt';
 import { raidV2StringsPT } from './raidV2/strings.pt';
 import { lobbyStringsPT } from './lobby/strings.pt';
@@ -9,12 +10,7 @@ import { weeklyStringsPT } from './weekly/strings.pt';
 import type { WeatherCondition } from '@raid-lab/engine/types';
 
 export const PT_STRINGS = {
-  field: {
-    msg: 'Projeto independente de fãs, sem vínculo com Niantic, Scopely, Nintendo ou The Pokémon Company. 100% Web • 0% Overlay • Sem login',
-    copy: 'Busca copiada. Cole na busca do Pokémon GO.',
-    err: 'Não foi possível copiar. Selecione o texto manualmente.',
-    long: 'A busca ultrapassa 5.000 caracteres. Reduza os filtros.',
-  },
+  field,
   appTitle: 'Calculadora de DPS para Reides',
   navSimulator: 'Simulador',
   navTopCounters: 'Top Counters',

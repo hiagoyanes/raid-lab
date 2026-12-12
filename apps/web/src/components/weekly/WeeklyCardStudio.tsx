@@ -1,6 +1,6 @@
 // Interactive WhatsApp / Campfire / Stories Tactical Card PNG & Search String Studio (Raids + Active Dynamax).
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Download, MapPin, MessageSquareShare, SlidersHorizontal } from 'lucide-react';
+import { Copy, Download, MapPin, MessageSquareShare, SlidersHorizontal } from 'lucide-react';
 import { POKEMON_MAP } from '@raid-lab/engine';
 import { localizePokemonName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { PokemonIcon } from '@raid-lab/ui';
@@ -33,8 +33,8 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
   const [counterCount, setCounterCount] = useState<6 | 8>(6);
   const [attackerLevel, setAttackerLevel] = useState<40 | 50>(40);
   const [partyPower, setPartyPower] = useState<1 | 2 | 3 | 4>(1);
-  const [includeShadow, setIncludeShadow] = useState(true);
-  const [includeMega, setIncludeMega] = useState(true);
+  const [includeShadow, setIncludeShadow] = useState(false);
+  const [includeMega, setIncludeMega] = useState(false);
   const [editorOpen, setEditorOpen] = useState(isStudio);
 
   const [eventTitle, setEventTitle] = useState<string>(s.defaultEventTitle);
@@ -45,8 +45,6 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
   const [communityLogoDataUrl, setCommunityLogoDataUrl] = useState<string | null>(null);
   const [logoError, setLogoError] = useState<string | null>(null);
 
-  const [copiedString, setCopiedString] = useState(false);
-  const [copiedWa, setCopiedWa] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isRendering, setIsRendering] = useState(false);
 
@@ -174,13 +172,7 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
     }
   };
 
-  const handleCopySearch = () => {
-    navigator.clipboard?.writeText(computed.searchString);
-    setCopiedString(true);
-    window.setTimeout(() => setCopiedString(false), 1800);
-  };
-
-  const handleCopyWhatsApp = () => {
+  const whatsAppText = () => {
     const lines = [
       `*${eventTitle}*`,
       `Boss: *${bossDisplayName}*`,
@@ -199,9 +191,7 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
       `${communityFooter} · https://raid-lab.pages.dev/${locale}/`,
     ].filter((l) => l !== '');
 
-    navigator.clipboard?.writeText(lines.join('\n'));
-    setCopiedWa(true);
-    window.setTimeout(() => setCopiedWa(false), 1800);
+    return lines.join('\n');
   };
 
   if (bosses.length === 0) return null;
@@ -463,19 +453,20 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
           </button>
           <button
             type="button"
-            onClick={handleCopySearch}
+            data-copy-text={computed.searchString}
             className="glass-control inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#1A3538] dark:text-[#E8F3F4]"
           >
-            {copiedString ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
-            <span>{copiedString ? t.weekly.copiedStringBtn : t.weekly.copyStringBtn}</span>
+            {<Copy size={14} />}
+            <span>{t.weekly.copyStringBtn}</span>
           </button>
           <button
             type="button"
-            onClick={handleCopyWhatsApp}
+            data-copy-text={whatsAppText()}
+            data-copied-label={s.waCopied}
             className="glass-control inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#1A3538] dark:text-[#E8F3F4]"
           >
-            {copiedWa ? <Check size={14} className="text-emerald-600" /> : <MessageSquareShare size={14} />}
-            <span>{copiedWa ? s.waCopied : s.waBtn}</span>
+            {<MessageSquareShare size={14} />}
+            <span>{s.waBtn}</span>
           </button>
         </div>
       </div>

@@ -16,10 +16,11 @@ import { WeeklyCardStudio } from './weekly/WeeklyCardStudio';
 import { buildStudioBossOptions } from './weekly/studioBosses';
 
 interface Props {
-  locale: 'pt' | 'en';
+  week?:boolean;locale: 'pt' | 'en';
 }
 
-const { locale } = Astro.props;
+const { locale,week=false } = Astro.props;
+const weekHref=locale==='pt'?'/pt/semana/':'/en/week/';
 const t = TRANSLATIONS[locale];
 const p = t.portal;
 const e = t.events;
@@ -98,10 +99,16 @@ const studioBosses = buildStudioBossOptions(snapshot, locale);
 ---
 
 <div class="min-h-screen flex flex-col">
-  <PortalHeader locale={locale} active="home" altHref={p.altHomeHref} />
+  <PortalHeader locale={locale} active="home" altHref={week?(locale==='pt'?'/en/week/':'/pt/semana/'):p.altHomeHref} />
 
   <main id="main-content" class="mx-auto w-full max-w-[1360px] flex-1 px-4 py-8 sm:px-6 lg:px-8 space-y-8">
     {/* Hero Banner with Pokémon Visual Showcase */}
+    <section class="glass-panel p-5 space-y-3">
+<a href={weekHref} class="font-extrabold underline">{w.planTitle} · {t.field.brief}</a>
+<p>{t.field.rotation} {snapshot.updatedAt.slice(0,10)} · {e.megaXlTitle} · {topMegaRec?.mega.name??'—'}</p>
+<div class="flex gap-2 flex-wrap">{studioBosses.map(b=><a class="glass-control inline-flex items-center min-h-11 px-3" href={'/'+locale+'/boss/'+b.kind+'-'+b.id+'/'}>{b.name} · {w.passVerdicts[b.passVerdict]}</a>)}</div>
+{weeklyPlan.weeklySearchString&&<button class="go-cta px-4" data-copy-text={weeklyPlan.weeklySearchString}>{w.searchStringTitle} · {w.copyStringBtn}</button>}
+</section>
     <section class="glass-panel relative overflow-hidden p-7 sm:p-10">
       <svg
         viewBox="0 0 100 100"
@@ -117,10 +124,10 @@ const studioBosses = buildStudioBossOptions(snapshot, locale);
       <div class="relative z-10 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">
         <div class="max-w-2xl space-y-4">
           <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#1A3538] dark:text-[#E8F3F4]">
-            {p.heroTitle}
+            {week?w.planTitle:p.heroTitle}
           </h1>
           <p class="text-sm sm:text-base leading-relaxed text-[#435E61] dark:text-[#96B1B4]">
-            {p.heroLead}
+            {week?t.field.brief:p.heroLead}
           </p>
           <div class="pt-2 flex flex-wrap gap-2.5">
             <a

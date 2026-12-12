@@ -14,6 +14,6 @@ document.addEventListener('click',async event=>{
  try{await navigator.clipboard.writeText(text);status='copy'}catch{status=fallback(text)?'copy':'err'}
  }
  const toast=document.getElementById('copy-status');
- if(toast){toast.textContent=toast.dataset[status];clearTimeout(hide);hide=setTimeout(()=>toast.textContent='',3500)}
+ if(toast){toast.textContent=(status==='copy'&&event.target.closest('[data-copy-text]').dataset.copiedLabel)||toast.dataset[status];clearTimeout(hide);hide=setTimeout(()=>toast.textContent='',3500)}
  document.dispatchEvent(new CustomEvent('raidlab:copy-string',{detail:{success:status==='copy',status}}))
 });

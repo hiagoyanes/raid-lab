@@ -115,6 +115,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            <button data-global-search aria-label={t.field.search} className="glass-control">
+              ⌕
+            </button>
             <button
               type="button"
               onClick={onToggleDarkMode}

@@ -204,6 +204,7 @@ const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
                       >
                         {ev.name}
                       </a>
+{ev.start&&ev.end&&<button class="underline text-sm" data-calendar={ev.name}>{t.field.calendar}</button>}
                       <p class="mt-1 flex flex-wrap gap-x-2 text-xs tabular-nums text-[#435E61] dark:text-[#96B1B4]">
                         {ev.start && (
                           <span>
