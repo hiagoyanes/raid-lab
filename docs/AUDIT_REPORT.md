@@ -305,3 +305,10 @@ The first Linux PR check timed out in the studio selector after 5215 ms. The sel
 - apps/web/src/components/weekly/studioBosses.test.ts
 - packages/engine/src/topCounterInputs.test.ts
 - docs/AUDIT_REPORT.md
+
+The Linux push job also exposed a 5321 ms calibration test containing three independent full-catalogue rankings. The PR job passed that same test. Split the three bosses into separate tests with all thresholds and assertions retained. The studio optimization left the local JS gzip total unchanged at 470371 B. The split raises the test count from 243 to 245 without changing the engine.
+
+- packages/engine/src/calibration.test.ts
+- README.md
+- README.pt-BR.md
+- docs/AUDIT_REPORT.md

@@ -108,15 +108,15 @@ describe('Math v2 calibration oracles', () => {
     expect(Math.abs(mc.estimator - analytical.recommended)).toBeLessThan(1.5);
   });
 
-  it('matches GO Hub / discrete-physics benchmarks on Deoxys, Rayquaza, and Crowned Sword Zacian without glass-cannon inflation', () => {
-    const allMegas = {
-      includeMega: true,
-      oneMega: false,
-      includeElite: true,
-      includeShadow: true,
-      includeUnreleased: false,
-    };
+  const allMegas = {
+    includeMega: true,
+    oneMega: false,
+    includeElite: true,
+    includeShadow: true,
+    includeUnreleased: false,
+  };
 
+  it('matches the Deoxys benchmark without glass-cannon inflation', () => {
     // 1. Deoxys (Normal): Dawn Wings Necrozma #1, Mega Tyranitar & Mega Mewtwo Y top 6, Pheromosa NOT in top 15.
     const deoxysTop = rankTopCounters(
       machampVsTyranitar({
@@ -138,7 +138,8 @@ describe('Math v2 calibration oracles', () => {
     expect(deoxysTop.slice(0, 6).some((e) => e.pokemon.id === 'tyranitar_mega')).toBe(true);
     expect(deoxysTop.slice(0, 6).some((e) => e.pokemon.id === 'mewtwo_mega_y')).toBe(true);
     expect(deoxysTop.slice(0, 15).some((e) => e.pokemon.id === 'pheromosa')).toBe(false);
-
+  });
+  it('matches the Rayquaza benchmark', () => {
     // 2. Rayquaza: White Kyurem #1, Black Kyurem #2, Mega Mewtwo Y & Shadow Mamoswine in top 6.
     const rayTop = rankTopCounters(
       machampVsTyranitar({
@@ -162,7 +163,8 @@ describe('Math v2 calibration oracles', () => {
     expect(rayTop[1].edps).toBeLessThan(54);
     expect(rayTop.slice(0, 6).some((e) => e.pokemon.id === 'mewtwo_mega_y')).toBe(true);
     expect(rayTop.slice(0, 6).some((e) => e.pokemon.id === 'mamoswine_shadow')).toBe(true);
-
+  });
+  it('matches the Crowned Sword Zacian benchmark', () => {
     // 3. Crowned Sword Zacian: Mega Delphox #1, Mega Charizard Y & Primal Groudon in top 6, Deoxys (Attack) NOT in top 30.
     const zacianTop = rankTopCounters(
       machampVsTyranitar({

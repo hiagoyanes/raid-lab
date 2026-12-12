@@ -29,7 +29,7 @@ The engineering goal is to demonstrate end-to-end software craftsmanship under s
 | **Strict Package DAG** | `data -> engine -> i18n -> ui -> web` enforced mechanically by `scripts/check-architecture.mjs` (zero React/DOM/network in `@raid-lab/engine`). |
 | **Off-Thread Simulation** | Deterministic Monte Carlo raid simulator & full-dex Top Counters ranking run inside dedicated Web Workers (`worker-src 'self'`). |
 | **100% Client-Side Media** | HTML5 Canvas 9:16 **Card PNG Studio** (custom community logo via `data:` URI) and **IV Vision** appraisal bar reader never upload images. |
-| **Quality & A11y Gates** | TypeScript 7 (`strict`), `oxlint --deny-warnings`, Vitest (`243` tests, `>= 95%` coverage), CSP build gate, and Playwright + `@axe-core/playwright` (0 WCAG 2.2 AA violations). |
+| **Quality & A11y Gates** | TypeScript 7 (`strict`), `oxlint --deny-warnings`, Vitest (`245` tests, `>= 95%` coverage), CSP build gate, and Playwright + `@axe-core/playwright` (0 WCAG 2.2 AA violations). |
 
 ## Delivered Modules & Gallery
 
@@ -97,7 +97,7 @@ pnpm run dev      # http://localhost:3000
 | `pnpm run lint:arch` | Run mechanical architectural fitness, boundary & `pt-BR` glossary checks |
 | `pnpm run lint` | Run `lint:arch` + `tsc --noEmit` + `oxlint --deny-warnings` |
 | `pnpm run format` / `format:check` | Format or check formatting with Prettier |
-| `pnpm test` / `pnpm run test:coverage` | Run Vitest unit & invariant suites (`243` tests, `>= 95%` coverage gate) |
+| `pnpm test` / `pnpm run test:coverage` | Run Vitest unit & invariant suites (`245` tests, `>= 95%` coverage gate) |
 | `pnpm run test:e2e` | Run Playwright headless E2E + `@axe-core/playwright` WCAG 2.2 AA suite |
 | `pnpm run check` | Full local/CI pre-merge gate (`lint` + `format:check` + `test:coverage` + `build`) |
 | `pnpm run data` | Refresh game data from upstream mirrors (`--offline` for snapshots; `--dry-run` to audit without writing) |

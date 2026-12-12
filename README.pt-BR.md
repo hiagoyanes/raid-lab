@@ -27,7 +27,7 @@ O Raid Lab é um projeto pessoal de estudo e portfólio de engenharia de softwar
 | **DAG Estrito de Pacotes** | `data -> engine -> i18n -> ui -> web` validado mecanicamente por `scripts/check-architecture.mjs` (zero React/DOM/rede em `@raid-lab/engine`). |
 | **Simulação fora da Main Thread** | Simulador discreto Monte Carlo e ranqueamento completo de Top Counters rodam em Web Workers dedicados (`worker-src 'self'`). |
 | **Mídia 100% Local no Navegador** | **Estúdio de Card PNG 9:16** em Canvas HTML5 (com upload de logo via `data:` URI) e **IV Vision** sem enviar imagens a servidores. |
-| **Gates de Qualidade e A11y** | TypeScript 7 (`strict`), `oxlint --deny-warnings`, Vitest (`243` testes, `>= 95%` cobertura), gate de CSP e Playwright + `@axe-core/playwright` (0 violações WCAG 2.2 AA). |
+| **Gates de Qualidade e A11y** | TypeScript 7 (`strict`), `oxlint --deny-warnings`, Vitest (`245` testes, `>= 95%` cobertura), gate de CSP e Playwright + `@axe-core/playwright` (0 violações WCAG 2.2 AA). |
 
 ## Recursos Entregues e Galeria
 
