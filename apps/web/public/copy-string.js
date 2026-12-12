@@ -1,20 +1,19 @@
-// Zero-JS CSP-safe 1-click copy handler for static Astro pages (Weekly Search Strings).
-document.addEventListener('click', function (event) {
-  var target = event.target;
-  if (!target || typeof target.closest !== 'function') return;
-  var btn = target.closest('[data-copy-text]');
-  if (!btn) return;
-  var text = btn.getAttribute('data-copy-text');
-  if (!text || !navigator.clipboard) return;
-  var original = btn.textContent;
-  var copiedLabel = btn.getAttribute('data-copied-label') || original;
-  navigator.clipboard
-    .writeText(text)
-    .then(function () {
-      btn.textContent = copiedLabel;
-      window.setTimeout(function () {
-        btn.textContent = original;
-      }, 1800);
-    })
-    .catch(function () {});
+let hide;
+function fallback(value){
+ const focus=document.activeElement, area=document.createElement('textarea');
+ area.value=value;area.readOnly=true;area.style.position='fixed';area.style.opacity='0';
+ document.body.append(area);
+ try{area.select();area.setSelectionRange(0,value.length);return Boolean(document.execCommand('copy'));}
+ catch{return false}finally{area.remove();focus?.focus({preventScroll:true})}
+}
+document.addEventListener('click',async event=>{
+ const text=event.target.closest?.('[data-copy-text]')?.dataset.copyText;
+ if(!text)return;
+ let status='long';
+ if(text.length<=5000){
+ try{await navigator.clipboard.writeText(text);status='copy'}catch{status=fallback(text)?'copy':'err'}
+ }
+ const toast=document.getElementById('copy-status');
+ if(toast){toast.textContent=toast.dataset[status];clearTimeout(hide);hide=setTimeout(()=>toast.textContent='',3500)}
+ document.dispatchEvent(new CustomEvent('raidlab:copy-string',{detail:{success:status==='copy',status}}))
 });

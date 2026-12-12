@@ -49,6 +49,7 @@ const safeJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     {safeJsonLd && <script is:inline type="application/ld+json" set:html={safeJsonLd} />}
+    {canonicalPath.replace(/\/$/, '') === '/' + locale && <script is:inline src="/root-redirect.js"></script>}
     <script is:inline src="/theme-init.js"></script>
     <script is:inline defer src="/img-fallback.js"></script>
     <script is:inline defer src="/copy-string.js"></script>
@@ -73,5 +74,11 @@ const safeJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
       {t.skipToMainContent}
     </a>
     <slot />
+    <footer class="mx-auto max-w-3xl px-5 pb-10 text-center text-sm">
+      <p>{t.field.msg}</p>
+      <a class="inline-flex items-center min-h-11 underline" href="https://github.com/bigfoott/ScrapedDuck">ScrapedDuck</a> ·
+      <a class="inline-flex items-center min-h-11 underline" href="https://leekduck.com/">LeekDuck.com</a>
+    </footer>
+    <output id="copy-status" class="fixed bottom-3 inset-x-3 mx-auto w-fit max-w-full rounded-xl bg-slate-900 text-white empty:hidden px-4 py-3 z-50 pointer-events-none" data-copy={t.field.copy} data-err={t.field.err} data-long={t.field.long}></output>
   </body>
 </html>

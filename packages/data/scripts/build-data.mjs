@@ -215,6 +215,8 @@ const MEGA_LABEL = {
 
 async function main() {
   const inputs = await loadInputs();
+  if (process.env.RAIDLAB_REQUIRE_FRESH === '1' && !inputs.gm.downloaded)
+    throw Error('Game Master unavailable or invalid. Keeping committed data.');
   const gm = inputs.gm.value;
   const pvpoke = inputs.pvpoke.value;
   const i18nPtMap = trimI18nPt(inputs.i18nPt.value);

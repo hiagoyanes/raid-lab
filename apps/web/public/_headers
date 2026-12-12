@@ -1,11 +1,42 @@
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' https://cloud.umami.is 'sha256-QzWFZi+FLIx23tnm9SBU4aEgx4x8DsuASP07mfqol/c=' 'sha256-SaCkFfPruIdTXT8/97JArQmGxiJAL2o4bBDvSgJ5y3Q=' 'sha256-eIXWvAmxkr251LJZkjniEK5LcPF3NkapbJepohwYRIc=' 'sha256-Q2BPg90ZMplYY+FSdApNErhpWafg2hcRRbndmvxuL/Q='; worker-src 'self'; connect-src 'self' https://gateway.umami.is; img-src 'self' data: https://play.pokemonshowdown.com https://raw.githubusercontent.com https://cdn.leekduck.com https://leekduck.com; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+/copy-string.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/img-fallback.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pwa-register.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/root-redirect.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/theme-init.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=0, must-revalidate
+
 /sprites/*
-  Cache-Control: public, max-age=2592000
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.png
+  Cache-Control: public, max-age=0, must-revalidate
+
+/favicon.svg
+  Cache-Control: public, max-age=0, must-revalidate

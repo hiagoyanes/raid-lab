@@ -9,6 +9,12 @@ import { weeklyStringsEN } from './weekly/strings.en';
 import type { WeatherCondition } from '@raid-lab/engine/types';
 
 export const EN_STRINGS = {
+  field: {
+    msg: 'Independent fan project unaffiliated with Niantic, Scopely, Nintendo or The Pokémon Company. 100% Web • 0% Overlay • No login',
+    copy: 'Copied. Paste into Pokémon GO search.',
+    err: 'Unable to copy. Select the text manually.',
+    long: 'Search exceeds 5,000 characters. Narrow your filters.',
+  },
   appTitle: 'Raid DPS Calculator',
   navSimulator: 'Simulator',
   navTopCounters: 'Top Counters',

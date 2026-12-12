@@ -15,14 +15,25 @@ import {
 const fakeGameMaster = () => [
   ...Array.from({ length: 1000 }, (_, i) => ({
     templateId: `V${String(i + 1).padStart(4, '0')}_POKEMON_TEST`,
-    data: { pokemonSettings: { stats: { baseAttack: 100 } } },
+    data: {
+      pokemonSettings: {
+        pokemonId: 'TEST',
+        type: 'NORMAL',
+        stats: { baseAttack: 100, baseDefense: 100, baseStamina: 100 },
+      },
+    },
   })),
   ...Array.from({ length: 300 }, (_, i) => ({
     templateId: `V${String(i).padStart(4, '0')}_MOVE_TEST`,
-    data: { moveSettings: { power: 10 } },
+    data: { moveSettings: { power: 10, movementId: 'TEST', pokemonType: 'NORMAL', durationMs: 500 } },
   })),
   { templateId: 'ACCESSIBILITY_CLIENT_SETTINGS', data: { accessibilitySettings: { enabled: true } } },
 ];
+it('rejects renamed GM fields before writing', () => {
+  const gm = fakeGameMaster();
+  gm[0].data.pokemonSettings = { obA: 'TEST' };
+  expect(() => checkGameMaster(gm)).toThrow('V0001_POKEMON_TEST');
+});
 const fakePvpoke = () => ({
   timestamp: '2026-11-24',
   cups: [{ name: 'great' }],

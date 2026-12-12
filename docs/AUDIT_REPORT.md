@@ -19,3 +19,100 @@ Node 24.22.1, pnpm 10.34.9 with shell emulator, frozen lock. Clean check (0), 21
 3. Apply shared tokens, test theme and mobile ergonomics using existing components.
 4. Reuse weekly plan, studio, planner, Max and ROI modules. Add missing routes and state handling.
 5. Expand CI, SEO, consent and docs. Keep publishing separate from merging.
+
+## Phase 1 · Bound offline caches and validate assets, clipboard and ingestion
+
+Before: 463333 B JS gzip, 3445936 B sprites, 219 tests.
+
+After: 463567 B JS gzip, 2690944 B sprites, 220 tests.
+
+check 0, 8 Playwright scenarios passed. Verify Pages root function on preview, real device installation and WebView clipboard. Static fallback retains local preferences. No external assets required.
+
+Changed files (including this report)
+
+- docs/AUDIT_REPORT.md
+- .github/workflows/data-refresh.yml
+- apps/web/public/_headers
+- apps/web/public/assets/go/icons/best-buddy.png
+- apps/web/public/assets/go/icons/best-buddy.webp
+- apps/web/public/copy-string.js
+- apps/web/public/icon-192.png
+- apps/web/public/icon-512.png
+- apps/web/public/img-fallback.js
+- apps/web/public/manifest.webmanifest
+- apps/web/public/maskable.png
+- apps/web/public/root-redirect.js
+- apps/web/public/sprites/pm115.fMEGA.webp
+- apps/web/public/sprites/pm121.fMEGA.webp
+- apps/web/public/sprites/pm127.fMEGA.webp
+- apps/web/public/sprites/pm130.fMEGA.webp
+- apps/web/public/sprites/pm142.fMEGA.webp
+- apps/web/public/sprites/pm149.fMEGA.webp
+- apps/web/public/sprites/pm15.fMEGA.webp
+- apps/web/public/sprites/pm150.fARMORED.webp
+- apps/web/public/sprites/pm150.fMEGA_X.webp
+- apps/web/public/sprites/pm150.fMEGA_Y.webp
+- apps/web/public/sprites/pm18.fMEGA.webp
+- apps/web/public/sprites/pm181.fMEGA.webp
+- apps/web/public/sprites/pm208.fMEGA.webp
+- apps/web/public/sprites/pm212.fMEGA.webp
+- apps/web/public/sprites/pm214.fMEGA.webp
+- apps/web/public/sprites/pm227.fMEGA.webp
+- apps/web/public/sprites/pm229.fMEGA.webp
+- apps/web/public/sprites/pm248.fMEGA.webp
+- apps/web/public/sprites/pm254.fMEGA.webp
+- apps/web/public/sprites/pm257.fMEGA.webp
+- apps/web/public/sprites/pm26.fMEGA_X.webp
+- apps/web/public/sprites/pm26.fMEGA_Y.webp
+- apps/web/public/sprites/pm260.fMEGA.webp
+- apps/web/public/sprites/pm282.fMEGA.webp
+- apps/web/public/sprites/pm3.fMEGA.webp
+- apps/web/public/sprites/pm302.fMEGA.webp
+- apps/web/public/sprites/pm303.fMEGA.webp
+- apps/web/public/sprites/pm306.fMEGA.webp
+- apps/web/public/sprites/pm308.fMEGA.webp
+- apps/web/public/sprites/pm310.fMEGA.webp
+- apps/web/public/sprites/pm319.fMEGA.webp
+- apps/web/public/sprites/pm323.fMEGA.webp
+- apps/web/public/sprites/pm334.fMEGA.webp
+- apps/web/public/sprites/pm354.fMEGA.webp
+- apps/web/public/sprites/pm359.fMEGA.webp
+- apps/web/public/sprites/pm362.fMEGA.webp
+- apps/web/public/sprites/pm373.fMEGA.webp
+- apps/web/public/sprites/pm376.fMEGA.webp
+- apps/web/public/sprites/pm380.fMEGA.webp
+- apps/web/public/sprites/pm381.fMEGA.webp
+- apps/web/public/sprites/pm384.fMEGA.webp
+- apps/web/public/sprites/pm398.fMEGA.webp
+- apps/web/public/sprites/pm428.fMEGA.webp
+- apps/web/public/sprites/pm445.fMEGA.webp
+- apps/web/public/sprites/pm448.fMEGA.webp
+- apps/web/public/sprites/pm460.fMEGA.webp
+- apps/web/public/sprites/pm475.fMEGA.webp
+- apps/web/public/sprites/pm531.fMEGA.webp
+- apps/web/public/sprites/pm6.fMEGA_X.webp
+- apps/web/public/sprites/pm6.fMEGA_Y.webp
+- apps/web/public/sprites/pm609.fMEGA.webp
+- apps/web/public/sprites/pm65.fMEGA.webp
+- apps/web/public/sprites/pm652.fMEGA.webp
+- apps/web/public/sprites/pm655.fMEGA.webp
+- apps/web/public/sprites/pm658.fMEGA.webp
+- apps/web/public/sprites/pm687.fMEGA.webp
+- apps/web/public/sprites/pm71.fMEGA.webp
+- apps/web/public/sprites/pm719.fMEGA.webp
+- apps/web/public/sprites/pm80.fMEGA.webp
+- apps/web/public/sprites/pm870.fMEGA.webp
+- apps/web/public/sprites/pm9.fMEGA.webp
+- apps/web/public/sprites/pm94.fMEGA.webp
+- apps/web/public/sw.js
+- apps/web/src/layouts/BaseLayout.astro
+- functions/index.js
+- package.json
+- packages/data/scripts/build-data.mjs
+- packages/data/scripts/data-sources.mjs
+- packages/data/scripts/data-sources.test.mjs
+- packages/i18n/src/strings.en.ts
+- packages/i18n/src/strings.pt.ts
+- packages/ui/src/icons/GameIcons.tsx
+- pnpm-lock.yaml
+- scripts/optimize-assets.mjs
