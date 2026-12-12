@@ -296,3 +296,12 @@ Changed files (including this report)
 - pnpm-lock.yaml
 - scripts/check-assets.mjs
 - scripts/lighthouse.mjs
+
+## CI follow-up
+
+The first Linux PR check timed out in the studio selector after 5215 ms. The selector now calls the pass classifier directly instead of ranking the full catalogue for each boss. The selector test retains its five-second timeout. It ran in 4 ms locally without coverage. Only the two tests performing full rankings use the same 15-second budget as the weekly plan. The phase 5 JS measurement above precedes this follow-up. Assets and test counts are unchanged.
+
+- apps/web/src/components/weekly/studioBosses.ts
+- apps/web/src/components/weekly/studioBosses.test.ts
+- packages/engine/src/topCounterInputs.test.ts
+- docs/AUDIT_REPORT.md

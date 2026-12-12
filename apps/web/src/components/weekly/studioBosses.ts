@@ -1,7 +1,7 @@
 // Shared builder for active Raid and Dynamax/Gigantamax bosses + counter data for the Card PNG Studio.
 import {
   buildLobbySearchString,
-  buildWeeklyActionPlan,
+  classifyRaidPassVerdict,
   computeCp,
   estimateMaxPhase,
   getBossMovesets,
@@ -110,23 +110,13 @@ export function buildStudioBossOptions(snapshot: SnapshotInput, locale: Locale):
     .slice(0, 8);
   const raidPool = featured.length > 0 ? featured : resolvedRaids.slice(0, 8);
 
-  const weeklyPlan = buildWeeklyActionPlan(
-    raidPool.map((b) => ({
-      pokemon: b.resolved.pokemon!,
-      raidTierCode: b.resolved.raidTierCode,
-      isShadow: b.resolved.isShadow,
-    })),
-    locale
-  );
-  const verdictById = new Map(weeklyPlan.bosses.map((b) => [b.pokemon.id, b.passVerdict]));
-
   const raidOptions: StudioBossOption[] = raidPool.map((b) => ({
     id: b.resolved.pokemon!.id,
     name: localizePokemonName(b.resolved.pokemon!.name, locale),
     kind: 'raid',
     tierCode: b.resolved.raidTierCode,
     isShadow: b.resolved.isShadow,
-    passVerdict: verdictById.get(b.resolved.pokemon!.id) ?? 'free_daily',
+    passVerdict: classifyRaidPassVerdict(b.resolved.pokemon!, b.resolved.raidTierCode, b.resolved.isShadow),
   }));
 
   const maxMap = new Map<string, StudioBossOption>();

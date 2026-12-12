@@ -10,6 +10,7 @@ describe('studioBosses', () => {
     const maxBosses = options.filter((o) => o.kind === 'dynamax' || o.kind === 'gigantamax');
 
     expect(raids.length).toBeGreaterThan(0);
+    expect(raids.every((raid) => ['free_daily', 'premium', 'dex_only'].includes(raid.passVerdict))).toBe(true);
     expect(maxBosses.length).toBeGreaterThan(0);
     expect(maxBosses.some((b) => b.id === 'inteleon' && b.kind === 'gigantamax')).toBe(true);
     expect(maxBosses.some((b) => b.id === 'deino' && b.kind === 'dynamax')).toBe(true);
@@ -46,5 +47,5 @@ describe('studioBosses', () => {
     });
     expect(maxData.counters).toHaveLength(6);
     expect(maxData.counters[0].metricLabel).toContain('Max');
-  });
+  }, 15_000);
 });
