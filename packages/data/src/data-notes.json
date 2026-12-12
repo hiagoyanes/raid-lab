@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T03:34:37.804Z",
+  "generatedAt": "2026-12-12T02:09:01.407Z",
   "sources": {
     "gameMaster": "https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json",
     "released": "https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.json",
@@ -194,6 +194,7 @@
     "pikachu_flying",
     "pikachu_libre",
     "pikachu_shaymin",
+    "swalotm",
     "basculegion_female",
     "basculegion_male"
   ],
