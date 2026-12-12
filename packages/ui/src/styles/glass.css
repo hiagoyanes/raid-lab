@@ -10,12 +10,12 @@
 }
 
 :root {
-  --go-canvas: #f3f7f6;
+  --go-canvas: #f8fafa;
   --go-surface: #ffffff;
   --go-tray: #f3f8f7;
-  --go-border: #cfe0dd;
+  --go-border: #e2ecec;
   --go-border-strong: #b4ccc8;
-  --go-ink: #1a3538;
+  --go-ink: #2c4a4d;
   --go-ink-muted: #435e61;
   --go-teal: #0e7c6b;
   --go-teal-deep: #0b6a6e;
@@ -26,10 +26,10 @@
 }
 
 .dark {
-  --go-canvas: #0b1315;
-  --go-surface: #111c1f;
+  --go-canvas: #0e1a1c;
+  --go-surface: #162629;
   --go-tray: #17262a;
-  --go-border: #23383d;
+  --go-border: #233a3e;
   --go-border-strong: #324f56;
   --go-ink: #e8f3f4;
   --go-ink-muted: #96b1b4;
@@ -77,7 +77,7 @@
   }
 }
 
-/* GO-Tactile Clean Canvas — crisp outdoor-legible surface with subtle top teal horizon */
+/* Pokémon GO Tactical Canvas — crisp outdoor-legible surface with subtle top teal horizon */
 .glass-canvas {
   background-color: var(--go-canvas);
   background-image: linear-gradient(180deg, rgba(14, 124, 107, 0.06) 0px, transparent 220px);
@@ -294,5 +294,94 @@ input[type='range'].apple-slider:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+body {
+  font-variant-numeric: tabular-nums;
+}
+body.glass-canvas {
+  color: var(--go-ink);
+}
+button,
+select,
+summary,
+[role='tab'],
+input:not([type='checkbox'], [type='radio'], [type='range']) {
+  min-height: 44px;
+  min-width: 44px;
+}
+.field-filters {
+  position: sticky;
+  top: 0;
+  z-index: 42;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) 3.6rem minmax(0, 1fr) 44px;
+  gap: 6px;
+  align-items: end;
+  padding: 8px 0;
+  background: var(--go-surface);
+  border-bottom: 1px solid var(--go-border);
+  color: var(--go-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.field-filters > div {
+  min-width: 0;
+}
+.field-filters > div > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.field-filters > div .glass-control {
+  min-height: 44px;
+  padding: 4px;
+  gap: 0;
+  border-radius: 9999px;
+}
+.field-filters .glass-menu {
+  min-width: 8rem;
+}
+.field-filters > div:nth-child(3) .glass-menu {
+  left: auto;
+  right: 0;
+}
+.field-filters > button {
+  border-radius: 9999px;
+}
+.field-sheet {
+  background: var(--go-surface);
+  color: var(--go-ink);
+  border-radius: 20px 20px 0 0;
+  max-height: 88dvh;
+  width: 100%;
+  max-width: 100%;
+  margin: auto 0 0;
+  padding: 16px;
+  overscroll-behavior: contain;
+}
+.field-sheet::backdrop {
+  background: #06191db0;
+}
+@media (min-width: 768px) {
+  .field-sheet {
+    width: min(760px, 90vw);
+    margin: auto 0 auto auto;
+    border-radius: 20px 0 0 20px;
+    max-height: 100dvh;
+    height: 100dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
   }
 }

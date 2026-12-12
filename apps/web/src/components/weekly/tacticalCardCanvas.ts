@@ -2,7 +2,7 @@
 import { getPokemonArtworkUrls } from '@raid-lab/data';
 import type { PokemonType } from '@raid-lab/engine/types';
 import { TYPE_META } from '@raid-lab/ui';
-import { drawImageContain, drawMapPinIcon, drawPokemonGoBadge, loadCanvasImage } from './cardImageLoader';
+import { drawImageContain, drawMapPinIcon, drawRaidLabBadge, loadCanvasImage } from './cardImageLoader';
 import type { StudioBossKind, StudioComputedCounter } from './studioBosses';
 
 export interface TacticalCardPayload {
@@ -108,8 +108,8 @@ export async function renderTacticalCardCanvas(payload: TacticalCardPayload): Pr
   ctx.stroke();
   ctx.restore();
 
-  // 2. Top Brand Bar: Pokémon GO Logo (left) + Community Logo (right)
-  drawPokemonGoBadge(ctx, 56, 44);
+  // 2. Top Brand Bar: RaidLab wordmark (left) + Community Logo (right)
+  drawRaidLabBadge(ctx, 56, 44);
 
   if (communityLogoImg) {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';

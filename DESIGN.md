@@ -1,7 +1,7 @@
-# RaidLab — Design System (`GO-Tactile Clean`)
+# RaidLab — Design System (`Pokémon GO Tactical`)
 
 ## Aesthetic Direction
-**GO-Tactile Clean** draws directly from Pokémon GO's native visual language (clean white cards, deep petrol-teal ink, segmented blue energy bars, magenta Mega pills, fused action + resource cost trays, thin-underline tabs) while upgrading contrast, data density, and Dark Mode for fast web decision-making under outdoor sunlight.
+**Pokémon GO Tactical** draws directly from Pokémon GO's native visual language (clean white cards, deep petrol-teal ink, segmented blue energy bars, magenta Mega pills, fused action + resource cost trays, thin-underline tabs) while upgrading contrast, data density, and Dark Mode for fast web decision-making under outdoor sunlight.
 
 Heavy frosted-glass (`backdrop-blur`) cards are retired in favor of crisp, solid tactile surfaces with a single clear elevation cue (`1px` tinted hairline border + subtle ambient shadow). `BrandPokeballIcon` remains the brand mark.
 
@@ -9,11 +9,11 @@ Heavy frosted-glass (`backdrop-blur`) cards are retired in favor of crisp, solid
 
 | Role | Light Mode | Dark Mode | Usage |
 | :--- | :--- | :--- | :--- |
-| Canvas | `#F3F7F6` | `#0B1315` | Page background with subtle top teal ambient wash |
-| Surface / Card | `#FFFFFF` | `#111C1F` | Primary cards, panels, tables (`.glass-panel`) |
+| Canvas | `#F8FAFA` | `#0E1A1C` | Page background with subtle top teal ambient wash |
+| Surface / Card | `#FFFFFF` | `#162629` | Primary cards, panels, tables (`.glass-panel`) |
 | Inset / Tray | `#EAF2F0` | `#17262A` | Nested filter trays, cost trays, stat wells (`.glass-control`, `.go-tray`) |
-| Border | `#CFE0DD` | `#23383D` | Crisp `1px` structural dividers |
-| Ink Primary | `#1A3538` | `#E8F3F4` | Headings, primary metrics, Pokémon names (never pure `#000`) |
+| Border | `#E2ECEC` | `#233A3E` | Crisp `1px` structural dividers |
+| Ink Primary | `#2C4A4D` | `#E8F3F4` | Headings, primary metrics, Pokémon names (never pure `#000`) |
 | Ink Secondary | `#435E61` | `#96B1B4` | Secondary metadata, labels, table headers |
 | GO Teal CTA | `#0E7C6B` → `#0B6A6E` | `#0E7C6B` → `#0B6A6E` | Primary actions, active tab underline, eDPS highlight (`#FFFFFF` ink, `5.15:1`) |
 | GO Electric Blue | `#0369A1` / `#0284C7` | `#0EA5E9` / `#38BDF8` | Segmented charged-move energy bars, progress bars, focus rings |
@@ -38,4 +38,8 @@ Heavy frosted-glass (`backdrop-blur`) cards are retired in favor of crisp, solid
 - **No floating circular `X` button over content:** Navigation lives in the dedicated sticky header (`PortalHeader`), never obscuring cards or CTAs.
 - **Declare elevation once:** Use a crisp `1px` border and a subtle grounding shadow; avoid stacked blur layers. Card radius is `14px–16px`; full pills (`9999px`) are reserved for small badges, chips, and compact CTAs.
 - **Browser surface theming:** `::selection`, `caret-color`, `:focus-visible`, and scrollbars are themed to GO Teal / Electric Blue.
-- **Accessibility & 320px:** Every interactive target is `>= 24×24px` (prefer `36–44px`), keyboard-focusable, respects `prefers-reduced-motion`, and reflows cleanly at `320px`.
+- **Accessibility & 320px:** Every interactive target is `≥ 44×44px`, keyboard-focusable, respects `prefers-reduced-motion`, and reflows cleanly at `320px`.
+
+## Field controls
+
+Keep weather, level and Party Power visible while scrolling. Advanced settings use a modal sheet with a 20px radius. Keep the verdict near the first interaction. Use text and symbols alongside color for party changes, rank and ownership.

@@ -14,10 +14,12 @@
       locale = 'en';
     }
   }
+  const home = /^\/(pt|en)\/?$/.exec(location.pathname);
+  if (home) locale = home[1];
   var hash = window.location.hash || '';
-  if (hash.indexOf('#s=') === 0) {
-    window.location.replace('/' + locale + '/raids' + hash);
+  if (/^#[sl]=/.test(hash)) {
+    window.location.replace('/' + locale + '/raids' + location.search + hash);
     return;
   }
-  window.location.replace('/' + locale + '/');
+  if (!home) window.location.replace('/' + locale + '/' + location.search);
 })();

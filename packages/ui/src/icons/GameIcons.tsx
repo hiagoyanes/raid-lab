@@ -166,7 +166,7 @@ export const RaidEggIcon: React.FC<IconProps & { tier: string }> = ({ size = 18,
 };
 
 export const BestBuddyRibbonIcon: React.FC<IconProps> = ({ size = 18, className = '' }) => (
-  <AssetImg src="/assets/go/icons/best-buddy.png" size={size} className={className} />
+  <AssetImg src="/assets/go/icons/best-buddy.webp" size={size} className={className} />
 );
 
 export const ShieldIcon: React.FC<IconProps> = ({ size = 18, className = '' }) => (

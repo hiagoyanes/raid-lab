@@ -3,7 +3,7 @@ import { TRANSLATIONS } from '@raid-lab/i18n';
 import '../styles/app.css';
 
 interface Props {
-  title: string;
+  image?:string;title: string;
   description: string;
   locale: 'pt' | 'en';
   canonicalPath: string;
@@ -20,7 +20,11 @@ const canonicalUrl = new URL(withTrailingSlash(canonicalPath), siteOrigin).toStr
 const altUrl = new URL(withTrailingSlash(altPath), siteOrigin).toString();
 const ptUrl = locale === 'pt' ? canonicalUrl : altUrl;
 const enUrl = locale === 'en' ? canonicalUrl : altUrl;
-const umamiWebsiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID?.trim();
+const id=(v:string|undefined,re:RegExp)=>v&&re.test(v.trim())?v.trim():undefined;
+const umami=id(import.meta.env.PUBLIC_UMAMI_WEBSITE_ID,/^[a-f0-9-]{36}$/i);
+const ga=id(import.meta.env.PUBLIC_GA4_ID,/^G-[A-Z0-9]{4,24}$/);
+const meta=id(import.meta.env.PUBLIC_META_PIXEL_ID,/^[0-9]{5,24}$/);
+const enabled=Boolean(meta||ga||umami);
 const safeJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
 ---
 
@@ -31,8 +35,8 @@ const safeJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#eef2f7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#090c12" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f8fafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1a1c" media="(prefers-color-scheme: dark)" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" hreflang="pt-BR" href={ptUrl} />
@@ -42,28 +46,19 @@ const safeJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={`${siteOrigin}/og-image.png`} />
+    <meta property="og:image" content={siteOrigin+(Astro.props.image??'/og-image.png')} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     {safeJsonLd && <script is:inline type="application/ld+json" set:html={safeJsonLd} />}
+    {canonicalPath.replace(/\/$/, '') === '/' + locale && <script is:inline src="/root-redirect.js"></script>}
     <script is:inline src="/theme-init.js"></script>
     <script is:inline defer src="/img-fallback.js"></script>
     <script is:inline defer src="/copy-string.js"></script>
     <script is:inline defer src="/pwa-register.js"></script>
-    {
-      umamiWebsiteId && (
-        <script
-          is:inline
-          defer
-          src="https://cloud.umami.is/script.js"
-          data-website-id={umamiWebsiteId}
-          data-domains="raid-lab.pages.dev,raid-lab-go.github.io"
-        />
-      )
-    }
+    {enabled&&<script is:inline defer src="/consent.js"></script>}
   </head>
   <body class="glass-canvas min-h-screen text-slate-900 dark:text-slate-100 transition-colors">
     <a
@@ -72,6 +67,23 @@ const safeJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     >
       {t.skipToMainContent}
     </a>
+    {enabled&&<aside class="glass-panel p-4 mx-auto max-w-xl" hidden id="consent" data-ga={ga} data-umami={umami} data-meta={meta}>
+<p>{t.field.consent} <a class="underline" href={t.portal.privacyPath}>{t.portal.privacyLabel}</a></p>
+{(ga||umami)&&<label class="flex gap-2 items-center min-h-11"><input type="checkbox" id="stats"/>{[ga&&'Google Analytics',umami&&'Umami'].filter(Boolean).join(' / ')}</label>}
+{meta&&<label class="flex gap-2 items-center min-h-11"><input type="checkbox" id="ads"/>Meta Pixel</label>}
+<button class="glass-control px-4" data-yes>{t.field.allow}</button> <button class="glass-control px-4" data-no>{t.field.deny}</button>
+</aside>}
     <slot />
+<dialog id="global-search" class="field-sheet" data-error={t.field.retry} data-empty={t.field.noData}>
+<form method="dialog" class="flex gap-2"><input type="search" autocomplete="off" class="glass-control min-w-0 flex-1 px-3" placeholder={t.field.search} aria-label={t.field.search}/><button class="glass-control">OK</button></form><ul aria-live="polite"></ul>
+</dialog>
+<script is:inline defer src="/field.js"></script>
+    <footer class="mx-auto max-w-3xl px-5 pb-10 text-center text-sm">
+      {enabled&&<button class="underline" id="preferences">{t.field.privacy}</button>}
+<p id="cache-confirmation" hidden>✓ {t.field.offline}</p><p>{t.field.msg}</p>
+      <a class="inline-flex items-center min-h-11 underline" href="https://github.com/bigfoott/ScrapedDuck">ScrapedDuck</a> ·
+      <a class="inline-flex items-center min-h-11 underline" href="https://leekduck.com/">LeekDuck.com</a>
+    </footer>
+    <output id="copy-status" class="fixed bottom-3 inset-x-3 mx-auto w-fit max-w-full rounded-xl bg-slate-900 text-white empty:hidden px-4 py-3 z-50 pointer-events-none" data-copy={t.field.copy} data-err={t.field.err} data-long={t.field.long}></output>
   </body>
 </html>

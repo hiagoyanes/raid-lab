@@ -1,4 +1,5 @@
 // Investment ROI Planner: Lv. 30->40 vs. 40->50 efficiency, Meta Coverage Index & Elite TM delta.
+import schedule from '@raid-lab/data/live-events.json';
 import React, { useMemo, useState } from 'react';
 import { TrendingUp } from 'lucide-react';
 import {
@@ -77,6 +78,14 @@ export const InvestmentRoiPanel: React.FC<{ locale: Locale }> = ({ locale }) => 
     [pokemon.id, fastMoveId, chargedMoveId, currentLevel, variant, partyPower]
   );
 
+  const [pinned, setPinned] = useState<typeof result>(null);
+  const future = result?.coveredBosses.filter((b) =>
+    schedule.events.some((e) => {
+      const start = Date.parse(e.start ?? ''),
+        delta = start - Date.now();
+      return delta >= 0 && delta < 60 * 86400000 && e.name.toLowerCase().includes(b.bossName.toLowerCase());
+    })
+  );
   const displayName = localizePokemonName(pokemon.name, locale);
   const num = (v: number) => v.toLocaleString(t.numberLocale);
 
@@ -220,6 +229,33 @@ export const InvestmentRoiPanel: React.FC<{ locale: Locale }> = ({ locale }) => 
             </div>
           </section>
 
+          <section className="glass-panel space-y-3 p-4">
+            <h2 className="font-bold">{t.field.upcoming}</h2>
+            <p>{future?.map((b) => b.bossName).join(' · ') || t.field.noData}</p>
+            <button className="go-cta px-4" onClick={() => setPinned(result)}>
+              {t.field.compare} · A = {displayName}
+            </button>
+            {pinned && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {[pinned, result].map((item, index) => (
+                  <div key={index} className="go-tray p-3 text-sm">
+                    <strong>
+                      {index ? 'B' : 'A'} · {localizePokemonName(item.pokemon.name, locale)}
+                    </strong>
+                    {item.milestones.map((m) => (
+                      <div key={m.id} className="my-2">
+                        {m.fromLevel}→{m.toLevel} · {m.avgEdpsAfter.toFixed(2)} eDPS ({m.gainPct.toFixed(1)}%)
+                        <p>
+                          {num(m.stardust)} {r.dustCost} · {m.candy} {r.candyCost} · {m.xlCandy} XL
+                        </p>
+                      </div>
+                    ))}
+                    {item.usesEliteTm ? r.eliteTmGain(item.eliteTmGainPct) : r.eliteTmNotNeeded}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
           {/* Upgrade Milestones Comparison (30->40 vs 40->50) */}
           <section className="glass-panel p-5 sm:p-6 space-y-4">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">{r.milestonesTitle}</h2>

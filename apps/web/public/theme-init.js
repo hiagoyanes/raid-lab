@@ -27,7 +27,7 @@
         : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     applyTheme(Boolean(dark));
   } catch {
-    // Ignore blocked storage in private contexts.
+    applyTheme(Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches));
   }
 
   document.addEventListener('DOMContentLoaded', function () {

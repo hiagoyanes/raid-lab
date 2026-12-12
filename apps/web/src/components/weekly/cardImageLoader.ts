@@ -76,36 +76,14 @@ export function drawImageContain(
   ctx.drawImage(img, x + (maxW - dw) / 2, y + (maxH - dh) / 2, dw, dh);
 }
 
-/** Draws a crisp vector Pokémon GO badge emblem (100% offline, zero CORS taint). */
-export function drawPokemonGoBadge(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+/** Standalone fan-project signature. */
+export function drawRaidLabBadge(ctx: CanvasRenderingContext2D, x: number, y: number) {
   ctx.save();
-  // "Pokémon" gold lettering with navy stroke
-  ctx.font = '900 38px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font = '800 54px "Plus Jakarta Sans",system-ui,sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 8;
-  ctx.strokeStyle = '#1D4ED8';
-  ctx.strokeText('Pokémon', x, y);
-  ctx.fillStyle = '#FACC15';
-  ctx.fillText('Pokémon', x, y);
-
-  // "GO" pill badge underneath
-  const goX = x + 36;
-  const goY = y + 40;
-  ctx.fillStyle = '#1E3A8A';
-  ctx.beginPath();
-  ctx.roundRect(goX, goY, 94, 40, 14);
-  ctx.fill();
-  ctx.strokeStyle = '#38BDF8';
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-
-  ctx.font = '900 28px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillStyle = '#FFFFFF';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('GO', goX + 47, goY + 21);
+  ctx.fillStyle = '#70E3CE';
+  ctx.fillText('RaidLab', x, y + 8);
   ctx.restore();
 }
 

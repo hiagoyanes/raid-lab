@@ -1,3 +1,4 @@
+import { field } from './field.pt';
 import { eventsStringsPT } from './events/strings.pt';
 import { raidV2StringsPT } from './raidV2/strings.pt';
 import { lobbyStringsPT } from './lobby/strings.pt';
@@ -9,6 +10,7 @@ import { weeklyStringsPT } from './weekly/strings.pt';
 import type { WeatherCondition } from '@raid-lab/engine/types';
 
 export const PT_STRINGS = {
+  field,
   appTitle: 'Calculadora de DPS para Reides',
   navSimulator: 'Simulador',
   navTopCounters: 'Top Counters',

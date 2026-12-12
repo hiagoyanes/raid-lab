@@ -60,7 +60,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   return (
     <>
       {/* 1. Unified Global Portal Header (identical hierarchy to PortalHeader.astro) */}
-      <header className="sticky top-0 z-50 px-3 pt-3 sm:px-6 lg:px-8">
+      <header className="relative z-50 px-3 pt-3 sm:px-6 lg:px-8">
         <div className="glass-bar mx-auto flex max-w-[1360px] flex-wrap md:flex-nowrap items-center justify-between gap-2 sm:gap-4 rounded-[20px] px-3 py-2.5 sm:px-5">
           <a
             href={homeHref ?? `/${locale}/`}
@@ -115,6 +115,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            <button data-global-search aria-label={t.field.search} className="glass-control">
+              ⌕
+            </button>
             <button
               type="button"
               onClick={onToggleDarkMode}
@@ -144,10 +147,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#1A3538] dark:text-[#E8F3F4]">
               {t.appTitle}
             </h1>
-            <nav
-              aria-label="Primary navigation"
-              className="hidden md:flex items-center gap-1 overflow-x-auto overflow-y-hidden"
-            >
+            <nav aria-label="Primary navigation" className="flex items-center gap-1 overflow-x-auto overflow-y-hidden">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}

@@ -11,7 +11,7 @@ export interface TopCountersPrefs {
   counterLevel: number;
 }
 
-export const COUNTER_LEVELS = [40, 50] as const;
+export const COUNTER_LEVELS = [30, 40, 50] as const;
 const SORTS: readonly TopCounterSort[] = ['edps', 'dps', 'tdo', 'er'];
 
 export const DEFAULT_TOP_COUNTERS_PREFS: TopCountersPrefs = {

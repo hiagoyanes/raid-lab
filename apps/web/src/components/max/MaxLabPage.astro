@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const t = TRANSLATIONS[locale].maxLab;
+const field=TRANSLATIONS[locale].field;const t = TRANSLATIONS[locale].maxLab;
 const path = `/${locale}/max/`;
 const altPath = locale === 'pt' ? '/en/max/' : '/pt/max/';
 
@@ -52,6 +52,7 @@ const species = [
   { id: 'blastoise', signature: 'Water' },
   { id: 'gengar', signature: 'Ghost' },
   { id: 'blissey' },
+  { id: 'zamazenta_crowned_shield' },
   { id: 'metagross' },
   { id: 'excadrill' },
   { id: 'machamp' },
@@ -62,7 +63,7 @@ const roster: PlannerPokemon[] = species.map(({ id, signature }) => {
   const kind = signature ? 'gigantamax' : 'dynamax';
   return {
     id,
-    label: `${localizePokemonName(pokemon.name, locale)} ${t[kind]}`,
+    label: id==='zamazenta_crowned_shield'?localizePokemonName(pokemon.name,locale):`${localizePokemonName(pokemon.name, locale)} ${t[kind]}`,
     atk: pokemon.atk,
     def: pokemon.def,
     sta: pokemon.sta,
@@ -79,6 +80,9 @@ const roster: PlannerPokemon[] = species.map(({ id, signature }) => {
     <PortalHeader {locale} active="max" altHref={altPath} />
     <main id="main-content" class="mx-auto w-full max-w-[1100px] flex-1 px-4 py-7 sm:px-6 lg:px-8">
       <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{t.title}</h1>
+      <details class="glass-panel my-4 p-4"><summary>{field.brief} · {field.pre}</summary>
+<ol class="list-decimal pl-6">{field.max.map(line=><li>{line}</li>)}</ol>
+{field.check.map(line=><label class="min-h-11 flex items-center gap-2"><input type="checkbox"/>{line}</label>)}</details>
       <MaxPlanner {locale} {bosses} {roster} client:load />
       <p class="mt-5 text-xs text-slate-600 dark:text-slate-300">
         {t.bossNotes}{' '}

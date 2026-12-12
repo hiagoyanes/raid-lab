@@ -2,12 +2,14 @@
 import React from 'react';
 import { ArrowRight, BookmarkCheck, BookmarkPlus } from 'lucide-react';
 import type { Move, Pokemon, TopCounterEntry, TopCounterSort } from '@raid-lab/engine/types';
-import { isEliteMove } from '@raid-lab/engine';
+import { calculatePowerUpCost, isEliteMove } from '@raid-lab/engine';
 import { localizeMoveName, localizePokemonName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { ClickablePokemonAvatar } from '../../ClickablePokemonAvatar';
 import { EnergyBarIndicator, LegacyBadge, TypeIcon, TypeInlineList } from '@raid-lab/ui';
 
 interface TopCounterRowProps {
+  level: number;
+  owned: boolean;
   entry: TopCounterEntry;
   rank: number;
   sortBy: TopCounterSort;
@@ -101,6 +103,8 @@ function MetricCell({
 /** One ranked counter in the Top Counters table. */
 export const TopCounterRow: React.FC<TopCounterRowProps> = ({
   entry,
+  level,
+  owned,
   rank,
   sortBy,
   bestScore,
@@ -112,6 +116,7 @@ export const TopCounterRow: React.FC<TopCounterRowProps> = ({
 }) => {
   const t = TRANSLATIONS[locale];
   const idx = rank - 1;
+  const cost = calculatePowerUpCost(20, level, entry.isShadow ? 'shadow' : 'normal');
   const pName = localizePokemonName(entry.pokemon.name, locale);
   const metricVal =
     sortBy === 'edps' ? entry.edps : sortBy === 'dps' ? entry.dps : sortBy === 'tdo' ? entry.tdo : entry.er;
@@ -158,6 +163,7 @@ export const TopCounterRow: React.FC<TopCounterRowProps> = ({
               )}
             </div>
             <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+              {owned && <strong>✓ {t.field.mine}</strong>}
               <TypeInlineList types={entry.pokemon.types} iconSize={14} locale={locale} showText={false} />
               <span className="font-mono tabular-nums">
                 {t.cp} {entry.attackerCp.toLocaleString(t.numberLocale)}
@@ -187,6 +193,20 @@ export const TopCounterRow: React.FC<TopCounterRowProps> = ({
             locale={locale}
             isCharged
           />
+          <div className="go-tray rounded-full px-2 py-1 text-xs tabular-nums flex items-center gap-1">
+            {20}→{level}
+            {[cost.stardust, cost.candy, cost.xlCandy].map((v, i) => (
+              <span key={i} className="inline-flex items-center gap-1">
+                <img
+                  width={16}
+                  height={16}
+                  alt={[t.roi.dustCost, t.roi.candyCost, t.roi.xlCandyCost][i]}
+                  src={'/assets/go/icons/' + ['stardust.webp', 'candy.webp', 'candy-xl.svg'][i]}
+                />
+                {v.toLocaleString(t.numberLocale)}
+              </span>
+            ))}
+          </div>
           {entry.partyPowerShifted && (
             <span
               title={t.raidV2.partyPowerShiftTooltip}

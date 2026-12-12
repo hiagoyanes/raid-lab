@@ -1,6 +1,6 @@
 // Zero-Friction Box utility strip: 1-click Lobby Search String + local JSON backup export/import.
 import React, { useRef, useState } from 'react';
-import { Check, Copy, Download, ShieldCheck, Upload } from 'lucide-react';
+import { Copy, Download, ShieldCheck, Upload } from 'lucide-react';
 import { buildLobbySearchString, type SavedTeamPokemon } from '@raid-lab/engine';
 import { TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { parseBoxJson, serializeBoxJson } from './boxJson';
@@ -14,24 +14,57 @@ interface BoxUtilityBarProps {
 export const BoxUtilityBar: React.FC<BoxUtilityBarProps> = ({ team, locale, onImport }) => {
   const r = TRANSLATIONS[locale].roi;
   const fileRef = useRef<HTMLInputElement | null>(null);
-  const [copied, setCopied] = useState(false);
+  const f = TRANSLATIONS[locale].field;
+  const [code, setCode] = useState('');
+  async function exportCode() {
+    try {
+      if (team.length > 500) throw Error();
+      const stream = new Blob([serializeBoxJson(team)]).stream().pipeThrough(new CompressionStream('gzip'));
+      const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      const text = 'RL1.' + btoa(Array.from(bytes, (x) => String.fromCharCode(x)).join(''));
+      setCode(text);
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        /* Manual copy remains available. */
+      }
+    } catch {
+      setStatusMsg(f.retry);
+    }
+  }
+  async function importCode() {
+    try {
+      if (!code.startsWith('RL1.') || code.length > 700000) throw Error();
+      const bytes = Uint8Array.from(atob(code.slice(4)), (c) => c.charCodeAt(0));
+      const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+      const decoder = new TextDecoder('utf-8', { fatal: true });
+      let text = '',
+        length = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        length += value.length;
+        if (length > 512000) {
+          await reader.cancel();
+          throw Error();
+        }
+        text += decoder.decode(value, { stream: true });
+      }
+      const parsed = parseBoxJson(text + decoder.decode());
+      if (!parsed?.length) throw Error();
+      onImport(parsed);
+      setStatusMsg(r.boxImportedCount(parsed.length));
+      setCode('');
+    } catch {
+      setStatusMsg(r.boxImportError);
+    }
+  }
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const searchString = buildLobbySearchString(
     team.map((m) => m.pokemonId),
     { locale }
   );
-
-  const handleCopySearch = async () => {
-    if (!searchString) return;
-    try {
-      await navigator.clipboard.writeText(searchString);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Clipboard blocked
-    }
-  };
 
   const handleExport = () => {
     const blob = new Blob([serializeBoxJson(team)], { type: 'application/json' });
@@ -47,6 +80,10 @@ export const BoxUtilityBar: React.FC<BoxUtilityBarProps> = ({ team, locale, onIm
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (file.size > 512000) {
+      setStatusMsg(r.boxImportError);
+      return;
+    }
     const text = await file.text();
     const parsed = parseBoxJson(text);
     if (!parsed || parsed.length === 0) {
@@ -64,11 +101,11 @@ export const BoxUtilityBar: React.FC<BoxUtilityBarProps> = ({ team, locale, onIm
         {searchString && (
           <button
             type="button"
-            onClick={handleCopySearch}
+            data-copy-text={searchString}
             className="rounded-[12px] bg-sky-700 px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:bg-sky-800 transition-colors"
           >
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            <span>{copied ? r.boxSearchCopied : r.boxCopySearch}</span>
+            <Copy size={13} />
+            <span>{r.boxCopySearch}</span>
           </button>
         )}
         {team.length > 0 && (
@@ -96,6 +133,23 @@ export const BoxUtilityBar: React.FC<BoxUtilityBarProps> = ({ team, locale, onIm
           onChange={handleImportFile}
           className="hidden"
         />
+        <details className="w-full">
+          <summary>{f.backup}</summary>
+          <textarea
+            aria-label={f.backup}
+            className="glass-control w-full"
+            value={code}
+            maxLength={700000}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => setCode(e.target.value.trim())}
+          />
+          <button disabled={!team.length} className="glass-control px-3" onClick={exportCode}>
+            {f.backup} ↓
+          </button>
+          <button className="glass-control px-3" disabled={!code} onClick={importCode}>
+            {f.restore}
+          </button>
+        </details>
         {statusMsg && <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">{statusMsg}</span>}
       </div>
 

@@ -26,6 +26,9 @@ function createInitialConfig(): BattleConfig {
     friendship: 1,
     megaAllyBoost: 1,
     partyPower: 1,
+    superMegaLevel: 1,
+    soloMega: false,
+    relobbySeconds: 10,
     adventureEffect: 'none',
     dodgeBoss: 1,
   };

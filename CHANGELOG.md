@@ -6,6 +6,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Added dated bilingual weekly and boss pages, OG cards, calendar downloads, portable Box codes and mobile raid settings. Updated Party Power charge estimates and added golden tests, Astro diagnostics, asset validation and optional consent-gated analytics. See [audit](docs/AUDIT_REPORT.md).
+
 ### Added
 - **GO-Tactile Clean Design System & WhatsApp/Campfire Tactical Card Studio (PR #16):** Adopted `PRODUCT.md` and `DESIGN.md` (`GO-Tactile Clean` WCAG 2.2 AA Light/Dark tokens), added `EnergyBarIndicator` and `CostTrayPill` in `@raid-lab/ui`, converted all 18 official Pokémon GO circular type emblems (`apps/web/public/assets/go/types/*.webp`), colorful Best Buddy ribbon, real T4/T6/T7 raid eggs, and 61 upgraded `256×256` Mega sprites; added **Mega Level 4 up to Level 53** (`MAX_MEGA_LEVEL = 53`); redesigned `/raids` into a unified header + 12-column desktop split workbench; grouped `/dex` by base species (`+N forms` badges); added LeekDuck-style event banners & category pills in `/events`; added the editable **WhatsApp/Campfire/Stories Tactical Card & Search String Studio** (`WeeklyCardStudio.tsx` + `tacticalCardCanvas.ts`, 1080×1920 PNG export); switched `data-refresh.yml` to daily (`09:00 UTC`); and added footer feedback links.
 - **Calibrated Raid Battle Math Benchmarks (PR #15):** Calibrated `battleModel.ts` and `rankings.ts` against GO Hub / Pokebattler benchmarks (boss moveset averaging, hit delay, relobby timing) with pinned regression tests in `packages/engine/src/calibration.test.ts`.

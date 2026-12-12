@@ -7,7 +7,7 @@ export const raidV2StringsEN = {
     party3p: '3P',
     party4p: '4P',
     partyPowerInfo:
-      'Party Power charges every 18 party Fast Attacks (9/trainer in duo, 6 in trio, 4.5 in quad) and doubles (2×) the next Charged Attack. Fast 0.5s moves and 1-bar nukes gain the most.',
+      'Party Power charges every 18/9/6 Fast Attacks per trainer (2/3/4 players) and doubles (2×) the next Charged Attack. Fast 0.5s moves and 1-bar nukes gain the most.',
     edpsLabel: 'eDPS',
     edpsInfo:
       'Calibrated effective DPS: accounts for energy lost on fainting and embeds 2.5s average swap/relobby downtime per life (DialgaDex-style).',
@@ -22,7 +22,7 @@ export const raidV2StringsEN = {
     assumptionsPartyRule: (players: number) =>
       players <= 1
         ? 'Party Power off (solo).'
-        : `Party Power (${players} players): 18 party Fast Attacks per charge (2× next charged move).`,
+        : `Party Power (${players} players): 18/9/6 Fast Attacks (2/3/4) (2× next charged move).`,
     assumptionsRelobbyRule: 'Faint swap: 1s · Relobby every 6 faints: 10s (2.5s average downtime per life in eDPS).',
     assumptionsMonteCarlo: (runs: number, seed: number) =>
       `Discrete Monte Carlo (${runs} runs · deterministic seed #${seed}).`,

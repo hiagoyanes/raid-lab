@@ -146,6 +146,7 @@ export const LobbyPlannerPanel: React.FC<LobbyPlannerPanelProps> = ({ config, sa
 
           <div className="flex flex-wrap items-center gap-2">
             <button
+              data-tool="lobby"
               type="button"
               onClick={handleCopyLobbyLink}
               className="glass-control inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
@@ -154,6 +155,7 @@ export const LobbyPlannerPanel: React.FC<LobbyPlannerPanelProps> = ({ config, sa
               <span>{copiedLink ? l.lobbyLinkCopied : l.copyLobbyLink}</span>
             </button>
             <button
+              data-tool="lobby"
               type="button"
               onClick={handleDownloadCard}
               className="rounded-[14px] bg-sky-700 px-3.5 py-2 inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:bg-sky-800 transition-colors"
@@ -238,6 +240,7 @@ export const LobbyPlannerPanel: React.FC<LobbyPlannerPanelProps> = ({ config, sa
                   <div className="flex items-center gap-1">
                     {LEVEL_PRESETS.map((lv) => (
                       <button
+                        data-tool="lobby"
                         key={lv}
                         type="button"
                         onClick={() => updateTrainer(idx, { level: lv })}

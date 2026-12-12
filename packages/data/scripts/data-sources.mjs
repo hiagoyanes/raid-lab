@@ -64,6 +64,30 @@ const isGameMasterTemplate = (entry) => Boolean(entry?.data?.pokemonSettings || 
 /** Throws when a downloaded game master is not usable. */
 export function checkGameMaster(gm) {
   if (!Array.isArray(gm)) throw new Error('game master is not an array');
+  for (const entry of gm) {
+    const id = entry?.templateId,
+      s = entry?.data?.pokemonSettings,
+      m = entry?.data?.moveSettings;
+    const validString = (v) => typeof v === 'string' && v.length > 0;
+    const positive = (v) => Number.isFinite(v) && v > 0;
+    if (
+      !validString(id) ||
+      !entry.data ||
+      (/^V\d{4}_POKEMON_/.test(id) && !s) ||
+      (/^V\d{4}_MOVE_/.test(id) && !m) ||
+      (s &&
+        (!validString(s.pokemonId) ||
+          !validString(s.type) ||
+          !s.stats ||
+          (s.stats.baseAttack && ![s.stats.baseAttack, s.stats.baseDefense, s.stats.baseStamina].every(positive)))) ||
+      (m &&
+        ((!validString(m.movementId) && !(Number.isSafeInteger(m.movementId) && m.movementId > 0)) ||
+          !validString(m.pokemonType) ||
+          !positive(m.durationMs)))
+    ) {
+      throw new Error('Invalid Game Master schema at ' + id + '; check renamed or obfuscated fields before publishing');
+    }
+  }
   const pokemon = gm.filter((e) => /^V\d{4}_POKEMON_/.test(e?.templateId) && e.data?.pokemonSettings).length;
   const moves = gm.filter((e) => e?.data?.moveSettings).length;
   if (pokemon < MIN_GM_POKEMON || moves < MIN_GM_MOVES) {

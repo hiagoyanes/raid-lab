@@ -16,7 +16,7 @@ const canonicalPath = `/${locale}/guides/`;
 const altPath = locale === 'pt' ? '/en/guides/' : '/pt/guides/';
 ---
 
-<BaseLayout title={`${title} · Raid Lab`} {description} {locale} {canonicalPath} {altPath}>
+<BaseLayout title={`${title} · Raid Lab`} {description} {locale} {canonicalPath} {altPath} jsonLd={{'@context':'https://schema.org','@type':'Article',headline:title,description,inLanguage:locale==='pt'?'pt-BR':'en',url:new URL(canonicalPath,Astro.site).href}}>
   <div class="flex min-h-screen flex-col">
     <PortalHeader {locale} active="home" altHref={altPath} />
     <main id="main-content" class="mx-auto w-full max-w-[820px] flex-1 px-4 py-8 sm:px-6 lg:px-8">

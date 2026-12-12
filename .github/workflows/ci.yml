@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
 
 # CI only reads the code; a compromised step can't push or change the repo.
@@ -19,6 +18,8 @@ jobs:
           node-version-file: .node-version
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
+      # Includes the golden battle scenarios via test:coverage.
       - run: pnpm run check
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run test:e2e
+      - run: node scripts/lighthouse.mjs

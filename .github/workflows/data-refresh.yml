@@ -22,6 +22,9 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm run data
+        env:
+          RAIDLAB_REQUIRE_FRESH: '1'
+      - run: pnpm exec vitest run golden
       - id: diff
         run: |
           if git diff --quiet -- packages/data/src/pokemon.json packages/data/src/moves.json packages/data/src/moves-pt.json packages/data/snapshots/; then
@@ -42,3 +45,18 @@ jobs:
           add-paths: |
             packages/data/src/
             packages/data/snapshots/
+
+  notify:
+    needs: refresh
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Report scheduled failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create automation-failure --color B91C1C --force
+          gh issue create --label automation-failure --title "Scheduled data-refresh failed" --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

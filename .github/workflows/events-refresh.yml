@@ -30,3 +30,18 @@ jobs:
           title: 'Refresh event schedule and raid rotation'
           body: 'Validated ScrapedDuck snapshot. Review the event and raid changes before merging.'
           add-paths: packages/data/snapshots/live-events.json
+
+  notify:
+    needs: refresh
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Report scheduled failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create automation-failure --color B91C1C --force
+          gh issue create --label automation-failure --title "Scheduled events-refresh failed" --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

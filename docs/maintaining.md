@@ -1,3 +1,7 @@
+# Tactical branch operations
+
+Use the public IDs from .env.example only after privacy review. GA4 and Umami use the statistics preference. Meta uses a separate campaign preference. Leave IDs empty for an entirely local build. Review generated dist/_headers and test consent and revocation on preview. The root Pages Function belongs in the repository root functions directory. Lighthouse reports the weekly PT page only.
+
 # Maintaining Raid Lab
 
 Operational runbook for deploying, refreshing game data, monitoring cookieless analytics, and maintaining repository hygiene. Developer setup and scripts live in [README.md](../README.md) and [AGENTS.md](../AGENTS.md).
@@ -24,6 +28,6 @@ Operational runbook for deploying, refreshing game data, monitoring cookieless a
 
 ## Privacy-Preserving Analytics
 
-- **Provider:** [Umami Cloud](https://umami.is/) — cookieless, aggregate pageview metrics only (see `/pt/privacidade` and `/en/privacy`). No cookies, no IP retention, no personal profiles, and zero Poke Genie CSV or screenshot uploads.
-- **Configuration:** `apps/web/src/layouts/BaseLayout.astro` injects the Umami script only when `PUBLIC_UMAMI_WEBSITE_ID` is defined at build time (configured as a Cloudflare Pages environment variable; omitted in local dev and CI so test runs send nothing). `data-domains` restricts reporting to `raid-lab.pages.dev` and `raid-lab-go.github.io`.
+- See the bilingual privacy routes. Only valid IDs produce a consent prompt. Statistics and campaign measurement default to off. Keep all IDs unset on previews, in CI and local development.
+- Consent is stored in localStorage and keyed to the provider IDs. Changing the set of providers requires a new choice. Review provider settings, retention, third-party cookie controls and applicable law before enabling anything. Never put secrets in PUBLIC_ variables.
 - **Incident Response (`D6.10`):** If a secret or token is ever accidentally committed or exposed in CI logs, revoke and rotate it immediately at the provider (`D6.01`) before cleaning Git history.

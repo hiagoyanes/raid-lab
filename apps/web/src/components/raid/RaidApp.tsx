@@ -17,11 +17,11 @@ import {
   POKEMON_MAP,
   rankAttackerMovesets,
 } from '@raid-lab/engine';
-import { TRANSLATIONS, type Locale } from '@raid-lab/i18n';
+import { localizeMoveName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { AppHeader, type ActiveTab, type AppTab } from './AppHeader';
 import { AttackerPanel } from './AttackerPanel';
 import { DefenderPanel } from './DefenderPanel';
-import { BattleModifiersBar } from './BattleModifiersBar';
+import { FieldFilters } from './FieldFilters';
 import { ResultsPanel } from './ResultsPanel';
 import { MovesetRankingPanel } from './MovesetRankingPanel';
 import { ComparePanel } from './ComparePanel';
@@ -287,7 +287,7 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
     const nextLocale: Locale = locale === 'pt' ? 'en' : 'pt';
     savePrefs({ locale: nextLocale, darkMode });
     if (localeSwitchHref && typeof window !== 'undefined') {
-      window.location.assign(`${localeSwitchHref}${window.location.hash}`);
+      window.location.assign(`${localeSwitchHref}${window.location.search}${window.location.hash}`);
       return;
     }
     setLocale(nextLocale);
@@ -313,55 +313,71 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
       {/* Main Content Viewport */}
       <main
         id="main-content"
-        className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 pb-36 md:pb-6 sm:px-6 lg:px-8 space-y-6"
+        className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 pb-6 md:pb-6 sm:px-6 lg:px-8 space-y-6"
       >
         {activeTab === 'simulator' && (
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-            {/* Left Tactical Setup Column (Attacker, Boss, Modifiers) */}
-            <div className="relative z-30 xl:col-span-5 space-y-5">
-              <AttackerPanel
-                attacker={attacker}
-                fastMove={fastMove}
-                chargedMove={chargedMove}
-                attackerCp={result?.attackerCp ?? 0}
-                config={config}
-                locale={locale}
-                onSelectPokemon={handleSelectAttacker}
-                onChange={updateConfig}
-                onSaveToTeam={() => handleSaveCurrentToTeam()}
-                justSavedToTeam={justSavedToTeam}
-              />
-
-              <DefenderPanel
-                defender={defender}
-                defFast={defFast}
-                defCharged={defCharged}
-                config={config}
-                locale={locale}
-                onSelectPokemon={handleSelectDefender}
-                onChange={updateConfig}
-              />
-
-              <BattleModifiersBar config={config} locale={locale} onChange={updateConfig} />
-            </div>
-
-            {/* Right Sticky Live Verdict Column (above the fold on desktop) */}
-            {result && (
-              <div id="results" className="xl:col-span-7 xl:sticky xl:top-20 scroll-mt-24">
-                <ResultsPanel
-                  result={result}
+          <>
+            <FieldFilters config={config} locale={locale} onChange={updateConfig} />
+            {result && movesetRankings[0] && (
+              <button onClick={scrollToResults} className="glass-panel w-full text-left p-3 xl:hidden text-sm">
+                <strong>
+                  {attacker.name} → {defender.name} · {t.needsTrainers(result.recommended)}
+                </strong>
+                <p>
+                  {[movesetRankings[0].fastMove, movesetRankings[0].chargedMove]
+                    .map((m) => localizeMoveName(m.id, m.name, locale))
+                    .join(' + ')}{' '}
+                  · {movesetRankings[0].edps.toFixed(2)} eDPS
+                </p>
+              </button>
+            )}
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              {/* Left Tactical Setup Column (Attacker, Boss, Modifiers) */}
+              <div className="relative z-30 xl:col-span-5 space-y-5">
+                <AttackerPanel
+                  attacker={attacker}
+                  fastMove={fastMove}
+                  chargedMove={chargedMove}
+                  attackerCp={result?.attackerCp ?? 0}
                   config={config}
                   locale={locale}
-                  onPinComparison={handlePinComparison}
-                  justPinned={justPinned}
+                  onSelectPokemon={handleSelectAttacker}
+                  onChange={updateConfig}
+                  onSaveToTeam={() => handleSaveCurrentToTeam()}
+                  justSavedToTeam={justSavedToTeam}
+                />
+
+                <DefenderPanel
+                  defender={defender}
+                  defFast={defFast}
+                  defCharged={defCharged}
+                  config={config}
+                  locale={locale}
+                  onSelectPokemon={handleSelectDefender}
+                  onChange={updateConfig}
                 />
               </div>
-            )}
-          </div>
+
+              {/* Right Sticky Live Verdict Column (above the fold on desktop) */}
+              {result && (
+                <div id="results" className="xl:col-span-7 xl:sticky xl:top-20 scroll-mt-24">
+                  <ResultsPanel
+                    result={result}
+                    config={config}
+                    locale={locale}
+                    onPinComparison={handlePinComparison}
+                    justPinned={justPinned}
+                  />
+                </div>
+              )}
+            </div>
+          </>
         )}
 
         {activeTab === 'topCounters' && (
           <TopCountersPanel
+            team={savedTeam}
+            onChange={updateConfig}
             defender={defender}
             defFast={defFast}
             defCharged={defCharged}
@@ -386,7 +402,9 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
             defender={defender}
             locale={locale}
             onSaveCurrentAttacker={handleSaveCurrentToTeam}
-            onImportTeamMembers={(members) => setSavedTeam((prev) => [...members, ...prev])}
+            onImportTeamMembers={(members) =>
+              setSavedTeam((prev) => [...members.map((m) => ({ ...m, id: crypto.randomUUID() })), ...prev])
+            }
             onLoadTeamMember={handleLoadTeamMember}
             onDeleteTeamMember={(id) => setSavedTeam((prev) => prev.filter((item) => item.id !== id))}
             onClearTeam={() => setSavedTeam([])}
@@ -448,47 +466,6 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
         </p>
       </footer>
 
-      {/* Phone: result summary + bottom tab bar */}
-      <div className="md:hidden fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] space-y-2">
-        {activeTab === 'simulator' && result && (
-          <button
-            type="button"
-            onClick={scrollToResults}
-            className="glass-bar w-full rounded-[16px] px-4 py-2 flex items-center justify-between gap-3 text-xs font-semibold text-slate-700 dark:text-slate-200"
-          >
-            <span>
-              DPS <span className="font-mono text-sky-600 dark:text-sky-400">{result.dps.toFixed(1)}</span>
-            </span>
-            <span>
-              TDO <span className="font-mono">{result.tdo.toFixed(0)}</span>
-            </span>
-            <span
-              className={
-                result.canSolo ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
-              }
-            >
-              {result.canSolo ? t.soloOk : t.needsTrainers(result.recommended)}
-            </span>
-          </button>
-        )}
-        <nav aria-label="Primary navigation" className="glass-bar grid grid-cols-7 gap-0.5 rounded-[18px] p-1">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              aria-current={activeTab === tab.id ? 'page' : undefined}
-              className={`rounded-[13px] px-0.5 py-2 text-[10.5px] font-semibold leading-tight truncate transition-all ${
-                activeTab === tab.id
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                  : 'text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              {tab.short}
-            </button>
-          ))}
-        </nav>
-      </div>
       <PokemonQuickDexModal locale={locale} />
     </div>
   );

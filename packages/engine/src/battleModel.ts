@@ -1,6 +1,6 @@
 // The battle model: boss pressure, attacker energy/DPS, solo and group timelines.
 // docs/dps-model.md explains every step; keep the two in sync.
-import { getMegaMultiplier, getWeatherMultiplier } from './modifiers';
+import { getMegaMultiplier, getWeatherMultiplier, isMegaOrPrimal } from './modifiers';
 import { BATTLE, getRaidTierInfo } from './raidTiers';
 import { computeDamage, getCPM } from './stats';
 import { getEffectiveness, getSTAB } from './typeChart';
@@ -108,19 +108,30 @@ export function attackerRates(
   };
 }
 
+export interface Rejoin {
+  teamSize?: number;
+  relobbySeconds?: number;
+}
+export function rejoin(config: Pick<BattleConfig, 'soloMega' | 'relobbySeconds'>, pokemon: Pokemon): Rejoin {
+  return {
+    teamSize: config.soloMega && isMegaOrPrimal(pokemon) ? 1 : 6,
+    relobbySeconds: [5, 10, 15, 20].includes(config.relobbySeconds ?? 0) ? config.relobbySeconds : 10,
+  };
+}
 /** Time to beat `hp` with one trainer's chain of attackers, including swaps and relobbies. */
 export function soloTimeline(
   hp: number,
   dps: number,
-  tdo: number
+  tdo: number,
+  { teamSize = 6, relobbySeconds = 10 }: Rejoin = {}
 ): { pokemonUsed: number; faints: number; fightTime: number; overhead: number; total: number } {
   const safeHp = Number.isFinite(hp) && hp > 0 ? hp : 1;
   const safeDps = Number.isFinite(dps) && dps > 0.01 ? dps : 0.01;
   const safeTdo = Number.isFinite(tdo) && tdo > 1 ? tdo : 1;
   const pokemonUsed = Math.max(1, Math.ceil(safeHp / safeTdo));
   const faints = pokemonUsed - 1;
-  const relobbies = Math.floor(faints / BATTLE.partySize);
-  const overhead = (faints - relobbies) * BATTLE.swapSeconds + relobbies * BATTLE.relobbySeconds;
+  const relobbies = Math.floor(faints / teamSize);
+  const overhead = (faints - relobbies) * BATTLE.swapSeconds + relobbies * relobbySeconds;
   const fightTime = safeHp / safeDps;
   return { pokemonUsed, faints, fightTime, overhead, total: fightTime + overhead };
 }
@@ -130,18 +141,25 @@ export function trainersNeeded(
   hp: number,
   dps: number,
   tdo: number,
-  timer: number
+  timer: number,
+  options: Rejoin = {}
 ): { trainers: number; faints: number; time: number } {
-  let last = soloTimeline(hp, dps, tdo);
+  let last = soloTimeline(hp, dps, tdo, options);
   for (let n = 1; n <= BATTLE.maxTrainers; n++) {
-    last = soloTimeline(hp / n, dps, tdo);
+    last = soloTimeline(hp / n, dps, tdo, options);
     if (last.total <= timer) return { trainers: n, faints: last.faints, time: last.total };
   }
   return { trainers: BATTLE.maxTrainers, faints: last.faints, time: last.total };
 }
 
+// Scenario assumption: only apply the selected bonus to Mega forms.
+export function megaScenario(pokemon: Pokemon, level: number, rank = 1) {
+  const active = isMegaOrPrimal(pokemon) && pokemon.id.includes('_mega') && [2, 3, 4].includes(rank);
+  return { level: active && rank === 4 ? Math.min(53, level + 2) : level, charged: active ? (9 + rank) / 10 : 1 };
+}
 export interface AttackerContext {
   pokemon: Pokemon;
+  megaCharge?: number;
   atkStat: number;
   defStat: number;
   hp: number;
@@ -158,19 +176,20 @@ export interface MatchupContext {
   /** Boost from a Mega ally: 1 (none), 1.1 or 1.3. */
   megaAllyBoost: number;
   partyPower: number;
+  soloMega?: boolean;
+  relobbySeconds?: number;
 }
 
 export type BossPressure = ReturnType<typeof bossPressure>;
 
 /**
  * Effective average charged-move multiplier from Party Power (1..2).
- * Community-measured: 18 total party Fast Attacks charge Party Power (9/trainer
- * in duo, 6 in trio, 4.5 in quad), doubling the next Charged Attack.
+ * Equal-cadence estimate per trainer. See docs/dps-model.md.
  */
 export function computePartyPowerMultiplier(fastPerSec: number, chargedPerSec: number, partySize: number): number {
   if (!Number.isFinite(partySize) || partySize <= 1) return 1;
   const clampedParty = Math.min(4, Math.max(2, partySize));
-  const fastsPerTrainer = BATTLE.partyPowerFastMoves / clampedParty;
+  const fastsPerTrainer = BATTLE.partyPowerFastMoves[Math.round(clampedParty)];
   const chargesPerSec = Math.max(0, fastPerSec) / fastsPerTrainer;
   const boostedShare = chargedPerSec > 0 ? Math.min(1, Math.max(0, chargesPerSec / chargedPerSec)) : 0;
   return 1 + boostedShare;
@@ -212,7 +231,7 @@ export function evaluate(
     chargedMove.power,
     att.atkStat,
     ctx.bossDef,
-    chargedSTAB * chargedEff * chargedWeather * chargedMega * ctx.sharedAtkMult
+    chargedSTAB * chargedEff * chargedWeather * chargedMega * ctx.sharedAtkMult * (att.megaCharge ?? 1)
   );
 
   const fe = Math.max(0, fastMove.energy);
@@ -267,7 +286,8 @@ export function evaluate(
   const chargedDmg = chargedDmgBase * effectivePartyMult;
   const tdo = effectiveFastCasts * fastDmg + effectiveChargedCasts * chargedDmg;
   const dps = tdo / ttf;
-  const edps = tdo / (ttf + BATTLE.avgLifeOverheadSeconds);
+  const { teamSize = 6, relobbySeconds = 10 } = rejoin(ctx, att.pokemon);
+  const edps = tdo / (ttf + ((teamSize - 1) * BATTLE.swapSeconds + relobbySeconds) / teamSize);
   const rates = {
     dps,
     fastPerSec,
@@ -303,9 +323,11 @@ export function attackerContext(
   level: number,
   ivs: [number, number, number],
   shadow: boolean,
-  defMult: number
+  defMult: number,
+  rank = 1
 ): AttackerContext {
-  const cpm = getCPM(level);
+  const mega = megaScenario(pokemon, level, rank);
+  const cpm = getCPM(mega.level);
   const clampIv = (v: number) => (Number.isFinite(v) ? Math.min(15, Math.max(0, v)) : 0);
   const safeDefMult = Number.isFinite(defMult) && defMult > 0 ? defMult : 1;
   let atkStat = (pokemon.atk + clampIv(ivs[0])) * cpm;
@@ -315,7 +337,7 @@ export function attackerContext(
     defStat *= BATTLE.shadowDefMult;
   }
   const hp = Math.max(10, Math.floor((pokemon.sta + clampIv(ivs[2])) * cpm));
-  return { pokemon, atkStat, defStat, hp };
+  return { pokemon, atkStat, defStat, hp, megaCharge: mega.charged };
 }
 
 export function matchupContext(config: BattleConfig, defender: Pokemon): MatchupContext {
@@ -335,6 +357,8 @@ export function matchupContext(config: BattleConfig, defender: Pokemon): Matchup
     sharedAtkMult: safeFriendship * adventureAtkMult,
     megaAllyBoost: safeMegaAlly,
     partyPower: safePartyPower,
+    soloMega: config.soloMega,
+    relobbySeconds: config.relobbySeconds,
   };
 }
 

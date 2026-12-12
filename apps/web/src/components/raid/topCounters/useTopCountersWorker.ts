@@ -6,6 +6,7 @@ import { rankTopCounters } from '@raid-lab/engine';
 import type { TopCountersWorkerRequest, TopCountersWorkerResponse } from './topCounters.worker';
 
 interface RankingState {
+  failed?: boolean;
   entries: TopCounterEntry[];
   sortBy: TopCounterSort;
   isUpdating: boolean;
@@ -48,6 +49,11 @@ export function useTopCountersWorker(
       });
     };
 
+    worker.onerror = () => {
+      worker.terminate();
+      workerRef.current = null;
+      setState((prev) => ({ ...prev, failed: true, isUpdating: false }));
+    };
     worker.addEventListener('message', handleMessage);
     return () => {
       worker.removeEventListener('message', handleMessage);

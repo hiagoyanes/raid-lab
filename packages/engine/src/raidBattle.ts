@@ -2,9 +2,11 @@
 import {
   adventureDefMult,
   attackerContext,
+  megaScenario,
   evaluate,
   matchupContext,
   soloTimeline,
+  rejoin,
   trainersNeeded,
 } from './battleModel';
 import { bossMovesetScenarios } from './bossScenarios';
@@ -31,15 +33,16 @@ export function calculateRaidBattle(config: BattleConfig): CalculationResult | n
     config.atkLevel,
     [config.atkIV, config.defIV, config.staIV],
     config.atkShadow,
-    adventureDefMult(config)
+    adventureDefMult(config),
+    config.superMegaLevel
   );
   const ctx = matchupContext(config, defender);
   const tier = getRaidTierInfo(config.raidTier, config.customHp);
   const ev = evaluate(att, fastMove, chargedMove, defFast, defCharged, ctx);
   const { doubleWeakTypes, weakTypes } = getDefensiveWeaknesses(ctx.defTypes);
 
-  const solo = soloTimeline(tier.hp, ev.dps, ev.tdo);
-  const group = trainersNeeded(tier.hp, ev.dps, ev.tdo, tier.timer);
+  const solo = soloTimeline(tier.hp, ev.dps, ev.tdo, rejoin(config, attacker));
+  const group = trainersNeeded(tier.hp, ev.dps, ev.tdo, tier.timer, rejoin(config, attacker));
 
   // A whole cycle (enough fast moves for one charged move, ignoring damage-taken
   // energy) is still shown as a readable breakdown.
@@ -54,7 +57,13 @@ export function calculateRaidBattle(config: BattleConfig): CalculationResult | n
     chargedMove,
     defFast,
     defCharged,
-    attackerCp: computeCp(attacker, config.atkLevel, config.atkIV, config.defIV, config.staIV),
+    attackerCp: computeCp(
+      attacker,
+      megaScenario(attacker, config.atkLevel, config.superMegaLevel).level,
+      config.atkIV,
+      config.defIV,
+      config.staIV
+    ),
     atkStat: att.atkStat,
     defStat: att.defStat,
     staStat: att.hp,

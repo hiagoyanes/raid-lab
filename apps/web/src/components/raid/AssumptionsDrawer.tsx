@@ -25,10 +25,25 @@ export const AssumptionsDrawer: React.FC<AssumptionsDrawerProps> = ({ config, mc
         <div className="font-semibold text-slate-800 dark:text-slate-100">{v2.assumptionsTitle}</div>
         <ul className="list-disc pl-4 space-y-1">
           <li>{v2.assumptionsLevel(config.atkLevel, ivs)}</li>
+          <li>
+            {TRANSLATIONS[locale].weatherBoost} ·{' '}
+            {config.weather === 'none'
+              ? TRANSLATIONS[locale].weatherNone
+              : TRANSLATIONS[locale].weatherNames[config.weather]}{' '}
+            · Super Mega {config.superMegaLevel ?? 1}
+          </li>
           <li>{v2.assumptionsMegaRule}</li>
           <li>{v2.assumptionsBossStab}</li>
           <li>{v2.assumptionsPartyRule(config.partyPower)}</li>
-          <li>{v2.assumptionsRelobbyRule}</li>
+          <li>
+            {config.relobbySeconds === 10 && !config.soloMega
+              ? v2.assumptionsRelobbyRule
+              : 'Relobby · ' +
+                (config.relobbySeconds ?? 10) +
+                ' s · ' +
+                (config.soloMega ? 'Mega / Primal ×1 · ' : '') +
+                'Standard ×6'}
+          </li>
           {mc && <li>{v2.assumptionsMonteCarlo(mc.runs, mc.seed)}</li>}
         </ul>
       </div>

@@ -1,71 +1,46 @@
-// Offline-First Field PWA Service Worker for RaidLab (Phase R6).
-const CACHE_NAME = 'raidlab-field-v1';
-const PRECACHE_URLS = [
-  '/pt/',
-  '/pt/raids/',
-  '/pt/max/',
-  '/pt/roi/',
-  '/pt/tools/',
-  '/favicon.svg',
-  '/theme-init.js',
-  '/img-fallback.js',
-  '/copy-string.js',
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS).catch(() => {}))
-      .then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  // Cache-first for immutable hashed bundles & local sprites.
-  if (url.pathname.startsWith('/_astro/') || url.pathname.startsWith('/sprites/')) {
-    event.respondWith(
-      caches.match(req).then(
-        (cached) =>
-          cached ||
-          fetch(req).then((res) => {
-            if (res.ok) {
-              const clone = res.clone();
-              caches.open(CACHE_NAME).then((c) => c.put(req, clone));
-            }
-            return res;
-          })
-      )
-    );
-    return;
-  }
-
-  // Network-first with offline cache fallback for HTML navigations.
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, clone));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req).then((c) => c || caches.match('/pt/')))
-    );
-  }
+const version='raidlab-field-v4-';
+const shell=version+'shell', sprites=version+'sprites', bundles=version+'bundles';
+const pages=['/pt/semana/','/en/week/','/field.js','/pt/','/en/','/favicon.svg','/theme-init.js','/img-fallback.js','/copy-string.js','/root-redirect.js','/pwa-register.js'];
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(shell);
+ await cache.addAll(pages);
+ for(const path of ['/pt/','/en/','/pt/semana/','/en/week/']){
+ const html=await (await cache.match(path)).text();
+ const styles=[...html.matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map(m=>m[1]);
+ await cache.addAll([...new Set(styles)]);
+ }
+ await self.skipWaiting()
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const name of await caches.keys())if(name.startsWith('raidlab-field-')&&!name.startsWith(version))await caches.delete(name);
+ await self.clients.claim()
+})()));
+let writes=Promise.resolve();
+function store(cache,request,response,max){
+ const body=response.clone();
+ writes=writes.then(async()=>{
+ await cache.put(request,body);
+ if(max){const keys=await cache.keys();for(const key of keys.slice(0,Math.max(0,keys.length-max)))await cache.delete(key)}
+ }).catch(()=>{});return writes;
+}
+self.addEventListener('fetch',event=>{
+ const req=event.request,url=new URL(req.url),path=url.pathname;
+ if(req.method!=='GET'||url.origin!==self.location.origin)return;
+ const sprite=path.startsWith('/sprites/'),bundle=path.startsWith('/_astro/');
+ if(!sprite&&!bundle&&!pages.includes(path)&&req.mode!=='navigate')return;
+ event.respondWith((async()=>{
+ const cache=await caches.open(sprite?sprites:bundle?bundles:shell);
+ const hit=await cache.match(path);
+ if(sprite&&hit&&Date.now()-Date.parse(hit.headers.get('date'))<604800000)return hit;
+ if(bundle){const asset=hit||await (await caches.open(shell)).match(path);if(asset)return asset}
+ try{
+ const res=await fetch(req);
+ if(res.ok&&!res.redirected&&(sprite||bundle||pages.includes(path)))await store(cache,path,res,sprite?128:bundle?64:0);
+ return res;
+ }catch(error){
+ if(hit)return hit;
+ if(req.mode==='navigate')return await cache.match(path.startsWith('/en/')?'/en/':'/pt/')||Response.error();
+ throw error;
+ }
+ })())
 });

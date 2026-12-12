@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PortalHeader from '../../../components/PortalHeader.astro';
+import { WeeklyCardStudio } from '../../../components/weekly/WeeklyCardStudio';
+import {buildStudioBossOptions} from '../../../components/weekly/studioBosses';
+import snapshot from '@raid-lab/data/live-events.json';
+import {TRANSLATIONS} from '@raid-lab/i18n';
+import {POKEMON_MAP,getDefensiveWeaknesses} from '@raid-lab/engine';
+import {TYPE_NAMES} from '@raid-lab/i18n';
+export function getStaticPaths(){
+return buildStudioBossOptions(snapshot,'en').map(b=>({params:{slug:b.kind+'-'+b.id},props:{b}}))
+}
+const {b}=Astro.props;
+const p=POKEMON_MAP[b.id],t=TRANSLATIONS.en,s=t.field,slug=Astro.params.slug;
+const rules=b.kind!=='raid'?s.max:b.isShadow?s.shadow:b.tierCode==='7'?s.mega:[];
+const weak=getDefensiveWeaknesses(p.types),altPath='/pt/boss/'+slug;
+const hash=Buffer.from(JSON.stringify({defenderId:p.id,defType1:p.types[0],defType2:p.types[1]??'',defFastId:p.quick[0],defChargedId:p.charged[0],bossShadow:b.isShadow,raidTier:b.tierCode})).toString('base64url');
+---
+<BaseLayout title={b.name+' · RaidLab'} description={s.brief+' · '+b.name} locale="en" canonicalPath={'/en/boss/'+slug} {altPath} image={'/og/en-'+slug+'.png'}>
+<PortalHeader locale="en" active="raids" altHref={altPath}/>
+<main id="main-content" class="mx-auto max-w-4xl space-y-5 p-4">
+<section class="glass-panel p-5 space-y-3">
+<p>{s.rotation} {snapshot.updatedAt.slice(0,10)}</p>
+<h1 class="text-3xl font-extrabold">{b.name}</h1>
+<strong>{s.brief} · {t.weekly.passVerdicts[b.passVerdict]}</strong>
+<p>{weak.doubleWeakTypes.map(x=>'2.56× '+TYPE_NAMES.en[x]).join(' · ')} {weak.weakTypes.map(x=>'1.6× '+TYPE_NAMES.en[x]).join(' · ')}</p>
+<ol class="list-decimal pl-6">{rules.map(rule=><li>{rule}</li>)}</ol>
+<a class="go-cta inline-flex min-h-11 items-center px-4" href={b.kind==='raid'?'/en/raids/#s='+hash:'/en/max/'}>{b.kind==='raid'?t.portal.navRaids:t.maxLab.nav}</a>
+</section>
+<WeeklyCardStudio client:visible locale="en" bosses={[b]} layout="studio"/>
+</main></BaseLayout>

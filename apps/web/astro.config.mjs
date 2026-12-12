@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mdx from '@astrojs/mdx';
@@ -45,7 +45,28 @@ function cspBuildGate() {
     hooks: {
       'astro:build:done': ({ dir, logger }) => {
         const distDir = fileURLToPath(dir);
-        const headersRaw = readFileSync(join(distDir, '_headers'), 'utf8');
+        const headerFile = join(distDir, '_headers');
+        let headersRaw = readFileSync(headerFile, 'utf8');
+        const html = readFileSync(join(distDir, 'pt', 'index.html'), 'utf8');
+        const allow = (directive, hosts) => {
+          headersRaw = headersRaw.replace(directive + " 'self'", directive + " 'self' " + hosts);
+        };
+        if (html.includes('data-umami=')) {
+          allow('script-src', 'https://cloud.umami.is');
+          allow('connect-src', 'https://gateway.umami.is');
+        }
+        if (html.includes('data-ga=')) {
+          allow('script-src', 'https://www.googletagmanager.com');
+          allow('connect-src', 'https://*.google-analytics.com https://*.analytics.google.com');
+        }
+        if (html.includes('data-meta=')) {
+          allow('script-src', 'https://connect.facebook.net');
+          allow('img-src', 'https://www.facebook.com');
+          allow('connect-src', 'https://www.facebook.com');
+        }
+        writeFileSync(headerFile, headersRaw);
+        const sitemap = readFileSync(join(distDir, 'sitemap-index.xml'));
+        writeFileSync(join(distDir, 'sitemap.xml'), sitemap);
         const cspMatch = headersRaw.match(/Content-Security-Policy:\s*([^\r\n]+)/i);
         if (!cspMatch) throw new Error('Missing Content-Security-Policy in dist/_headers');
         const csp = cspMatch[1];
