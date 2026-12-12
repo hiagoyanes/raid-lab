@@ -60,7 +60,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   return (
     <>
       {/* 1. Unified Global Portal Header (identical hierarchy to PortalHeader.astro) */}
-      <header className="sticky top-0 z-50 px-3 pt-3 sm:px-6 lg:px-8">
+      <header className="relative z-50 px-3 pt-3 sm:px-6 lg:px-8">
         <div className="glass-bar mx-auto flex max-w-[1360px] flex-wrap md:flex-nowrap items-center justify-between gap-2 sm:gap-4 rounded-[20px] px-3 py-2.5 sm:px-5">
           <a
             href={homeHref ?? `/${locale}/`}

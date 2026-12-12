@@ -147,3 +147,33 @@ Changed files (including this report)
 - packages/i18n/src/raidV2/strings.en.ts
 - packages/i18n/src/raidV2/strings.pt.ts
 - vitest.config.ts
+
+## Phase 3 · Add tactical tokens, compact field filters and a modal settings drawer
+
+Before: 464133 B JS gzip, 2690944 B sprites, 241 tests.
+
+After: 464585 B JS gzip, 2690944 B sprites, 241 tests.
+
+check 0 and 8 browser scenarios passed. Physical outdoor contrast, every inline touch target and device-specific WebViews remain unverified. Eight custom SVG assets included.
+
+Changed files (including this report)
+
+- docs/AUDIT_REPORT.md
+- DESIGN.md
+- apps/web/public/assets/go/icons/candy-xl.svg
+- apps/web/public/assets/go/icons/dynamax.svg
+- apps/web/public/assets/go/icons/gigantamax.svg
+- apps/web/public/assets/go/icons/max-particles.svg
+- apps/web/public/assets/go/icons/party-power.svg
+- apps/web/public/assets/go/icons/primal.svg
+- apps/web/public/assets/go/icons/rare-candy-xl.svg
+- apps/web/public/assets/go/icons/super-mega.svg
+- apps/web/public/theme-init.js
+- apps/web/src/components/raid/AppHeader.tsx
+- apps/web/src/components/raid/AssumptionsDrawer.tsx
+- apps/web/src/components/raid/FieldFilters.tsx
+- apps/web/src/components/raid/RaidApp.tsx
+- apps/web/src/components/raid/TopCountersPanel.tsx
+- apps/web/src/layouts/BaseLayout.astro
+- apps/web/src/state/topCountersPrefs.ts
+- packages/ui/src/styles/glass.css

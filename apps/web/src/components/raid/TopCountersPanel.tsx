@@ -11,7 +11,9 @@ import type {
   TopCounterSort,
 } from '@raid-lab/engine/types';
 import { topCountersInputKey } from '@raid-lab/engine';
-import { COUNTER_LEVELS, loadTopCountersPrefs, saveTopCountersPrefs } from '../../state/topCountersPrefs';
+import { FieldFilters } from './FieldFilters';
+import { AssumptionsDrawer } from './AssumptionsDrawer';
+import { DEFAULT_TOP_COUNTERS_PREFS, loadTopCountersPrefs, saveTopCountersPrefs } from '../../state/topCountersPrefs';
 import { searchTopCounters } from './topCounters/counterSearch';
 import { useTopCountersWorker } from './topCounters/useTopCountersWorker';
 import { localizePokemonName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
@@ -21,6 +23,7 @@ import { TopCounterRow } from './topCounters/CounterRow';
 import { InfoTip } from '@raid-lab/ui';
 
 interface TopCountersPanelProps {
+  onChange: (patch: Partial<BattleConfig>) => void;
   defender: Pokemon;
   defFast: Move;
   defCharged: Move;
@@ -78,6 +81,7 @@ function FilterToggle({
 }
 
 export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
+  onChange,
   defender,
   defFast,
   defCharged,
@@ -160,127 +164,135 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
         aria-busy={isUpdating}
         className={`glass-panel relative z-10 p-6 sm:p-7 transition-opacity ${isUpdating ? 'opacity-70' : ''}`}
       >
-        {/* Sticky Controls Toolbar (mobile-friendly quick filter switching) */}
-        <div className="sticky top-[68px] z-20 -mx-6 -mt-6 px-6 pt-5 pb-4 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-6 rounded-t-[24px] bg-white/85 dark:bg-slate-900/85 backdrop-blur-md flex flex-col gap-4 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            {/* Sort & Level Segmented Controls */}
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Sort Segmented */}
-              <div className="flex items-center gap-1 rounded-[14px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1">
-                {(
-                  [
-                    { id: 'edps', label: t.raidV2.edpsLabel },
-                    { id: 'dps', label: t.sortDps },
-                    { id: 'er', label: t.sortEr },
-                    { id: 'tdo', label: t.sortTdo },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setSortBy(opt.id)}
-                    className={`rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-all ${
-                      sortBy === opt.id
-                        ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
+        <FieldFilters
+          config={config}
+          locale={locale}
+          onChange={onChange}
+          level={counterLevel}
+          setLevel={setCounterLevel}
+        >
+          <div className="my-4">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              {/* Sort & Level Segmented Controls */}
+              <div className="flex flex-wrap items-center gap-3">
+                {/* Sort Segmented */}
+                <div className="flex items-center gap-1 rounded-[14px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1">
+                  {(
+                    [
+                      { id: 'edps', label: t.raidV2.edpsLabel },
+                      { id: 'dps', label: t.sortDps },
+                      { id: 'er', label: t.sortEr },
+                      { id: 'tdo', label: t.sortTdo },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setSortBy(opt.id)}
+                      className={`rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-all ${
+                        sortBy === opt.id
+                          ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
 
-              <InfoTip text={t.raidV2.edpsInfo} label={t.raidV2.edpsLabel} />
-
-              {/* Level Segmented */}
-              <div className="flex items-center gap-1 rounded-[14px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1">
-                {COUNTER_LEVELS.map((lv) => (
-                  <button
-                    key={lv}
-                    type="button"
-                    onClick={() => setCounterLevel(lv)}
-                    className={`rounded-[10px] px-3 py-1.5 font-mono text-xs font-semibold tabular-nums transition-all ${
-                      counterLevel === lv
-                        ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                    }`}
-                  >
-                    {t.lvShort} {lv}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Filter Toggles + Search */}
-            <div className="flex flex-wrap items-center gap-2">
-              <FilterToggle
-                active={filters.includeMega}
-                onToggle={() => toggle('includeMega')}
-                tone="sky"
-                icon={<MegaHelixIcon size={14} />}
-                label={t.filterMega}
-              />
-              <FilterToggle
-                active={filters.oneMega && filters.includeMega}
-                onToggle={() => toggle('oneMega')}
-                tone="sky"
-                label={t.filterOneMega}
-                title={t.filterOneMegaNote}
-                disabled={!filters.includeMega}
-              />
-              <FilterToggle
-                active={filters.includeElite}
-                onToggle={() => toggle('includeElite')}
-                tone="emerald"
-                label={t.filterElite}
-                title={t.filterEliteNote}
-              />
-              <FilterToggle
-                active={filters.includeShadow}
-                onToggle={() => toggle('includeShadow')}
-                tone="purple"
-                icon={<ShadowAuraIcon size={14} />}
-                label={t.filterShadow}
-              />
-              <FilterToggle
-                active={filters.includeUnreleased}
-                onToggle={() => toggle('includeUnreleased')}
-                tone="amber"
-                icon={<Sparkles size={13} />}
-                label={t.filterUnreleased}
-              />
-
-              {/* Inline Search */}
-              <div className="relative flex-1 sm:flex-initial sm:w-52">
-                <Search
-                  size={14}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                <InfoTip text={t.raidV2.edpsInfo} label={t.raidV2.edpsLabel} />
+              </div>{' '}
+              {/* Filter Toggles + Search */}
+              <div className="flex flex-wrap items-center gap-2">
+                <FilterToggle
+                  active={filters.includeMega}
+                  onToggle={() => toggle('includeMega')}
+                  tone="sky"
+                  icon={<MegaHelixIcon size={14} />}
+                  label={t.filterMega}
                 />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t.filterSearchPlaceholder}
-                  className="glass-control w-full py-1.5 pl-8 pr-7 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                <FilterToggle
+                  active={filters.oneMega && filters.includeMega}
+                  onToggle={() => toggle('oneMega')}
+                  tone="sky"
+                  label={t.filterOneMega}
+                  title={t.filterOneMegaNote}
+                  disabled={!filters.includeMega}
                 />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    aria-label={t.clearSearch}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-                  >
-                    <X size={13} />
-                  </button>
-                )}
+                <FilterToggle
+                  active={filters.includeElite}
+                  onToggle={() => toggle('includeElite')}
+                  tone="emerald"
+                  label={t.filterElite}
+                  title={t.filterEliteNote}
+                />
+                <FilterToggle
+                  active={filters.includeShadow}
+                  onToggle={() => toggle('includeShadow')}
+                  tone="purple"
+                  icon={<ShadowAuraIcon size={14} />}
+                  label={t.filterShadow}
+                />
+                <FilterToggle
+                  active={filters.includeUnreleased}
+                  onToggle={() => toggle('includeUnreleased')}
+                  tone="amber"
+                  icon={<Sparkles size={13} />}
+                  label={t.filterUnreleased}
+                />
+
+                {/* Inline Search */}
+                <div className="relative flex-1 sm:flex-initial sm:w-52">
+                  <Search
+                    size={14}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t.filterSearchPlaceholder}
+                    className="glass-control w-full py-1.5 pl-8 pr-7 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label={t.clearSearch}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </div>
-
+        </FieldFilters>
+        <AssumptionsDrawer
+          config={{ ...config, atkLevel: counterLevel, atkIV: 15, defIV: 15, staIV: 15 }}
+          mc={null}
+          locale={locale}
+        />
+        {isUpdating && <div className="h-12 my-2 bg-slate-400/20 motion-safe:animate-pulse rounded-xl" />}
         {/* Counters Table */}
         {displayedCounters.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">{t.topCountersEmpty}</div>
+          <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+            {!isUpdating && (
+              <>
+                {t.topCountersEmpty}
+                <button
+                  className="go-cta px-4 block mx-auto"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setFilters(DEFAULT_TOP_COUNTERS_PREFS.filters);
+                  }}
+                >
+                  {t.clearFilters}
+                </button>
+              </>
+            )}
+          </div>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[820px] border-collapse text-left">

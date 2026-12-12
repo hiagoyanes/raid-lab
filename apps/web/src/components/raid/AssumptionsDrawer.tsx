@@ -25,6 +25,13 @@ export const AssumptionsDrawer: React.FC<AssumptionsDrawerProps> = ({ config, mc
         <div className="font-semibold text-slate-800 dark:text-slate-100">{v2.assumptionsTitle}</div>
         <ul className="list-disc pl-4 space-y-1">
           <li>{v2.assumptionsLevel(config.atkLevel, ivs)}</li>
+          <li>
+            {TRANSLATIONS[locale].weatherBoost} ·{' '}
+            {config.weather === 'none'
+              ? TRANSLATIONS[locale].weatherNone
+              : TRANSLATIONS[locale].weatherNames[config.weather]}{' '}
+            · Super Mega {config.superMegaLevel ?? 1}
+          </li>
           <li>{v2.assumptionsMegaRule}</li>
           <li>{v2.assumptionsBossStab}</li>
           <li>{v2.assumptionsPartyRule(config.partyPower)}</li>
