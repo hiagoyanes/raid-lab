@@ -28,6 +28,7 @@ export interface BattleConfig {
   megaAllyBoost: number;
   /** Party Power player count: 1 (off), 2 (duo), 3 (trio), or 4 (quad). */
   partyPower: number;
+  superMegaLevel?: number;
   adventureEffect: AdventureEffect;
   /** 1 = no dodging; 0.25 = dodge every boss charged move (75% less damage, costs time). */
   dodgeBoss: number;
@@ -123,6 +124,8 @@ export interface MovesetRankEntry {
   isCurrent: boolean;
   /** True when active Party Power (2-4 players) changed the optimal moveset compared to solo play. */
   partyPowerShifted?: boolean;
+  partyPowerMovesetChanged?: boolean;
+  soloMoveset?: string;
 }
 
 export interface ComparisonSnapshot {
@@ -165,6 +168,8 @@ export interface TopCounterEntry {
   chargedSTAB: number;
   /** True when active Party Power (2-4 players) changed this counter's optimal moveset compared to solo play. */
   partyPowerShifted?: boolean;
+  partyPowerMovesetChanged?: boolean;
+  soloMoveset?: string;
 }
 
 export interface SavedTeamPokemon {

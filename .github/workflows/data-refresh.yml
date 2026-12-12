@@ -24,6 +24,7 @@ jobs:
       - run: pnpm run data
         env:
           RAIDLAB_REQUIRE_FRESH: '1'
+      - run: pnpm exec vitest run golden
       - id: diff
         run: |
           if git diff --quiet -- packages/data/src/pokemon.json packages/data/src/moves.json packages/data/src/moves-pt.json packages/data/snapshots/; then

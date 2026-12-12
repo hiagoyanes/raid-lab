@@ -78,6 +78,8 @@ export function sanitizeConfig(input: unknown, defaults: BattleConfig): BattleCo
   if (!(MEGA_ALLY_BOOSTS as readonly number[]).includes(out.megaAllyBoost)) out.megaAllyBoost = defaults.megaAllyBoost;
   const matchedFriendship = ALLOWED_FRIENDSHIP.find((v) => Math.abs(v - out.friendship) < 1e-6);
   out.friendship = matchedFriendship ?? defaults.friendship;
+  if (out.superMegaLevel !== undefined && ![1, 2, 3, 4].includes(out.superMegaLevel))
+    out.superMegaLevel = defaults.superMegaLevel;
   const rawParty = out.partyPower;
   const migratedParty = Math.abs(rawParty - 4 / 3) < 1e-4 ? 2 : Math.abs(rawParty - 1.5) < 1e-4 ? 3 : rawParty;
   const matchedParty = ALLOWED_PARTY_POWER.find((v) => Math.abs(v - migratedParty) < 1e-6);

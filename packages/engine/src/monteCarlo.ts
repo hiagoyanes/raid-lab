@@ -114,6 +114,7 @@ interface TrainerState {
   pendingFastEnergy: number;
   faints: number;
   relobbies: number;
+  partyFastCount: number;
   partyPowerReady: boolean;
   /** Official Super Mega rule: each trainer can break at most 1 shield (with a Mega/Primal). */
   brokeShield: boolean;
@@ -147,7 +148,14 @@ function compileSlot(
   const charged = MOVES_MAP[slot.chargedMoveId];
   if (!pokemon || !fast || !charged) return null;
 
-  const att = attackerContext(pokemon, slot.level, slot.ivs, slot.isShadow, adventureDefMult(config));
+  const att = attackerContext(
+    pokemon,
+    slot.level,
+    slot.ivs,
+    slot.isShadow,
+    adventureDefMult(config),
+    config.superMegaLevel
+  );
   const ctx = matchupContext(config, defender);
   const fastMult =
     getSTAB(fast.type, pokemon.types) *
@@ -178,7 +186,7 @@ function compileSlot(
     isMega: isMegaOrPrimal(pokemon),
     maxHp: att.hp,
     fastDmg: computeDamage(fast.power, att.atkStat, ctx.bossDef, fastMult),
-    chargedDmg: computeDamage(charged.power, att.atkStat, ctx.bossDef, chargedMult),
+    chargedDmg: computeDamage(charged.power, att.atkStat, ctx.bossDef, chargedMult * (att.megaCharge ?? 1)),
     fastEnergy: Math.max(0, fast.energy),
     chargedEnergy: Math.max(1, charged.energy || 50),
     fastDurMs,
@@ -298,12 +306,13 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
     let bossEnraged = false;
     let bossSubdued = false;
     let shields = initialShields;
-    let partyFastCount = 0;
+    const partySize = Math.min(trainerCount, ctx.partyPower);
     let nextBossMs = 1500 + Math.floor(rng() * 1000);
     let nowMs = 0;
     let events = 0;
 
-    const trainers: TrainerState[] = compiledTrainers.map((slots) => ({
+    const trainers: TrainerState[] = compiledTrainers.map((slots, index) => ({
+      partyFastCount: index < partySize ? 0 : -1,
       slots,
       slotIndex: 0,
       hp: slots[0].maxHp,
@@ -386,11 +395,10 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
           }
           if (tr.pendingIsFast) {
             tr.energy = Math.min(100, tr.energy + tr.pendingFastEnergy);
-            if (usePartyPower) {
-              partyFastCount++;
-              if (partyFastCount >= BATTLE.partyPowerFastMoves) {
-                partyFastCount = 0;
-                for (const mate of trainers) mate.partyPowerReady = true;
+            if (usePartyPower && tr.partyFastCount >= 0 && !tr.partyPowerReady) {
+              if (++tr.partyFastCount >= BATTLE.partyPowerFastMoves[partySize]) {
+                tr.partyFastCount = 0;
+                tr.partyPowerReady = true;
               }
             }
           }

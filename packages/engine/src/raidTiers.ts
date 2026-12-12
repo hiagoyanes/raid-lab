@@ -56,8 +56,8 @@ export const BATTLE = {
   relobbySeconds: 10,
   /** Average swap + relobby downtime per attacker life: (5 * 1s + 10s) / 6 = 2.5s (community-measured). */
   avgLifeOverheadSeconds: ((6 - 1) * 1 + 10) / 6,
-  /** Total party Fast Attacks required to charge Party Power (community-measured: 18 total). */
-  partyPowerFastMoves: 18,
+  // Equal-cadence estimate from Bulbapedia, Raid Battle (GO).
+  partyPowerFastMoves: [Infinity, Infinity, 18, 9, 6],
   /** Shadow Raid Enrage parameters (community-measured: triggers at <= 60% HP until 8 Purified Gems). */
   shadowEnrageHpFraction: 0.6,
   shadowEnrageAtkMult: 1.8,
@@ -66,5 +66,5 @@ export const BATTLE = {
   partySize: 6,
   maxTrainers: 20,
   shadowAtkMult: 1.2,
-  shadowDefMult: 0.8333333,
+  shadowDefMult: 5 / 6,
 } as const;

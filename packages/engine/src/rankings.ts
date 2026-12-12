@@ -2,6 +2,7 @@
 import {
   adventureDefMult,
   attackerContext,
+  megaScenario,
   bossPressure,
   evaluate,
   matchupContext,
@@ -56,7 +57,8 @@ export function rankAttackerMovesets(config: BattleConfig): MovesetRankEntry[] {
     config.atkLevel,
     [config.atkIV, config.defIV, config.staIV],
     config.atkShadow,
-    adventureDefMult(config)
+    adventureDefMult(config),
+    config.superMegaLevel
   );
   const ctx = matchupContext(config, defender);
   const tier = getRaidTierInfo(config.raidTier, config.customHp);
@@ -101,7 +103,8 @@ export function rankAttackerMovesets(config: BattleConfig): MovesetRankEntry[] {
     }
     const top = entries[0];
     if (`${top.fastMove.id}:${top.chargedMove.id}` !== soloBestId) {
-      top.partyPowerShifted = true;
+      top.partyPowerShifted = top.partyPowerMovesetChanged = true;
+      top.soloMoveset = soloBestId;
     }
   }
   return entries;
@@ -142,7 +145,7 @@ export function rankTopCounters(
     const chargedMoves = getPokemonNativeMoves(p, 'charged', { includeElite });
     if (fastMoves.length === 0 || chargedMoves.length === 0) continue;
 
-    const att = attackerContext(p, counterLevel, [15, 15, 15], isShadow, defMult);
+    const att = attackerContext(p, counterLevel, [15, 15, 15], isShadow, defMult, config.superMegaLevel);
     const nSets = bossSets.length;
     let best: TopCounterEntry | null = null;
     let bestScore = -1;
@@ -174,7 +177,7 @@ export function rankTopCounters(
           chargedMove,
           isShadow,
           usesElite: isEliteMove(p, fastMove.id) || isEliteMove(p, chargedMove.id),
-          attackerCp: computeCp(p, counterLevel, 15, 15, 15),
+          attackerCp: computeCp(p, megaScenario(p, counterLevel, config.superMegaLevel).level, 15, 15, 15),
           dps: avgDps,
           edps: avgEdps,
           tdo: avgTdo,
@@ -218,7 +221,8 @@ export function rankTopCounters(
           }
         }
         if (`${best.fastMove.id}:${best.chargedMove.id}` !== soloBestKey) {
-          best.partyPowerShifted = true;
+          best.partyPowerShifted = best.partyPowerMovesetChanged = true;
+          best.soloMoveset = soloBestKey;
         }
       }
       const solo = soloTimeline(tier.hp, best.dps, best.tdo);

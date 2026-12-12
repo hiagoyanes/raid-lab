@@ -7,7 +7,7 @@ export const raidV2StringsPT = {
     party3p: '3 jog.',
     party4p: '4 jog.',
     partyPowerInfo:
-      'Poder de Grupo carrega a cada 18 Ataques Ágeis do grupo (9/jogador em dupla, 6 em trio, 4,5 em quarteto) e dobra (2×) o próximo Ataque Carregado. Ataques Ágeis de 0,5s e carregados de 1 barra sobem no ranking.',
+      'Poder de Grupo carrega a cada 18/9/6 Ataques Ágeis por treinador (2/3/4 jogadores) e dobra (2×) o próximo Ataque Carregado. Ataques Ágeis de 0,5s e carregados de 1 barra sobem no ranking.',
     edpsLabel: 'eDPS',
     edpsInfo:
       'DPS efetivo calibrado: desconta energia desperdiçada ao desmaiar e inclui 2,5s médios de troca/relobby por Pokémon (estilo DialgaDex).',
@@ -22,7 +22,7 @@ export const raidV2StringsPT = {
     assumptionsPartyRule: (players: number) =>
       players <= 1
         ? 'Poder de Grupo desligado (solo).'
-        : `Poder de Grupo (${players} jogadores): 18 Ataques Ágeis do grupo por carga (2× no próximo carregado).`,
+        : `Poder de Grupo (${players} jogadores): 18/9/6 Ataques Ágeis (2/3/4) (2× no próximo carregado).`,
     assumptionsRelobbyRule: 'Troca após desmaio: 1s · Relobby a cada 6 desmaios: 10s (média de 2,5s/vida no eDPS).',
     assumptionsMonteCarlo: (runs: number, seed: number) =>
       `Monte Carlo discreto (${runs} execuções · semente determinística #${seed}).`,

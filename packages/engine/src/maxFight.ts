@@ -5,7 +5,8 @@ import type { Move, Pokemon } from './types';
 
 type BattleMove = Pick<Move, 'type' | 'power' | 'duration'>;
 export interface MaxFighter extends MaxAttacker {
-  pokemon: Pick<Pokemon, 'atk' | 'def' | 'sta' | 'types'>;
+  pokemon: Pick<Pokemon, 'atk' | 'def' | 'sta' | 'types'> & { id?: string };
+  guardLevel?: MaxMoveLevel;
   fastMove: BattleMove;
 }
 
@@ -68,7 +69,7 @@ export function simulateMaxFight(scenario: MaxFightScenario) {
     return {
       hp: maxHp,
       maxHp,
-      shield: 0,
+      shield: pokemon.id === 'zamazenta_crowned_shield' && fighter.guardLevel ? GUARD_HP[fighter.guardLevel] : 0,
       fastDamage,
       incomingDamage,
       // Max battle scenarios use half-second turns. The raid registry supplies the base duration.

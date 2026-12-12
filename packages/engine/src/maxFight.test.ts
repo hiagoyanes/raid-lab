@@ -23,6 +23,10 @@ const scenario: MaxFightScenario = {
   timeLimit: 0.5,
 };
 
+it('starts Crowned Shield with one unlocked Guard', () => {
+  const lead = { ...fighter, pokemon: { ...fighter.pokemon, id: 'zamazenta_crowned_shield' }, guardLevel: 2 as const };
+  expect(simulateMaxFight({ ...scenario, timeLimit: 0, party: [lead, fighter, fighter] }).hp[0].shield).toBe(40);
+});
 describe('simulateMaxFight', () => {
   it('fills the meter and spends one attack and two guard turns', () => {
     // Level-40 effective attack is 79.03 vs 100 defense: 5 Fast Attack damage and 166 Max Attack.

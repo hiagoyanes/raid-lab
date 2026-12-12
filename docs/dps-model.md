@@ -40,7 +40,7 @@ damage = floor(0.5 × power × attackerAtk / defenderDef × multiplier) + 1
 | Friendship | 1.03 / 1.05 / 1.07 / 1.10 / 1.12 (`FRIENDSHIP_LEVEL_1..5`, Forever Friends is 1.12) |
 | Behemoth Blade (adventure effect) | atk × 1.1. Behemoth Bash gives def × 1.1 instead. |
 
-Party Power (`config.partyPower`: 1 = off, 2 = duo, 3 = trio, 4 = quad) models the community-measured 18-fast-move party charge rule (`18 / partySize` fast attacks per trainer to double the next charged move). Fast 0.5s moves and 1-bar charged nukes gain a higher boosted share, automatically surfacing moveset inversions compared to solo play.
+Party Power (`config.partyPower`: 1 = off, 2 = duo, 3 = trio, 4 = quad) models the [community charge thresholds](https://bulbapedia.bulbagarden.net/wiki/Raid_Battle_(GO)) (18/9/6 per trainer at equal cadence for parties of 2/3/4). The discrete simulation models the first party only. A [ready bonus survives a faint](https://niantic.helpshift.com/hc/en/6-pokemon-go/faq/4171-how-to-use-party-play/). Super Mega is an opt-in scenario for eligible Megas (1/1.1/1.2/1.3 charged damage, +2 levels capped at 53 at rank four), not a verified eligibility list. Fast 0.5s moves and 1-bar charged nukes gain a higher boosted share, automatically surfacing moveset inversions compared to solo play.
 
 ## Battle constants (`BATTLE`)
 
@@ -60,7 +60,7 @@ From the game master's `BATTLE_SETTINGS` unless noted:
 
 - **Boss pressure (`bossPressure`):** the boss alternates fast and charged moves at random (50/50), each followed by the 2-second delay, applying **Boss STAB (1.2×)** and weather (1.2×). Boss DPS = expected damage / expected interval. With dodging on, its charged damage is × 0.25.
 - **Calibrated DPS & `eDPS` (`evaluate`):** starts from steady-state energy rates (`attackerRates`), applies Party Power's fast-attack charge rate (`computePartyPowerMultiplier`), then deducts expected **death energy loss** (`0.5 × CE` unspent on faint, or 0 charged casts if total lifetime energy `< CE`) to compute `TDO` and `DPS = TDO / TTF`. **Effective DPS (`eDPS`)** embeds the average swap/relobby downtime per life (`2.5s = (5×1s + 10s)/6`): `eDPS = TDO / (TTF + 2.5s)`.
-- **Seeded Monte Carlo (`monteCarlo.ts`):** runs 200 discrete millisecond-event simulations in a Web Worker using a deterministic `mulberry32` PRNG seeded via FNV-1a hash of the scenario. Models heterogeneous 6-Pokémon teams, real boss energy AI, `damageWindowStart` faint cutoffs, 18-fast-move Party Power, relobbies, Shadow Raid Enrage (`<= 60% HP`, +80% ATK, 3× DEF until 8 Purified Gems), and Super Mega shields, reporting win probability, P10/P50/P90 remaining time, and Estimator.
+- **Seeded Monte Carlo (`monteCarlo.ts`):** runs 200 discrete millisecond-event simulations in a Web Worker using a deterministic `mulberry32` PRNG seeded via FNV-1a hash of the scenario. Models heterogeneous 6-Pokémon teams, real boss energy AI, `damageWindowStart` faint cutoffs, 18/9/6 Party Power, relobbies, Shadow Raid Enrage (`<= 60% HP`, +80% ATK, 3× DEF until 8 Purified Gems), and Super Mega shields, reporting win probability, P10/P50/P90 remaining time, and Estimator.
 - **Dodge time:** each boss charged move dodged costs 0.5 s, so `1 − A` = boss charged moves per second × 0.5.
 - **Time to faint** = attacker HP / boss DPS. **TDO** = DPS × time to faint.
 - **Solo time (`soloTimeline`):** Pokémon used = `ceil(bossHP / TDO)`, faints = that − 1. Time = bossHP / DPS + 1 s per faint, except every 6th faint costs a 10-second relobby instead.

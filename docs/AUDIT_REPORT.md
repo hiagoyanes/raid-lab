@@ -116,3 +116,34 @@ Changed files (including this report)
 - packages/ui/src/icons/GameIcons.tsx
 - pnpm-lock.yaml
 - scripts/optimize-assets.mjs
+
+## Phase 2 · Align Party Power thresholds and add golden battle scenarios
+
+Before: 463567 B JS gzip, 2690944 B sprites, 220 tests.
+
+After: 464133 B JS gzip, 2690944 B sprites, 241 tests.
+
+check 0 after limiting test concurrency. Super Mega levels are scenario inputs. Eligibility, variable shield counts and heterogeneous Party cadence still require field calibration. Standard relobby remains six slots. Max Guard is an optional fighter input.
+
+Changed files (including this report)
+
+- docs/AUDIT_REPORT.md
+- .github/workflows/ci.yml
+- .github/workflows/data-refresh.yml
+- apps/web/src/golden-copy.test.ts
+- apps/web/src/state/defaultConfig.ts
+- apps/web/src/state/persistence.ts
+- docs/dps-model.md
+- packages/engine/src/battleModel.ts
+- packages/engine/src/golden.test.ts
+- packages/engine/src/maxFight.test.ts
+- packages/engine/src/maxFight.ts
+- packages/engine/src/monteCarlo.ts
+- packages/engine/src/raidBattle.ts
+- packages/engine/src/raidTiers.ts
+- packages/engine/src/rankings.ts
+- packages/engine/src/types.ts
+- packages/i18n/src/method.ts
+- packages/i18n/src/raidV2/strings.en.ts
+- packages/i18n/src/raidV2/strings.pt.ts
+- vitest.config.ts

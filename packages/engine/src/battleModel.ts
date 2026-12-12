@@ -1,6 +1,6 @@
 // The battle model: boss pressure, attacker energy/DPS, solo and group timelines.
 // docs/dps-model.md explains every step; keep the two in sync.
-import { getMegaMultiplier, getWeatherMultiplier } from './modifiers';
+import { getMegaMultiplier, getWeatherMultiplier, isMegaOrPrimal } from './modifiers';
 import { BATTLE, getRaidTierInfo } from './raidTiers';
 import { computeDamage, getCPM } from './stats';
 import { getEffectiveness, getSTAB } from './typeChart';
@@ -140,8 +140,14 @@ export function trainersNeeded(
   return { trainers: BATTLE.maxTrainers, faints: last.faints, time: last.total };
 }
 
+// Scenario assumption: only apply the selected bonus to Mega forms.
+export function megaScenario(pokemon: Pokemon, level: number, rank = 1) {
+  const active = isMegaOrPrimal(pokemon) && pokemon.id.includes('_mega') && [2, 3, 4].includes(rank);
+  return { level: active && rank === 4 ? Math.min(53, level + 2) : level, charged: active ? (9 + rank) / 10 : 1 };
+}
 export interface AttackerContext {
   pokemon: Pokemon;
+  megaCharge?: number;
   atkStat: number;
   defStat: number;
   hp: number;
@@ -164,13 +170,12 @@ export type BossPressure = ReturnType<typeof bossPressure>;
 
 /**
  * Effective average charged-move multiplier from Party Power (1..2).
- * Community-measured: 18 total party Fast Attacks charge Party Power (9/trainer
- * in duo, 6 in trio, 4.5 in quad), doubling the next Charged Attack.
+ * Equal-cadence estimate per trainer. See docs/dps-model.md.
  */
 export function computePartyPowerMultiplier(fastPerSec: number, chargedPerSec: number, partySize: number): number {
   if (!Number.isFinite(partySize) || partySize <= 1) return 1;
   const clampedParty = Math.min(4, Math.max(2, partySize));
-  const fastsPerTrainer = BATTLE.partyPowerFastMoves / clampedParty;
+  const fastsPerTrainer = BATTLE.partyPowerFastMoves[Math.round(clampedParty)];
   const chargesPerSec = Math.max(0, fastPerSec) / fastsPerTrainer;
   const boostedShare = chargedPerSec > 0 ? Math.min(1, Math.max(0, chargesPerSec / chargedPerSec)) : 0;
   return 1 + boostedShare;
@@ -212,7 +217,7 @@ export function evaluate(
     chargedMove.power,
     att.atkStat,
     ctx.bossDef,
-    chargedSTAB * chargedEff * chargedWeather * chargedMega * ctx.sharedAtkMult
+    chargedSTAB * chargedEff * chargedWeather * chargedMega * ctx.sharedAtkMult * (att.megaCharge ?? 1)
   );
 
   const fe = Math.max(0, fastMove.energy);
@@ -303,9 +308,11 @@ export function attackerContext(
   level: number,
   ivs: [number, number, number],
   shadow: boolean,
-  defMult: number
+  defMult: number,
+  rank = 1
 ): AttackerContext {
-  const cpm = getCPM(level);
+  const mega = megaScenario(pokemon, level, rank);
+  const cpm = getCPM(mega.level);
   const clampIv = (v: number) => (Number.isFinite(v) ? Math.min(15, Math.max(0, v)) : 0);
   const safeDefMult = Number.isFinite(defMult) && defMult > 0 ? defMult : 1;
   let atkStat = (pokemon.atk + clampIv(ivs[0])) * cpm;
@@ -315,7 +322,7 @@ export function attackerContext(
     defStat *= BATTLE.shadowDefMult;
   }
   const hp = Math.max(10, Math.floor((pokemon.sta + clampIv(ivs[2])) * cpm));
-  return { pokemon, atkStat, defStat, hp };
+  return { pokemon, atkStat, defStat, hp, megaCharge: mega.charged };
 }
 
 export function matchupContext(config: BattleConfig, defender: Pokemon): MatchupContext {
