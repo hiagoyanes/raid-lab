@@ -108,8 +108,8 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
 
   useEffect(() => {
     document.documentElement.lang = locale === 'pt' ? 'pt-BR' : 'en';
-    document.title = `RaidLab - ${t.appTitle}`;
-  }, [locale, t.appTitle]);
+    document.title = t.weekly.hub.raidTitle;
+  }, [locale, t.weekly.hub.raidTitle]);
 
   const attacker = POKEMON_MAP[config.attackerId] || POKEMON_LIST[0];
   const defender = POKEMON_MAP[config.defenderId] || POKEMON_LIST[0];

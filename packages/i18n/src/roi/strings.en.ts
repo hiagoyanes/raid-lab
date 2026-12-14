@@ -3,7 +3,7 @@ export const roiStringsEN = {
   roi: {
     navRoiBox: 'Investments',
     tabLabel: 'Investment ROI',
-    pageTitle: 'Investment ROI Planner — Stardust, Candy XL & Elite TM | RaidLab',
+    pageTitle: 'Investment ROI Planner — Stardust, Candy XL & Elite TM | Raid Lab',
     pageDescription:
       'Decide if a Pokémon is worth Stardust, Candy XL, and an Elite TM: compare Lv. 30→40 vs. 40→50 and inspect Raid Meta Coverage.',
     heading: 'Investment ROI Planner',
@@ -42,7 +42,7 @@ export const roiStringsEN = {
     boxExportJson: 'Export Box (JSON)',
     boxImportJson: 'Import JSON',
     boxImportedCount: (n: number) => `Imported ${n} Pokémon into your local Box.`,
-    boxImportError: 'Invalid RaidLab Box JSON file.',
+    boxImportError: 'Invalid Raid Lab Box JSON file.',
     boxLocalBadge: 'In-browser · No overlay · No account access',
   },
 } as const;

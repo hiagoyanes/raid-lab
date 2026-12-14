@@ -21,6 +21,7 @@ const bosses = buildHomeShowcaseBosses(options, locale);
 const expiry = Date.parse(snapshot.updatedAt) + 48 * 60 * 60 * 1000;
 const date = new Date(snapshot.updatedAt).toLocaleDateString(t.numberLocale, { dateStyle: 'medium', timeZone: 'UTC' });
 const links = {
+  raids: t.portal.ctaRaids,
   max: t.maxLab.nav,
   dex: t.portal.navDex,
   events: t.events.nav,
@@ -36,7 +37,7 @@ const links = {
   <main id="main-content" class="mx-auto w-full max-w-[1360px] flex-1 px-4 py-8 sm:px-6 lg:px-8 flex flex-col gap-7 text-[#1A3538] dark:text-[#E8F3F4]">
     <div class="space-y-2">
       <p class="font-mono text-xs font-bold tracking-wider uppercase text-[#096757] dark:text-teal-300">
-        {hub.brief} <span aria-hidden="true"> / </span> <time datetime={snapshot.updatedAt} class="tabular-nums">{date}</time>
+        Raid Lab · Pokémon GO <span aria-hidden="true"> / </span> <time datetime={snapshot.updatedAt} class="tabular-nums">{date}</time>
       </p>
       <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight" data-home-expiry={expiry} data-current={hub.title} data-previous={hub.previous}>{Date.now() >= expiry ? hub.previous : hub.title}</h1>
       <p class="text-[#435E61] dark:text-[#96B1B4]">{bosses.length ? hub.lead : hub.empty}</p>
@@ -46,7 +47,7 @@ const links = {
     ) : (
       <a class="go-cta inline-flex self-start px-5 py-3 rounded-xl" href={`/${locale}/raids/`}>{t.portal.ctaRaids}</a>
     )}
-    <WeeklyCardStudio client:visible locale={locale} bosses={options} layout="home" />
+    <WeeklyCardStudio client:visible={{ rootMargin: '600px' }} locale={locale} bosses={options} layout="home" />
     <nav aria-label={hub.explore}>
       <h2 class="text-sm font-bold">{hub.explore}</h2>
       <div class="flex flex-wrap gap-x-6 mt-1">

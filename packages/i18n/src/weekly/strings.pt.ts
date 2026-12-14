@@ -2,6 +2,13 @@
 export const weeklyStringsPT = {
   weekly: {
     hub: {
+      notFound: 'Página não encontrada',
+      pageTitle: 'Raid Lab — Simulador de reides e eventos de Pokémon GO',
+      description:
+        'No Raid Lab, simule reides de Pokémon GO, compare equipes e consulte a Pokédex, a rotação de chefes e a agenda de batalhas Dinamax e Gigamax.',
+      raidTitle: 'Simulador de reides de Pokémon GO · Raid Lab',
+      raidDescription:
+        'Calculadora de DPS e simulador de batalhas de reides de Pokémon GO: Top Counters, clima, Mega, amizade, Poder de Grupo e importação do Poke Genie.',
       previous: 'Última rotação de reides',
       raids: 'Reides',
       brief: 'Boletim tático',

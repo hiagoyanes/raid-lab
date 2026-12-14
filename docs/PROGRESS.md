@@ -1,5 +1,11 @@
 # Project status
 
+## Schedule and search visibility · 2026-12-14
+
+- The daily feed job updated PR #22 while the committed event snapshot remained dated December 6. Refreshed the local snapshot to 60 events and 22 raids. The Max Lab calendar follows the feed independently of measured combat profiles.
+- Removed the eight-boss cutoff for featured tiers and reused the pass classifier directly. Tests use fixed boss samples and check a long rotation with Mega and Shadow bosses.
+- Added site-name markup, consistent bilingual titles, crawlable Pokédex navigation, a static 404 and optional Search Console verification. See [publication and verification](maintaining.md#daily-schedule-publication) for the opt-in Pages rebuild and indexing steps. Production settings and search coverage remain unverified.
+
 ## Integration
 
 - Phase 0 was merged in [PR #19](https://github.com/Raid-Lab-GO/raid-lab-go.github.io/pull/19) at `665bd4d` and tagged `v1.0.0`. The audit confirmed the pure engine, coverage and lint, worker, second charged move import and Playwright CI.

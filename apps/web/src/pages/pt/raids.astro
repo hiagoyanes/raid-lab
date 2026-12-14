@@ -1,11 +1,13 @@
 ---
+import { TRANSLATIONS } from '@raid-lab/i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RaidApp from '../../components/raid/RaidApp';
+const t = TRANSLATIONS.pt;
 ---
 
 <BaseLayout
-  title="RaidLab - Simulador de Reides de Pokémon GO"
-  description="Calculadora de DPS e simulador de batalhas de reides de Pokémon GO: Top Counters, clima, Mega, amizade, Poder de Grupo e importação do Poke Genie."
+  title={t.weekly.hub.raidTitle}
+  description={t.weekly.hub.raidDescription}
   locale="pt"
   canonicalPath="/pt/raids"
   altPath="/en/raids"
@@ -19,6 +21,8 @@ import RaidApp from '../../components/raid/RaidApp';
   >
     <main id="main-content" slot="fallback" class="mx-auto w-full max-w-[1360px] px-4 py-10 sm:px-6 lg:px-8">
       <h1 class="text-xl font-bold text-slate-900 dark:text-white">Simulador de Reides de Pokémon GO</h1>
+      <p class="my-4">{t.weekly.hub.raidDescription}</p>
+      <a href="/pt/events/" class="underline">{t.events.title}</a> · <a href="/pt/dex/" class="underline">Pokédex</a>
     </main>
   </RaidApp>
 </BaseLayout>

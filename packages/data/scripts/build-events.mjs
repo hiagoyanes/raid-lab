@@ -127,6 +127,9 @@ export function readEventSnapshot() {
 }
 
 async function main(args) {
+  // Local builds and previews use the reviewed snapshot. Production refresh is opt-in.
+  if (args.includes('--pages') && (process.env.CF_PAGES_BRANCH !== 'main' || process.env.REFRESH_EVENTS !== '1'))
+    return;
   const dryRun = args.includes('--dry-run');
   const fileOption = (name) => {
     const index = args.indexOf(name);

@@ -1,0 +1,24 @@
+---
+import '../styles/app.css';
+import { TRANSLATIONS } from '@raid-lab/i18n';
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>404 · Raid Lab</title>
+  </head>
+  <body class="glass-canvas min-h-screen flex items-center justify-center p-6 text-slate-900">
+    <main class="glass-panel max-w-md p-6 text-center space-y-4">
+      <h1 class="text-2xl font-extrabold">404 · Raid Lab</h1>
+      {(['pt', 'en'] as const).map(locale => (
+        <p lang={locale}>{TRANSLATIONS[locale].weekly.hub.notFound}
+          <a class="block py-3 font-bold underline" href={`/${locale}/`}>{TRANSLATIONS[locale].weekly.hub.pageTitle}</a>
+        </p>
+      ))}
+    </main>
+  </body>
+</html>

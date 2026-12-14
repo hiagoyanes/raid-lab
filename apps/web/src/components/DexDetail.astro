@@ -8,6 +8,7 @@ import {
   getEffectiveness,
   getPokemonGeneration,
   MOVES_MAP,
+  POKEMON_LIST,
   type Pokemon,
   type PokemonType,
 } from '@raid-lab/engine';
@@ -27,6 +28,8 @@ const t = TRANSLATIONS[locale];
 const d = t.dexDetail;
 const v2 = t.raidV2;
 const altLocale = locale === 'pt' ? 'en' : 'pt';
+const index = POKEMON_LIST.findIndex((entry) => entry.id === pokemon.id);
+const adjacent = [POKEMON_LIST[index - 1], POKEMON_LIST[index + 1]];
 const displayName = localizePokemonName(pokemon.name, locale);
 const artworkUrls = getPokemonArtworkUrls(pokemon.id, pokemon.dex);
 const primaryArtworkUrl = artworkUrls[0] ?? '';
@@ -363,6 +366,13 @@ const simBossHref = `/${locale}/raids${encodeSimHash({
         ))
       }
     </div>
+    <nav aria-label="Pokédex" class="flex flex-wrap justify-between gap-3 text-sm font-bold">
+      {adjacent.map((entry, i) => entry && (
+        <a class="py-3 underline" href={`/${locale}/dex/${entry.id}/`}>
+          {i === 0 && '← '}{formatDexNumber(entry.dex)} {localizePokemonName(entry.name, locale)}{i === 1 && ' →'}
+        </a>
+      ))}
+    </nav>
   </main>
 
   <PortalFooter locale={locale} />

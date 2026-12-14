@@ -1,5 +1,7 @@
 export const eventsStringsEN = {
   maxLab: {
+    pageTitle: 'Pokémon GO Max Battles',
+    schedule: 'Dynamax and Gigantamax schedule',
     title: 'Max Lab',
     description: 'Compare three Pokémon and estimate Max Attack damage against Max Battle bosses.',
     boss: 'Boss',
@@ -33,10 +35,12 @@ export const eventsStringsEN = {
     outcomes: { win: 'Win', fainted: 'Party fainted', timeout: 'Time expired' },
     assumptions:
       'The party uses Fast Attacks. This scenario assumes up to 300 s, 15 IVs and a fixed boss cadence. Meter gain and cadence can be adjusted. External bonuses and dodging are outside this estimate.',
-    bossNotes: 'Boss HP and defense come from community measurements and may change between events.',
+    bossNotes:
+      'The simulator only includes bosses with measured battle data. Boss HP and defense come from community measurements and may change between events.',
     nav: 'Max Battles',
   },
   events: {
+    pageTitle: 'Pokémon GO Events and Raids',
     nav: 'Events',
     title: 'Events and raids',
     description: 'See the Pokémon GO event schedule and the current raid boss rotation.',
@@ -58,7 +62,6 @@ export const eventsStringsEN = {
     shadow: 'Shadow Raids',
     upstream: 'Raid rotation on Leek Duck',
     official: 'Official Pokémon GO news',
-    curatedName: 'Gigantamax Inteleon Max Battle Day',
     stars: (count: string) => `${count}-Star Raids`,
     simulateBoss: 'Counters →',
     viewDex: 'View in Pokédex',

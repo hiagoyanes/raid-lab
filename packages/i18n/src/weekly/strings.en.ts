@@ -2,6 +2,13 @@
 export const weeklyStringsEN = {
   weekly: {
     hub: {
+      notFound: 'Page not found',
+      pageTitle: 'Raid Lab — Pokémon GO Raid Simulator and Events',
+      description:
+        'Use Raid Lab to simulate Pokémon GO raids, compare teams, explore the Pokédex and check raid bosses, Dynamax and Gigantamax events.',
+      raidTitle: 'Pokémon GO Raid Simulator · Raid Lab',
+      raidDescription:
+        'Pokémon GO raid DPS calculator and battle simulator: Top Counters, weather, Mega, friendship, Party Power, and Poke Genie import.',
       previous: 'Latest raid rotation',
       raids: 'Raids',
       brief: 'Tactical brief',

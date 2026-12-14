@@ -17,7 +17,7 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm --filter @raid-lab/web run dev",
-    "build": "pnpm --filter @raid-lab/web run build",
+    "build": "node packages/data/scripts/build-events.mjs --pages && pnpm --filter @raid-lab/web run build",
     "preview": "pnpm --filter @raid-lab/web run preview",
     "lint:arch": "node scripts/check-architecture.mjs",
     "lint": "pnpm run lint:arch && tsc --noEmit && oxlint --deny-warnings",
