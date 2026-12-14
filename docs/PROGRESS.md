@@ -14,6 +14,8 @@
 
 ## Resume from here
 
+- Home redesign (local branch `feat/home-raid-showcase`): bilingual featured raid rotation, per-boss Candy XL suggestions, reduced-motion controls, compact navigation and a live 9:16 editor using the same export pipeline as Tools. After 48 hours the heading identifies the last known rotation. The event snapshot has not been refreshed.
+
 - Use GitHub `main` (`4b0d16f`) as the clean integration baseline. Local `main` tracks `origin/main` directly.
 - **UI Polish, Top 30 PvP IV Table & Redesigned Card PNG Studio (2026-12-06):** Updated "Mais" header dropdown icons to crisp stroke SVGs, replaced broken `best-buddy.webp` with official `best-buddy.png` (plus light-mode contrast for `CandyIcon`), fixed ROI CTA overlap, added Top 30 PvP IV table (`rankPvpSpread` + `PvpRankPanel`), added Pokédex top/bottom 72-item pagination, alt-forms checkbox, collapsible "Mais filtros" with TypeIcons in Pokédex and Moves, removed `10/10/10` CP column from `DexDetail`, aligned evolution cards and localized stage counts in `DexFamilySection`, removed "Future-Proof" jargon from Max Battles alert, and added the redesigned 9:16 Card PNG Studio tab in Tools (and Home) with active Dynamax/Gigantamax bosses, Pokémon artwork, Pokémon GO badge, community logo upload (`data:` URI), meeting address, and live preview.
 - Start the next session from the Raid Lab repository root so ai-memory applies the `raid-lab/hiagoyanes-raid-lab` scope. See [AI memory](ai-memory.md) for capture and queue recovery.
