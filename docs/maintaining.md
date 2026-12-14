@@ -27,3 +27,19 @@ Operational runbook for deploying, refreshing game data, monitoring cookieless a
 - **Provider:** [Umami Cloud](https://umami.is/) — cookieless, aggregate pageview metrics only (see `/pt/privacidade` and `/en/privacy`). No cookies, no IP retention, no personal profiles, and zero Poke Genie CSV or screenshot uploads.
 - **Configuration:** `apps/web/src/layouts/BaseLayout.astro` injects the Umami script only when `PUBLIC_UMAMI_WEBSITE_ID` is defined at build time (configured as a Cloudflare Pages environment variable; omitted in local dev and CI so test runs send nothing). `data-domains` restricts reporting to `raid-lab.pages.dev` and `raid-lab-go.github.io`.
 - **Incident Response (`D6.10`):** If a secret or token is ever accidentally committed or exposed in CI logs, revoke and rotate it immediately at the provider (`D6.01`) before cleaning Git history.
+
+## Daily schedule publication
+
+The scheduled job updates a review PR. A successful run alone does not change the public HTML. The raid list expires 48 hours after the last successful fetch. Max Lab uses the event feed for dates and measured profiles for damage estimates.
+
+After release approval, enable automatic publication in this order.
+
+1. In the Cloudflare Pages production environment set `REFRESH_EVENTS=1`. The root build command fetches and validates both feeds on `main` before Astro runs. Other branches and local builds use the committed snapshot.
+2. Create a [Pages deploy hook](https://developers.cloudflare.com/pages/configuration/deploy-hooks/) for `main` and store its URL as the GitHub Actions repository secret `PAGES_DEPLOY_HOOK`. Never put the URL in a public variable. The daily job requests one rebuild after validation. No automatic merge is involved.
+3. Check the Pages deployment result separately from the hook response. Compare the timestamp on both localized home pages with the run time. Invalid feeds stop the build, leaving the previous deployment in place. Remove the hook secret and unset the flag to restore reviewed releases.
+
+Keep reviewing the snapshot PR for offline builds and the weekly digest. The Game Master update remains a separate review.
+
+## Google Search
+
+Use a URL-prefix property for `https://raid-lab.pages.dev/` in Search Console. For HTML tag verification, set `PUBLIC_GOOGLE_SITE_VERIFICATION` to the tag's content value before building. Keep it in place after verification. Submit [the sitemap index](https://raid-lab.pages.dev/sitemap-index.xml) and inspect the root, both localized home pages and a sample Pokédex detail. Check the rendered HTML, selected canonical and crawl status before requesting indexing. Monitor branded queries, indexing errors and mobile Core Web Vitals after release. The root preserves simulation links and locale routing. Only localized canonical pages belong in the sitemap.

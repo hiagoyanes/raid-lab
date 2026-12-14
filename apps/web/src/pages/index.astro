@@ -1,5 +1,8 @@
 ---
 import '../styles/app.css';
+import SiteIdentity from '../components/SiteIdentity.astro';
+import { TRANSLATIONS } from '@raid-lab/i18n';
+const hub = TRANSLATIONS.pt.weekly.hub;
 ---
 
 <!doctype html>
@@ -7,16 +10,23 @@ import '../styles/app.css';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Raid Lab — Pokémon GO</title>
+    <title>{hub.pageTitle}</title>
+    <meta name="description" content={hub.description} />
+    <meta property="og:site_name" content="Raid Lab" />
+    <meta property="og:title" content={hub.pageTitle} />
+    <meta property="og:description" content={hub.description} />
+    <meta property="og:image" content={new URL('/og-image.png', Astro.site)} />
+    <SiteIdentity />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline src="/root-redirect.js"></script>
   </head>
   <body class="glass-canvas min-h-screen flex items-center justify-center p-6 text-slate-900 dark:text-slate-100">
     <main class="glass-panel max-w-md w-full p-6 text-center space-y-4">
-      <h1 class="text-lg font-extrabold tracking-tight">RaidLab</h1>
+      <h1 class="text-lg font-extrabold tracking-tight">Raid Lab</h1>
+      <p>{hub.description}</p>
       <div class="flex items-center justify-center gap-3 text-sm font-semibold">
         <a href="/pt/" class="glass-control px-4 py-2 hover:bg-white/80 dark:hover:bg-white/10">Português (BR)</a>
-        <a href="/en/" class="glass-control px-4 py-2 hover:bg-white/80 dark:hover:bg-white/10">English</a>
+        <a lang="en" href="/en/" class="glass-control px-4 py-2 hover:bg-white/80 dark:hover:bg-white/10">English</a>
       </div>
     </main>
   </body>

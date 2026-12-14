@@ -35,3 +35,20 @@ export function updateEventBoard(board: HTMLElement, now: Date): void {
   board.querySelector('[data-raid-list]')?.toggleAttribute('hidden', stale);
   board.querySelector('[data-raid-stale]')?.toggleAttribute('hidden', !stale);
 }
+
+export function watchEventBoard() {
+  const board = document.querySelector<HTMLElement>('[data-event-board]');
+  if (!board) return;
+  let timer: number;
+  const refresh = () => {
+    window.clearTimeout(timer);
+    const now = new Date();
+    updateEventBoard(board, now);
+    const remaining = Number(board.dataset.raidExpiry) - now.valueOf();
+    timer = window.setTimeout(refresh, remaining > 0 ? Math.min(remaining, 60_000) : 60_000);
+  };
+  refresh();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+}

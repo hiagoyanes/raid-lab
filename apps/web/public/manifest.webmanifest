@@ -1,6 +1,6 @@
 {
-  "name": "RaidLab — Pokémon GO Tactical Planner",
-  "short_name": "RaidLab",
+  "name": "Raid Lab — Pokémon GO Tactical Planner",
+  "short_name": "Raid Lab",
   "description": "Tactical Raid & Max Battle Investment Planner for Pokémon GO (PT-BR & EN).",
   "start_url": "/pt/",
   "scope": "/",

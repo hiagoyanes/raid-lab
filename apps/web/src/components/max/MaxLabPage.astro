@@ -1,4 +1,5 @@
 ---
+import snapshot from '@raid-lab/data/live-events.json';
 import { MOVES_MAP, POKEMON_MAP, type PokemonType } from '@raid-lab/engine';
 import { MAX_METHOD_SOURCE, MAX_SUPPORT_SOURCE, TRANSLATIONS, localizeMoveName, localizePokemonName } from '@raid-lab/i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -12,6 +13,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = TRANSLATIONS[locale].maxLab;
+const schedule = snapshot.events.filter(event => /\b(?:Dynamax|Gigantamax|Max Monday|Max Battle)\b/i.test(event.name));
 const path = `/${locale}/max/`;
 const altPath = locale === 'pt' ? '/en/max/' : '/pt/max/';
 
@@ -74,14 +76,26 @@ const roster: PlannerPokemon[] = species.map(({ id, signature }) => {
 });
 ---
 
-<BaseLayout title={`${t.title} · Raid Lab`} description={t.description} {locale} canonicalPath={path} {altPath}>
+<BaseLayout title={`${t.pageTitle} · Raid Lab`} description={t.description} {locale} canonicalPath={path} {altPath}>
   <div class="min-h-screen flex flex-col">
     <PortalHeader {locale} active="max" altHref={altPath} />
     <main id="main-content" class="mx-auto w-full max-w-[1100px] flex-1 px-4 py-7 sm:px-6 lg:px-8">
       <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{t.title}</h1>
+      <section class="my-4 space-y-2" data-event-board data-locale={TRANSLATIONS[locale].numberLocale}>
+        <h2 class="text-base font-bold"><a class="underline" href={`/${locale}/events/`}>{t.schedule}</a></h2>
+        <ul class="space-y-2 text-sm">
+          {schedule.map(event => (
+            <li data-event-start={event.start ?? ''} data-event-end={event.end ?? ''}>
+              <a class="underline" href={event.url} lang="en">{event.name}</a>
+              {event.start && <time class="ml-2 tabular-nums" datetime={event.start}>{event.start.slice(0, 10)}</time>}
+            </li>
+          ))}
+        </ul>
+        <p data-empty-schedule hidden>{TRANSLATIONS[locale].events.empty}</p>
+        <p class="text-sm">{t.bossNotes}</p>
+      </section>
       <MaxPlanner {locale} {bosses} {roster} client:load />
       <p class="mt-5 text-xs text-slate-600 dark:text-slate-300">
-        {t.bossNotes}{' '}
         <a class="underline underline-offset-4" href={MAX_METHOD_SOURCE}>
           {t.source}
         </a>
@@ -91,3 +105,8 @@ const roster: PlannerPokemon[] = species.map(({ id, signature }) => {
     <PortalFooter {locale} />
   </div>
 </BaseLayout>
+
+<script>
+  import { watchEventBoard } from '../events/updateEventBoard';
+  watchEventBoard();
+</script>

@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HubHome from '../../components/HubHome.astro';
 
+import { TRANSLATIONS } from '@raid-lab/i18n';
+const hub = TRANSLATIONS.pt.weekly.hub;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
@@ -11,14 +13,13 @@ const jsonLd = {
   applicationCategory: 'GameApplication',
   operatingSystem: 'Any',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-  description:
-    'Simulador de reides, Top Counters, Pokédex estática e ferramentas gratuitas sem anúncios para Pokémon GO.',
+  description: hub.description,
 };
 ---
 
 <BaseLayout
-  title="Raid Lab — Ecossistema Pokémon GO"
-  description="Simulador de reides, Top Counters, importação do Poke Genie e ecossistema gratuito de ferramentas para Pokémon GO."
+  title={hub.pageTitle}
+  description={hub.description}
   locale="pt"
   canonicalPath="/pt/"
   altPath="/en/"

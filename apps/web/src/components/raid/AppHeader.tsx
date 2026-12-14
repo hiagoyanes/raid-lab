@@ -64,12 +64,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         <div className="glass-bar mx-auto flex max-w-[1360px] flex-wrap md:flex-nowrap items-center justify-between gap-2 sm:gap-4 rounded-[20px] px-3 py-2.5 sm:px-5">
           <a
             href={homeHref ?? `/${locale}/`}
-            aria-label="RaidLab"
+            aria-label="Raid Lab"
             className="flex items-center gap-2.5 min-w-0 shrink-0 hover:opacity-90 transition-opacity"
           >
             <BrandPokeballIcon size={28} className="shrink-0" />
             <span className="hidden min-[400px]:inline truncate text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
-              RaidLab
+              Raid Lab
             </span>
             <span className="pokedex-leds hidden lg:inline-flex ml-1" aria-hidden="true">
               <span className="pokedex-led-main"></span>

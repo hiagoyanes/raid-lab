@@ -1,0 +1,15 @@
+---
+const verification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+---
+
+{verification && <meta name="google-site-verification" content={verification} />}
+<script is:inline type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Raid Lab",
+    "alternateName": "RaidLab",
+    "url": "https://raid-lab.pages.dev/",
+    "inLanguage": ["pt-BR", "en"]
+  }
+</script>

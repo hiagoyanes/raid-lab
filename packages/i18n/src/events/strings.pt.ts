@@ -1,5 +1,7 @@
 export const eventsStringsPT = {
   maxLab: {
+    pageTitle: 'Batalhas Max de Pokémon GO',
+    schedule: 'Agenda de Dinamax e Gigamax',
     title: 'Max Lab',
     description: 'Compare três Pokémon e estime o dano dos Ataques Max contra chefes de Batalhas Max.',
     boss: 'Chefe',
@@ -33,10 +35,12 @@ export const eventsStringsPT = {
     outcomes: { win: 'Vitória', fainted: 'Equipe desmaiou', timeout: 'Tempo esgotado' },
     assumptions:
       'A equipe usa Ataques Ágeis. O cenário assume até 300 s, IVs 15 e uma cadência fixa do chefe. Medidor e intervalo são valores ajustáveis. Bônus externos e esquivas ficam fora da estimativa.',
-    bossNotes: 'PS e defesa do chefe vêm de medições da comunidade e podem mudar entre eventos.',
+    bossNotes:
+      'O simulador inclui apenas chefes com dados de combate medidos. PS e defesa do chefe vêm de medições da comunidade e podem mudar entre eventos.',
     nav: 'Batalhas Max',
   },
   events: {
+    pageTitle: 'Eventos e reides de Pokémon GO',
     nav: 'Eventos',
     title: 'Eventos e reides',
     description: 'Confira a agenda de Pokémon GO e a rotação de chefes de reide.',
@@ -58,7 +62,6 @@ export const eventsStringsPT = {
     shadow: 'Reides Sombrosas',
     upstream: 'Rotação no Leek Duck',
     official: 'Notícias oficiais de Pokémon GO',
-    curatedName: 'Dia de Batalhas Max com Inteleon Gigamax',
     stars: (count: string) => `Reides de ${count} ${count === '1' ? 'estrela' : 'estrelas'}`,
     simulateBoss: 'Counters →',
     viewDex: 'Ver na Pokédex',

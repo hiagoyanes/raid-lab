@@ -18,15 +18,7 @@ const e = t.events;
 const expiry = Date.parse(snapshot.updatedAt) + 48 * 60 * 60 * 1000;
 const stale = Date.now() >= expiry;
 const publishedOn = new Date(snapshot.updatedAt);
-const curatedId = 'gigantamax-inteleon-max-battle-day-2026';
-const curated = {
-  id: curatedId,
-  name: e.curatedName,
-  url: `https://pokemongo.com/${locale === 'pt' ? 'pt-BR/' : ''}news/${curatedId}`,
-  start: '2026-12-05T14:00:00.000',
-  end: '2026-12-05T17:00:00.000',
-};
-const events = [...snapshot.events.filter((event) => event.id !== curated.id), curated].sort((a, b) =>
+const events = [...snapshot.events].sort((a, b) =>
   (a.start ?? '9999').localeCompare(b.start ?? '9999')
 );
 
@@ -93,7 +85,7 @@ const path = `/${locale}/events/`;
 const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
 ---
 
-<BaseLayout title={`${e.title} · Raid Lab`} description={e.description} locale={locale} canonicalPath={path} {altPath}>
+<BaseLayout title={`${e.pageTitle} · Raid Lab`} description={e.description} locale={locale} canonicalPath={path} {altPath}>
   <div class="min-h-screen flex flex-col">
     <PortalHeader {locale} active="events" altHref={altPath} />
     <main id="main-content" class="mx-auto w-full max-w-[1200px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
@@ -154,8 +146,7 @@ const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
           <p class="mt-4 text-sm" data-empty-schedule hidden>{e.empty}</p>
           <ul class="mt-3 space-y-2.5">
             {
-              events.map((event) => {
-                const ev = event as typeof event & { image?: string; heading?: string };
+              events.map((ev) => {
                 return (
                   <li
                     class="go-tray flex flex-col sm:flex-row sm:items-center gap-3 p-3 transition-colors hover:border-[#0E7C6B]/40"
@@ -313,25 +304,6 @@ const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
 </BaseLayout>
 
 <script>
-  import { updateEventBoard } from './events/updateEventBoard';
-
-  const board = document.querySelector<HTMLElement>('[data-event-board]');
-  if (board) {
-    const expiry = Number(board.dataset.raidExpiry);
-    let expiryTimer: number | undefined;
-    const refresh = () => {
-      window.clearTimeout(expiryTimer);
-      const now = new Date();
-      updateEventBoard(board, now);
-      const remaining = expiry - now.valueOf();
-      if (remaining > 0) {
-        expiryTimer = window.setTimeout(refresh, Math.min(remaining, 2_147_483_647));
-      }
-    };
-
-    refresh();
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) refresh();
-    });
-  }
+  import { watchEventBoard } from './events/updateEventBoard';
+  watchEventBoard();
 </script>

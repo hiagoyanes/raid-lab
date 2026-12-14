@@ -30,3 +30,14 @@ jobs:
           title: 'Refresh event schedule and raid rotation'
           body: 'Validated ScrapedDuck snapshot. Review the event and raid changes before merging.'
           add-paths: packages/data/snapshots/live-events.json
+
+      - name: Request a fresh Pages build when configured
+        if: github.ref == 'refs/heads/main'
+        env:
+          PAGES_DEPLOY_HOOK: ${{ secrets.PAGES_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$PAGES_DEPLOY_HOOK" ]; then
+            echo "::notice::No Pages hook configured. Publishing requires merging the snapshot PR."
+            exit 0
+          fi
+          curl --fail --silent --max-time 30 --proto '=https' --request POST --output /dev/null "$PAGES_DEPLOY_HOOK"

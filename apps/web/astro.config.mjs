@@ -100,7 +100,10 @@ export default defineConfig({
     sitemap({
       // Exclude client-side root redirector and noindex privacy pages (D8.07 / Overlay E.2).
       filter: (page) =>
-        page !== 'https://raid-lab.pages.dev/' && !page.endsWith('/privacidade/') && !page.endsWith('/privacy/'),
+        new URL(page).pathname !== '/' &&
+        !page.endsWith('/404.html') &&
+        !page.endsWith('/privacidade/') &&
+        !page.endsWith('/privacy/'),
     }),
     cspBuildGate(),
   ],

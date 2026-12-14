@@ -78,9 +78,13 @@ test('renders Home Hub, accessible theme toggle, JSON-LD, localized Raid Simulat
 
   // Overlay E: Trailing-slash canonical, WebApplication JSON-LD, and filtered sitemap-0.xml.
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://raid-lab.pages.dev/pt/');
-  const homeLdRaw = await page.locator('script[type="application/ld+json"]').textContent();
-  expect(homeLdRaw).toBeTruthy();
-  expect(JSON.parse(homeLdRaw!)['@type']).toBe('WebApplication');
+  const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(schemas.map((value) => JSON.parse(value))).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ '@type': 'WebSite', name: 'Raid Lab', url: 'https://raid-lab.pages.dev/' }),
+      expect.objectContaining({ '@type': 'WebApplication', name: 'Raid Lab' }),
+    ])
+  );
 
   const sitemapRes = await page.request.get('/sitemap-0.xml');
   expect(sitemapRes.status()).toBe(200);
@@ -214,15 +218,22 @@ test.describe('event schedule', () => {
 
   test('keeps local event hours and hides a stale raid rotation under CSP', async ({ page }) => {
     const errors = await monitorRuntimeAndCspErrors(page);
-    await page.clock.setFixedTime(new Date('2026-12-05T17:30:00Z'));
+    const snapshot = JSON.parse(
+      readFileSync(new URL('../packages/data/snapshots/live-events.json', import.meta.url), 'utf8')
+    ) as {
+      events: { name: string; start: string | null; end: string | null }[];
+    };
+    const local = snapshot.events.find(({ start, end }) => start && end && !start.endsWith('Z'))!;
+    const instant = new Date(local.start + '-03:00');
+    await page.clock.setFixedTime(instant);
 
     await page.goto('/pt/events/');
     await expect(page.getByRole('heading', { name: 'Eventos e reides' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Otimizador de Mega Evolução (Doce GG)' })).toBeVisible();
     expect(await page.locator('[data-raid-list] img').count()).toBeGreaterThan(5);
-    const battleDay = page.getByRole('listitem').filter({ hasText: 'Dia de Batalhas Max com Inteleon Gigamax' });
+    const battleDay = page.getByRole('listitem').filter({ hasText: local.name });
     await expect(battleDay.getByText('Em andamento')).toBeVisible();
-    await expect(battleDay.locator('time').first()).toContainText('14:00');
+    await expect(battleDay.locator('time').first()).toContainText(local.start!.slice(11, 16));
     await expect(battleDay.getByText('Horário local')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 
@@ -345,7 +356,10 @@ test('keeps the raid selection, Mega recommendations and card studio usable at 3
   await expect(dots.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await main.getByRole('button', { name: 'Próximo chefe' }).click();
   await expect(dots.first()).toHaveAttribute('aria-pressed', 'true');
-  await main.getByText('Personalizar card', { exact: true }).press('Enter');
+  const customize = main.getByRole('button', { name: 'Personalizar card' });
+  await customize.focus();
+  await expect(main.locator('astro-island[ssr]').filter({ has: page.getByText('Personalizar card') })).toHaveCount(0);
+  await customize.press('Enter');
   await main.getByLabel(/Endereço de Encontro/).fill('Centro');
   await expect(main.getByRole('img', { name: /Prévia do Card/ })).toHaveAttribute('src', /^data:image\/png/, {
     timeout: 15000,
@@ -393,4 +407,25 @@ test('labels the last known rotation after 48 hours even with Home open', async 
   await expect(heading).toHaveText('Reides ativas');
   await page.clock.fastForward(61_000);
   await expect(heading).toHaveText('Última rotação de reides');
+});
+
+test('exposes the brand and both home pages without JavaScript', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Raid Lab');
+  const identity = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(JSON.parse(identity!)).toMatchObject({
+    '@type': 'WebSite',
+    name: 'Raid Lab',
+    url: 'https://raid-lab.pages.dev/',
+  });
+  for (const lang of ['pt', 'en']) {
+    await page.locator(`a[href="/${lang}/"]`).first().click();
+    await expect(page).toHaveTitle(/^Raid Lab .*Pokémon GO/);
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', 'Raid Lab');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://raid-lab.pages.dev/${lang}/`);
+    await expect(page.locator('main a[href="/' + lang + '/raids/"]').first()).toBeVisible();
+    await page.goto('/');
+  }
+  await page.close();
 });

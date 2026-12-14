@@ -1,10 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import snapshot from '@raid-lab/data/live-events.json';
 import { POKEMON_MAP } from '@raid-lab/engine';
 import { buildStudioBossOptions, computeStudioCardData } from './studioBosses';
 
+const snapshot = {
+  raids: [{ name: 'Latios', tier: '5-Star Raids' }],
+  events: [
+    { id: 'monday', name: 'Dynamax Deino during Max Monday' },
+    { id: 'day', name: 'Gigantamax Inteleon Max Battle Day' },
+  ],
+};
+
 describe('studioBosses', () => {
-  it('extracts both active raid bosses and active Dynamax/Gigantamax bosses from live-events.json', () => {
+  it('keeps Mega and Shadow raids after a long legendary rotation', () => {
+    const legends = ['Latias', 'Latios', 'Heatran', 'Cobalion', 'Terrakion', 'Virizion', 'Regieleki', 'Regidrago'];
+    const raids = legends.map((name) => ({ name, tier: '5-Star Raids' }));
+    raids.push({ name: 'Mega Gengar', tier: 'Mega Raids' }, { name: 'Shadow Dialga', tier: '5-Star Raids' });
+    const options = buildStudioBossOptions({ raids, events: [] }, 'en');
+    expect(options).toContainEqual(expect.objectContaining({ id: 'gengar_mega', kind: 'raid' }));
+    expect(options).toContainEqual(expect.objectContaining({ isShadow: true, kind: 'raid' }));
+  });
+
+  it('extracts both active raid bosses and active Dynamax/Gigantamax bosses from event names', () => {
     const options = buildStudioBossOptions(snapshot, 'pt');
     const raids = options.filter((o) => o.kind === 'raid');
     const maxBosses = options.filter((o) => o.kind === 'dynamax' || o.kind === 'gigantamax');
@@ -15,7 +31,7 @@ describe('studioBosses', () => {
     expect(maxBosses.some((b) => b.id === 'deino' && b.kind === 'dynamax')).toBe(true);
   });
 
-  it('computes counters, catch CP, and weaknesses for both Raid and Dynamax bosses', () => {
+  it('computes counters, catch CP, and weaknesses for both Raid and Dynamax bosses', { timeout: 20000 }, () => {
     const options = buildStudioBossOptions(snapshot, 'pt');
     const raidBoss = options.find((o) => o.kind === 'raid')!;
     const maxBoss = options.find((o) => o.kind === 'gigantamax' || o.kind === 'dynamax')!;

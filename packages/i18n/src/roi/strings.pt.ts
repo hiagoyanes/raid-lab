@@ -3,7 +3,7 @@ export const roiStringsPT = {
   roi: {
     navRoiBox: 'Investimentos',
     tabLabel: 'ROI de Investimento',
-    pageTitle: 'Planejador de ROI de Investimento — Poeira Estelar, Doce GG e MT de Elite | RaidLab',
+    pageTitle: 'Planejador de ROI de Investimento — Poeira Estelar, Doce GG e MT de Elite | Raid Lab',
     pageDescription:
       'Descubra se vale gastar Poeira Estelar, Doce GG e MT de Elite: compare Nv. 30→40 vs. 40→50 e veja a Cobertura de Meta em Reides.',
     heading: 'Planejador de ROI de Investimento',
@@ -42,7 +42,7 @@ export const roiStringsPT = {
     boxExportJson: 'Exportar Box (JSON)',
     boxImportJson: 'Importar JSON',
     boxImportedCount: (n: number) => `${n} Pokémon importados para sua Box local.`,
-    boxImportError: 'Arquivo JSON inválido para a Box do RaidLab.',
+    boxImportError: 'Arquivo JSON inválido para a Box do Raid Lab.',
     boxLocalBadge: 'No navegador · Sem overlay · Sem acesso à conta',
   },
 } as const;
