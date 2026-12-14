@@ -1,19 +1,13 @@
 ---
-import { getPokemonArtworkUrls } from '@raid-lab/data';
 import snapshot from '@raid-lab/data/live-events.json';
-import { buildWeeklyActionPlan, recommendMegaForCandyXl, resolveRaidBossName, type PassVerdict, type Pokemon } from '@raid-lab/engine';
-import { localizePokemonName, TRANSLATIONS } from '@raid-lab/i18n';
-import {
-  BattleIcon,
-  MegaHelixIcon,
-  PokedexIcon,
-  TYPE_META,
-  TypeInlineList,
-} from '@raid-lab/ui';
+import { TRANSLATIONS } from '@raid-lab/i18n';
+import { ArrowUpRight } from 'lucide-react';
 import PortalFooter from './PortalFooter.astro';
 import PortalHeader from './PortalHeader.astro';
 import { WeeklyCardStudio } from './weekly/WeeklyCardStudio';
 import { buildStudioBossOptions } from './weekly/studioBosses';
+import { buildHomeShowcaseBosses } from './weekly/homeShowcaseData';
+import { ActiveRaidsShowcase } from './weekly/ActiveRaidsShowcase';
 
 interface Props {
   locale: 'pt' | 'en';
@@ -21,305 +15,60 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = TRANSLATIONS[locale];
-const p = t.portal;
-const e = t.events;
-const raidsHref = `/${locale}/raids`;
-const dexHref = `/${locale}/dex`;
-const movesHref = `/${locale}/moves`;
-const typesHref = `/${locale}/types`;
-const toolsHref = `/${locale}/tools`;
-const eventsHref = `/${locale}/events`;
-
-const modules = [
-  { id: 'raids', title: p.modRaidsTitle, href: raidsHref, status: p.statusLive, live: true, summary: p.modRaidsSummary },
-  { id: 'dex', title: p.modDexTitle, href: dexHref, status: p.statusLive, live: true, summary: p.modDexSummary },
-  { id: 'tools', title: p.modToolsTitle, href: toolsHref, status: p.statusLive, live: true, summary: p.modToolsSummary },
-  { id: 'moves', title: p.modMovesTitle, href: movesHref, status: p.statusLive, live: true, summary: p.modMovesSummary },
-  { id: 'events', title: p.modEventsTitle, href: eventsHref, status: p.statusLive, live: true, summary: p.modEventsSummary },
-  { id: 'max', title: t.maxLab.title, href: `/${locale}/max`, status: p.statusLive, live: true, summary: t.maxLab.description },
-  { id: 'guides', title: p.modGuidesTitle, href: `/${locale}/guides`, status: p.statusLive, live: true, summary: p.modGuidesSummary },
-];
-
-function encodeSimHash(payload: Record<string, unknown>): string {
-  const b64 = Buffer.from(JSON.stringify(payload), 'utf8')
-    .toString('base64')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
-  return `#s=${b64}`;
-}
-
-const resolvedRaids = snapshot.raids.map((raid) => {
-  const resolved = resolveRaidBossName(raid.name, raid.tier, raid.shiny);
-  const pok = resolved.pokemon;
-  const spriteUrl = pok ? (getPokemonArtworkUrls(pok.id, pok.dex)[0] ?? '') : '';
-  const simHref = pok
-    ? `/${locale}/raids/${encodeSimHash({
-        defenderId: pok.id,
-        defType1: pok.types[0],
-        defType2: pok.types[1] ?? '',
-        defFastId: pok.quick[0] ?? 'TACKLE',
-        defChargedId: pok.charged[0] ?? 'STRUGGLE',
-        bossShadow: resolved.isShadow,
-        raidTier: resolved.raidTierCode,
-      })}`
-    : raidsHref;
-  return {
-    ...raid,
-    resolved,
-    spriteUrl,
-    simHref,
-  };
-});
-
-// Highlight Tier 5, Mega, and Super Mega bosses first on the Command Center
-const featuredBosses = resolvedRaids
-  .filter((r) => r.resolved.pokemon && (r.resolved.raidTierCode === '5' || r.resolved.raidTierCode === '4' || r.resolved.raidTierCode === '7'))
-  .slice(0, 8);
-
-const activeBossPokemon = resolvedRaids.map((r) => r.resolved.pokemon).filter((pok): pok is Pokemon => pok !== null);
-const topMegaRec = recommendMegaForCandyXl(activeBossPokemon, 1)[0];
-const weeklyPlan = buildWeeklyActionPlan(
-  featuredBosses.map((b) => ({
-    pokemon: b.resolved.pokemon!,
-    raidTierCode: b.resolved.raidTierCode,
-    isShadow: b.resolved.isShadow,
-  })),
-  locale
-);
-const verdictByBossId = new Map(weeklyPlan.bosses.map((b) => [b.pokemon.id, b.passVerdict]));
-const verdictStyle: Record<PassVerdict, string> = {
-  premium: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/30',
-  free_daily: 'bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/30',
-  dex_only: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/25',
+const hub = t.weekly.hub;
+const options = buildStudioBossOptions(snapshot, locale);
+const bosses = buildHomeShowcaseBosses(options, locale);
+const expiry = Date.parse(snapshot.updatedAt) + 48 * 60 * 60 * 1000;
+const date = new Date(snapshot.updatedAt).toLocaleDateString(t.numberLocale, { dateStyle: 'medium', timeZone: 'UTC' });
+const links = {
+  max: t.maxLab.nav,
+  dex: t.portal.navDex,
+  events: t.events.nav,
+  tools: t.portal.navTools,
+  moves: t.portal.navMoves,
+  types: t.portal.navTypes,
+  guides: t.portal.modGuidesTitle,
 };
-const w = t.weekly;
-const studioBosses = buildStudioBossOptions(snapshot, locale);
 ---
 
 <div class="min-h-screen flex flex-col">
-  <PortalHeader locale={locale} active="home" altHref={p.altHomeHref} />
-
-  <main id="main-content" class="mx-auto w-full max-w-[1360px] flex-1 px-4 py-8 sm:px-6 lg:px-8 space-y-8">
-    {/* Hero Banner with Pokémon Visual Showcase */}
-    <section class="glass-panel relative overflow-hidden p-7 sm:p-10">
-      <svg
-        viewBox="0 0 100 100"
-        class="pointer-events-none absolute -right-10 -bottom-12 h-64 w-64 opacity-[0.05] dark:opacity-[0.07] text-slate-900 dark:text-white"
-        aria-hidden="true"
-      >
-        <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="8" />
-        <line x1="6" y1="50" x2="36" y2="50" stroke="currentColor" stroke-width="8" />
-        <line x1="64" y1="50" x2="94" y2="50" stroke="currentColor" stroke-width="8" />
-        <circle cx="50" cy="50" r="14" fill="none" stroke="currentColor" stroke-width="8" />
-      </svg>
-
-      <div class="relative z-10 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">
-        <div class="max-w-2xl space-y-4">
-          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#1A3538] dark:text-[#E8F3F4]">
-            {p.heroTitle}
-          </h1>
-          <p class="text-sm sm:text-base leading-relaxed text-[#435E61] dark:text-[#96B1B4]">
-            {p.heroLead}
-          </p>
-          <div class="pt-2 flex flex-wrap gap-2.5">
-            <a
-              href={raidsHref}
-              class="go-cta inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold shadow-xs"
-            >
-              {p.ctaRaids}
-            </a>
-            <a
-              href={dexHref}
-              class="glass-control inline-flex items-center rounded-full px-4 py-2.5 text-sm font-semibold text-[#1A3538] dark:text-[#E8F3F4]"
-            >
-              {p.ctaDex}
-            </a>
-            <a
-              href={toolsHref}
-              class="glass-control inline-flex items-center rounded-full px-4 py-2.5 text-sm font-semibold text-[#1A3538] dark:text-[#E8F3F4]"
-            >
-              {p.ctaTools}
-            </a>
-          </div>
-        </div>
-
-        {/* Mega Candy XL Daily Recommendation Card inside Hero */}
-        {
-          topMegaRec && (
-            <div class="go-tray p-4 sm:p-5 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="go-mega-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
-                  <MegaHelixIcon size={13} />
-                  <span>{e.megaXlTitle}</span>
-                </span>
-              </div>
-              <a
-                href={`/${locale}/dex/${topMegaRec.mega.id}/`}
-                class="flex items-center gap-3.5 rounded-[12px] border border-[#CFE0DD] dark:border-[#23383D] bg-white dark:bg-[#111C1F] p-3 hover:border-[#BE185D]/50 transition-colors"
-              >
-                <img
-                  src={getPokemonArtworkUrls(topMegaRec.mega.id, topMegaRec.mega.dex)[0] ?? ''}
-                  alt={localizePokemonName(topMegaRec.mega.name, locale)}
-                  width="56"
-                  height="56"
-                  loading="lazy"
-                  decoding="async"
-                  referrerpolicy="no-referrer"
-                  class="h-14 w-14 shrink-0 object-contain drop-shadow-sm"
-                />
-                <div class="min-w-0 flex-1">
-                  <div class="truncate text-sm font-extrabold text-[#1A3538] dark:text-[#E8F3F4]">
-                    {localizePokemonName(topMegaRec.mega.name, locale)}
-                  </div>
-                  <div class="mt-0.5 font-mono text-xs font-bold tabular-nums text-[#0E7C6B] dark:text-[#2DD4BF]">
-                    {e.megaXlCovers(topMegaRec.coveredCount, topMegaRec.totalBosses)}
-                  </div>
-                  <div class="mt-1">
-                    <TypeInlineList types={topMegaRec.sharedTypes} iconSize={14} locale={locale} />
-                  </div>
-                </div>
-              </a>
-              <p class="text-[11px] leading-relaxed text-[#435E61] dark:text-[#96B1B4]">{e.megaXlSubtitle}</p>
-            </div>
-          )
-        }
+  <PortalHeader locale={locale} active="home" altHref={t.portal.altHomeHref} />
+  <main id="main-content" class="mx-auto w-full max-w-[1360px] flex-1 px-4 py-8 sm:px-6 lg:px-8 flex flex-col gap-7 text-[#1A3538] dark:text-[#E8F3F4]">
+    <div class="space-y-2">
+      <p class="font-mono text-xs font-bold tracking-wider uppercase text-[#096757] dark:text-teal-300">
+        {hub.brief} <span aria-hidden="true"> / </span> <time datetime={snapshot.updatedAt} class="tabular-nums">{date}</time>
+      </p>
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight" data-home-expiry={expiry} data-current={hub.title} data-previous={hub.previous}>{Date.now() >= expiry ? hub.previous : hub.title}</h1>
+      <p class="text-[#435E61] dark:text-[#96B1B4]">{bosses.length ? hub.lead : hub.empty}</p>
+    </div>
+    {bosses.length ? (
+      <ActiveRaidsShowcase client:load locale={locale} bosses={bosses} />
+    ) : (
+      <a class="go-cta inline-flex self-start px-5 py-3 rounded-xl" href={`/${locale}/raids/`}>{t.portal.ctaRaids}</a>
+    )}
+    <WeeklyCardStudio client:visible locale={locale} bosses={options} layout="home" />
+    <nav aria-label={hub.explore}>
+      <h2 class="text-sm font-bold">{hub.explore}</h2>
+      <div class="flex flex-wrap gap-x-6 mt-1">
+        {Object.entries(links).map(([route, label]) => (
+          <a href={`/${locale}/${route}/`} aria-label={`${label} · ${hub.explore}`} class="inline-flex items-center gap-1 min-h-11 text-sm font-bold text-[#096757] dark:text-teal-300 hover:underline">
+            {label}<ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        ))}
       </div>
-    </section>
-
-    {/* Tactical Command Center: Active 5-Star & Mega Raid Bosses with 1-Click Simulator Deep Links */}
-    {
-      featuredBosses.length > 0 && (
-        <section class="glass-panel p-5 sm:p-7 space-y-4">
-          <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 class="text-lg md:text-xl font-extrabold tracking-tight text-[#1A3538] dark:text-[#E8F3F4]">
-                {p.commandCenterTitle}
-              </h2>
-              <p class="text-xs md:text-sm text-[#435E61] dark:text-[#96B1B4]">{p.commandCenterSubtitle}</p>
-            </div>
-            <a href={eventsHref} class="text-xs font-bold text-sky-700 dark:text-sky-300 hover:underline">
-              {p.commandCenterAllEvents}
-            </a>
-          </div>
-
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredBosses.map((boss) => {
-              const pok = boss.resolved.pokemon!;
-              const typeColor = TYPE_META[pok.types[0]]?.color ?? '#0284c7';
-              const verdict = verdictByBossId.get(pok.id) ?? 'free_daily';
-              return (
-                <a
-                  href={boss.simHref}
-                  style={`border-top: 3px solid ${typeColor};`}
-                  class="glass-control group flex items-center gap-3 p-3 hover:bg-white/85 dark:hover:bg-white/[0.08] transition-all"
-                >
-                  <img
-                    src={boss.spriteUrl}
-                    alt={boss.name}
-                    width="52"
-                    height="52"
-                    loading="lazy"
-                    decoding="async"
-                    referrerpolicy="no-referrer"
-                    class="h-13 w-13 shrink-0 object-contain drop-shadow-xs group-hover:scale-105 transition-transform"
-                  />
-                  <div class="min-w-0 flex-1">
-                    <div class="truncate text-xs font-extrabold text-slate-900 dark:text-white group-hover:text-sky-700 dark:group-hover:text-sky-300">
-                      {boss.name}
-                    </div>
-                    <div class="mt-1 flex items-center gap-1.5">
-                      <TypeInlineList types={pok.types} iconSize={13} locale={locale} showText={false} />
-                      <span class="font-mono text-[10px] font-bold text-[#435E61] dark:text-[#96B1B4]">
-                        · {e.simulateBoss}
-                      </span>
-                    </div>
-                    <span
-                      class={`mt-1.5 inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${verdictStyle[verdict]}`}
-                    >
-                      {w.passVerdicts[verdict]}
-                    </span>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-
-          <WeeklyCardStudio client:visible locale={locale} bosses={studioBosses} />
-        </section>
-      )
-    }
-
-    <section aria-label={p.modulesAria} class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        modules.map((mod) =>
-          mod.live && mod.href ? (
-            <a
-              href={mod.href}
-              class="glass-panel group p-6 flex flex-col justify-between gap-4 border-sky-500/35 hover:border-sky-500/60 transition-all"
-            >
-              <div class="space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <h2 class="inline-flex items-center gap-2 text-base md:text-lg font-bold text-[#1A3538] dark:text-[#E8F3F4] group-hover:text-[#0E7C6B] dark:group-hover:text-[#2DD4BF] transition-colors">
-                    {mod.id === 'raids' && <BattleIcon size={19} className="brightness-0 opacity-75 dark:brightness-100 dark:opacity-100" />}
-                    {mod.id === 'dex' && <PokedexIcon size={19} />}
-                    {mod.id === 'tools' && (
-                      <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-                      </svg>
-                    )}
-                    {mod.id === 'moves' && (
-                      <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                      </svg>
-                    )}
-                    {mod.id === 'events' && (
-                      <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="18" height="18" x="3" y="4" rx="2" />
-                        <line x1="16" x2="16" y1="2" y2="6" />
-                        <line x1="8" x2="8" y1="2" y2="6" />
-                        <line x1="3" x2="21" y1="10" y2="10" />
-                      </svg>
-                    )}
-                    {mod.id === 'max' && (
-                      <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2 2 7l10 5 10-5-10-5Z" />
-                        <path d="m2 17 10 5 10-5" />
-                        <path d="m2 12 10 5 10-5" />
-                      </svg>
-                    )}
-                    {mod.id === 'guides' && (
-                      <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-                      </svg>
-                    )}
-                    <span>{mod.title}</span>
-                  </h2>
-                  <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
-                    {mod.status}
-                  </span>
-                </div>
-                <p class="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">{mod.summary}</p>
-              </div>
-              <span class="text-xs font-semibold text-sky-700 dark:text-sky-400">{p.openTool}</span>
-            </a>
-          ) : (
-            <article class="glass-panel p-6 flex flex-col justify-between gap-4 opacity-80">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <h2 class="text-base font-bold text-slate-900 dark:text-white">{mod.title}</h2>
-                  <span class="rounded-full bg-slate-900/[0.07] dark:bg-white/[0.09] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                    {mod.status}
-                  </span>
-                </div>
-                <p class="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">{mod.summary}</p>
-              </div>
-            </article>
-          )
-        )
-      }
-    </section>
+    </nav>
   </main>
-
   <PortalFooter locale={locale} />
 </div>
+
+<script>
+  const heading = document.querySelector<HTMLElement>('[data-home-expiry]');
+  if (heading) {
+    const { homeExpiry, current, previous } = heading.dataset;
+    const remaining = Number(homeExpiry) - Date.now();
+    heading.textContent = (remaining > 0 ? current : previous) ?? '';
+    if (remaining > 0 && remaining <= 2_147_483_647) {
+      window.setTimeout(() => { heading.textContent = previous ?? ''; }, remaining);
+    }
+  }
+</script>

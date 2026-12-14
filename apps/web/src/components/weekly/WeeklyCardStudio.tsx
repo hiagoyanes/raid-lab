@@ -1,9 +1,10 @@
 // Interactive WhatsApp / Campfire / Stories Tactical Card PNG & Search String Studio (Raids + Active Dynamax).
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Download, MapPin, MessageSquareShare, SlidersHorizontal } from 'lucide-react';
+import { Check, Copy, Download, MapPin, MessageSquareShare } from 'lucide-react';
 import { POKEMON_MAP } from '@raid-lab/engine';
-import { localizePokemonName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
+import { TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { PokemonIcon } from '@raid-lab/ui';
+import { HomeCardStudio } from './HomeCardStudio';
 import { CardPreviewFrame } from './CardPreviewFrame';
 import { CommunityLogoField } from './CommunityLogoField';
 import { computeStudioCardData, type StudioBossOption } from './studioBosses';
@@ -14,12 +15,17 @@ export type { StudioBossOption };
 interface WeeklyCardStudioProps {
   locale: Locale;
   bosses: StudioBossOption[];
-  layout?: 'compact' | 'studio';
+  layout?: 'home' | 'studio';
 }
 
-export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, bosses, layout = 'compact' }) => {
+export function WeeklyCardStudio(props: WeeklyCardStudioProps) {
+  return props.bosses.length ? <CardEditor {...props} /> : null;
+}
+
+const CardEditor: React.FC<WeeklyCardStudioProps> = ({ locale, bosses, layout = 'home' }) => {
   const t = TRANSLATIONS[locale];
   const s = t.weekly.studio;
+  const hub = t.weekly.hub;
   const isStudio = layout === 'studio';
 
   const raidBosses = useMemo(() => bosses.filter((b) => b.kind === 'raid'), [bosses]);
@@ -27,17 +33,14 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
 
   const [mode, setMode] = useState<'raid' | 'max'>(raidBosses.length > 0 ? 'raid' : 'max');
   const visibleBosses = mode === 'raid' ? raidBosses : maxBosses;
-  const [selectedKey, setSelectedKey] = useState<string>(
-    bosses[0] ? `${bosses[0].kind}:${bosses[0].id}` : 'raid:mewtwo'
-  );
+  const [selectedKey, setSelectedKey] = useState<string>(`${bosses[0].kind}:${bosses[0].id}`);
   const [counterCount, setCounterCount] = useState<6 | 8>(6);
   const [attackerLevel, setAttackerLevel] = useState<40 | 50>(40);
   const [partyPower, setPartyPower] = useState<1 | 2 | 3 | 4>(1);
   const [includeShadow, setIncludeShadow] = useState(true);
   const [includeMega, setIncludeMega] = useState(true);
-  const [editorOpen, setEditorOpen] = useState(isStudio);
 
-  const [eventTitle, setEventTitle] = useState<string>(s.defaultEventTitle);
+  const [eventTitle, setEventTitle] = useState<string>(mode === 'raid' ? s.defaultEventTitle : s.defaultMaxTitle);
   const [meetingAddress, setMeetingAddress] = useState('');
   const [customRule, setCustomRule] = useState('');
   const [customMega, setCustomMega] = useState('');
@@ -51,22 +54,15 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
   const [isRendering, setIsRendering] = useState(false);
 
   const activeOption = visibleBosses.find((b) => `${b.kind}:${b.id}` === selectedKey) ?? visibleBosses[0] ?? bosses[0];
-  const bossPokemon = POKEMON_MAP[activeOption?.id ?? 'mewtwo'] ?? POKEMON_MAP.mewtwo;
-  const bossDisplayName = activeOption?.name ?? localizePokemonName(bossPokemon.name, locale);
-  const isMaxBoss = activeOption?.kind === 'dynamax' || activeOption?.kind === 'gigantamax';
+  const bossPokemon = POKEMON_MAP[activeOption.id];
+  const bossDisplayName = activeOption.name;
+  const isMaxBoss = activeOption.kind === 'dynamax' || activeOption.kind === 'gigantamax';
 
   const computed = useMemo(
     () =>
       computeStudioCardData({
         bossPokemon,
-        activeOption: activeOption ?? {
-          id: bossPokemon.id,
-          name: bossDisplayName,
-          kind: 'raid',
-          tierCode: '5',
-          isShadow: false,
-          passVerdict: 'free_daily',
-        },
+        activeOption,
         attackerLevel,
         partyPower,
         includeMega,
@@ -74,17 +70,7 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
         counterCount,
         locale,
       }),
-    [
-      bossPokemon,
-      activeOption,
-      bossDisplayName,
-      attackerLevel,
-      partyPower,
-      includeMega,
-      includeShadow,
-      counterCount,
-      locale,
-    ]
+    [bossPokemon, activeOption, attackerLevel, partyPower, includeMega, includeShadow, counterCount, locale]
   );
 
   const effectiveMega = customMega.trim() || computed.autoMega;
@@ -98,12 +84,12 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
       bossDex: bossPokemon.dex,
       bossName: bossDisplayName,
       bossTypes: bossPokemon.types,
-      bossKind: activeOption?.kind ?? 'raid',
+      bossKind: activeOption.kind,
       tierLabel: isMaxBoss
-        ? activeOption?.kind === 'gigantamax'
+        ? activeOption.kind === 'gigantamax'
           ? 'Gigantamax'
           : 'Dynamax'
-        : `Tier ${activeOption?.tierCode ?? '5'}${activeOption?.isShadow ? ' Shadow' : ''}`,
+        : `Tier ${activeOption.tierCode}${activeOption.isShadow ? ' Shadow' : ''}`,
       catchCp20Text: `${t.lvShort}. 20: ${fmt(computed.catchCp20Min)} – ${fmt(computed.catchCp20Max)}`,
       catchCp25Text: isMaxBoss
         ? null
@@ -143,7 +129,6 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
   ]);
 
   useEffect(() => {
-    if (!isStudio && !editorOpen) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
       if (cancelled) return;
@@ -159,9 +144,10 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [cardPayload, isStudio, editorOpen]);
+  }, [cardPayload]);
 
   const handleModeSwitch = (nextMode: 'raid' | 'max') => {
+    if (mode === nextMode) return;
     setMode(nextMode);
     const nextList = nextMode === 'raid' ? raidBosses : maxBosses;
     if (nextList[0]) {
@@ -174,12 +160,17 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
     }
   };
 
-  const handleCopySearch = () => {
-    navigator.clipboard?.writeText(computed.searchString);
-    setCopiedString(true);
-    window.setTimeout(() => setCopiedString(false), 1800);
+  const [copyError, setCopyError] = useState(false);
+  const copy = async (text: string, notify: (value: boolean) => void) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyError(false);
+      notify(true);
+      window.setTimeout(() => notify(false), 1800);
+    } catch {
+      setCopyError(true);
+    }
   };
-
   const handleCopyWhatsApp = () => {
     const lines = [
       `*${eventTitle}*`,
@@ -199,55 +190,36 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
       `${communityFooter} · https://raid-lab.pages.dev/${locale}/`,
     ].filter((l) => l !== '');
 
-    navigator.clipboard?.writeText(lines.join('\n'));
-    setCopiedWa(true);
-    window.setTimeout(() => setCopiedWa(false), 1800);
+    void copy(lines.join('\n'), setCopiedWa);
   };
 
-  if (bosses.length === 0) return null;
+  const selectBoss = (key: string) => {
+    setSelectedKey(key);
+    setCustomRule('');
+    setCustomMega('');
+  };
 
-  return (
-    <div className={isStudio ? 'space-y-5' : 'go-tray p-4 sm:p-5 space-y-4'}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h3 className="text-sm md:text-base font-extrabold text-[#1A3538] dark:text-[#E8F3F4]">
-            {s.heading(bossDisplayName)}
-          </h3>
-          <p className="text-xs md:text-sm text-[#435E61] dark:text-[#96B1B4]">{s.subtitle}</p>
-        </div>
-        {!isStudio && (
-          <button
-            type="button"
-            onClick={() => setEditorOpen((prev) => !prev)}
-            aria-expanded={editorOpen}
-            className="glass-control inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#1A3538] dark:text-[#E8F3F4]"
-          >
-            <SlidersHorizontal size={14} />
-            <span>{s.customizeBtn}</span>
-          </button>
-        )}
-      </div>
-
-      {/* Category Switcher: Active Raids vs Active Dynamax/Gigantamax */}
+  const modes =
+    raidBosses.length && maxBosses.length ? (
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center gap-1 rounded-[14px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-[14px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1">
           <button
             type="button"
             aria-pressed={mode === 'raid'}
             onClick={() => handleModeSwitch('raid')}
-            className={`rounded-[10px] px-3 py-1.5 text-xs font-bold transition-all ${
+            className={`rounded-[10px] min-h-10 px-3 py-1.5 text-xs font-bold transition-all ${
               mode === 'raid'
                 ? 'bg-white text-[#0E7C6B] shadow-xs dark:bg-slate-800 dark:text-[#2DD4BF]'
                 : 'text-slate-600 dark:text-slate-400'
             }`}
           >
-            {s.modeRaids} ({raidBosses.length})
+            {isStudio ? s.modeRaids : hub.raids} ({raidBosses.length})
           </button>
           <button
             type="button"
             aria-pressed={mode === 'max'}
             onClick={() => handleModeSwitch('max')}
-            className={`rounded-[10px] px-3 py-1.5 text-xs font-bold transition-all ${
+            className={`rounded-[10px] min-h-10 px-3 py-1.5 text-xs font-bold transition-all ${
               mode === 'max'
                 ? 'bg-white text-pink-700 shadow-xs dark:bg-slate-800 dark:text-pink-300'
                 : 'text-slate-600 dark:text-slate-400'
@@ -257,8 +229,216 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
           </button>
         </div>
       </div>
+    ) : null;
+  const controls = (
+    <div className="rounded-[16px] border border-[#CFE0DD] dark:border-[#23383D] bg-white dark:bg-[#111C1F] p-3 space-y-4">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span className="font-bold text-[#435E61] dark:text-[#96B1B4]">{s.countLabel}</span>
+        {([6, 8] as const).map((n) => (
+          <button
+            key={n}
+            type="button"
+            aria-pressed={counterCount === n}
+            onClick={() => setCounterCount(n)}
+            className={`rounded-full px-2.5 py-1 font-mono font-bold ${
+              counterCount === n ? 'bg-[#0E7C6B] text-white' : 'go-tray text-[#1A3538] dark:text-[#E8F3F4]'
+            }`}
+          >
+            Top {n}
+          </button>
+        ))}
+        <span className="ml-1 font-bold text-[#435E61] dark:text-[#96B1B4]">{s.levelLabel}</span>
+        {([40, 50] as const).map((lv) => (
+          <button
+            key={lv}
+            type="button"
+            aria-pressed={attackerLevel === lv}
+            onClick={() => setAttackerLevel(lv)}
+            className={`rounded-full px-2.5 py-1 font-mono font-bold ${
+              attackerLevel === lv ? 'bg-[#0E7C6B] text-white' : 'go-tray text-[#1A3538] dark:text-[#E8F3F4]'
+            }`}
+          >
+            {t.lvShort} {lv}
+          </button>
+        ))}
+        {!isMaxBoss && (
+          <>
+            <span className="ml-1 font-bold text-[#435E61] dark:text-[#96B1B4]">{hub.party}</span>
+            {([1, 2, 3, 4] as const).map((pp) => (
+              <button
+                key={pp}
+                type="button"
+                aria-pressed={partyPower === pp}
+                onClick={() => setPartyPower(pp)}
+                className={`rounded-full px-2.5 py-1 font-mono font-bold ${
+                  partyPower === pp ? 'bg-[#0E7C6B] text-white' : 'go-tray text-[#1A3538] dark:text-[#E8F3F4]'
+                }`}
+              >
+                {pp === 1 ? hub.off : `${pp}p`}
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-pressed={includeShadow}
+              onClick={() => setIncludeShadow((v) => !v)}
+              className={`rounded-full px-2.5 py-1 font-bold ${
+                includeShadow ? 'bg-purple-700 text-white' : 'go-tray text-[#435E61] dark:text-[#96B1B4]'
+              }`}
+            >
+              {s.shadowsToggle}
+            </button>
+            <button
+              type="button"
+              aria-pressed={includeMega}
+              onClick={() => setIncludeMega((v) => !v)}
+              className={`rounded-full px-2.5 py-1 font-bold ${
+                includeMega ? 'go-mega-pill' : 'go-tray text-[#435E61] dark:text-[#96B1B4]'
+              }`}
+            >
+              Megas
+            </button>
+          </>
+        )}
+      </div>
 
-      {/* Boss Selector Pills with Pokémon Sprites */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label className="space-y-1 text-xs font-semibold text-[#435E61] dark:text-[#96B1B4]">
+          <span>{s.eventTitleLabel}</span>
+          <input
+            type="text"
+            value={eventTitle}
+            onChange={(e) => setEventTitle(e.target.value)}
+            className="glass-control w-full px-3 py-1.5 text-xs text-[#1A3538] dark:text-[#E8F3F4]"
+          />
+        </label>
+
+        <label className="space-y-1 text-xs font-semibold text-[#435E61] dark:text-[#96B1B4]">
+          <span className="inline-flex items-center gap-1">
+            <MapPin size={12} />
+            {s.meetingAddressLabel}
+          </span>
+          <input
+            type="text"
+            value={meetingAddress}
+            placeholder={s.meetingAddressPlaceholder}
+            onChange={(e) => setMeetingAddress(e.target.value)}
+            className="glass-control w-full px-3 py-1.5 text-xs text-[#1A3538] dark:text-[#E8F3F4]"
+          />
+        </label>
+
+        <label className="space-y-1 text-xs font-semibold text-[#435E61] dark:text-[#96B1B4]">
+          <span>{s.footerLabel}</span>
+          <input
+            type="text"
+            value={communityFooter}
+            onChange={(e) => setCommunityFooter(e.target.value)}
+            className="glass-control w-full px-3 py-1.5 text-xs text-[#1A3538] dark:text-[#E8F3F4]"
+          />
+        </label>
+
+        {!isMaxBoss && (
+          <label className="space-y-1 text-xs font-semibold text-[#435E61] dark:text-[#96B1B4]">
+            <span>{s.megaLabel}</span>
+            <input
+              type="text"
+              value={customMega}
+              placeholder={computed.autoMega}
+              onChange={(e) => setCustomMega(e.target.value)}
+              className="glass-control w-full px-3 py-1.5 text-xs text-[#1A3538] dark:text-[#E8F3F4]"
+            />
+          </label>
+        )}
+
+        <label className="space-y-1 text-xs font-semibold text-[#435E61] dark:text-[#96B1B4] sm:col-span-2">
+          <span>{s.ruleLabel}</span>
+          <input
+            type="text"
+            value={customRule}
+            placeholder={computed.autoRule}
+            onChange={(e) => setCustomRule(e.target.value)}
+            className="glass-control w-full px-3 py-1.5 text-xs text-[#1A3538] dark:text-[#E8F3F4]"
+          />
+        </label>
+      </div>
+
+      <CommunityLogoField
+        label={s.communityLogoLabel}
+        uploadLabel={s.communityLogoUpload}
+        removeLabel={s.communityLogoRemove}
+        errorType={s.communityLogoErrorType}
+        errorSize={s.communityLogoErrorSize}
+        logoDataUrl={communityLogoDataUrl}
+        error={logoError}
+        onChangeLogo={setCommunityLogoDataUrl}
+        onChangeError={setLogoError}
+      />
+    </div>
+  );
+  const preview = (
+    <CardPreviewFrame
+      title={s.previewTitle}
+      loadingLabel={s.previewLoading}
+      previewUrl={previewUrl}
+      isRendering={isRendering}
+    />
+  );
+  const actions = (
+    <>
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={() => void downloadTacticalCardPng(cardPayload)}
+          className="go-cta inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold"
+        >
+          <Download size={14} />
+          <span>{s.pngBtn}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => void copy(computed.searchString, setCopiedString)}
+          className="glass-control inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#1A3538] dark:text-[#E8F3F4]"
+        >
+          {copiedString ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+          <span>{copiedString ? t.weekly.copiedStringBtn : isStudio ? t.weekly.copyStringBtn : hub.copy}</span>
+        </button>
+        <button
+          type="button"
+          onClick={handleCopyWhatsApp}
+          className="glass-control inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#1A3538] dark:text-[#E8F3F4]"
+        >
+          {copiedWa ? <Check size={14} className="text-emerald-600" /> : <MessageSquareShare size={14} />}
+          <span>{copiedWa ? s.waCopied : s.waBtn}</span>
+        </button>
+      </div>
+      {copyError && (
+        <p role="alert" className="text-sm">
+          {hub.copyError}
+        </p>
+      )}
+    </>
+  );
+  if (!isStudio)
+    return (
+      <HomeCardStudio
+        locale={locale}
+        bosses={visibleBosses}
+        selected={selectedKey}
+        onSelect={selectBoss}
+        modes={modes}
+        controls={controls}
+        preview={preview}
+        actions={actions}
+      />
+    );
+  return (
+    <div className="space-y-5">
+      <div>
+        <h3 className="text-sm md:text-base font-extrabold text-[#1A3538] dark:text-[#E8F3F4]">
+          {s.heading(bossDisplayName)}
+        </h3>
+        <p className="text-xs md:text-sm text-[#435E61] dark:text-[#96B1B4]">{s.subtitle}</p>
+      </div>
+      {modes}
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={s.chooseBossAria}>
         {visibleBosses.map((b) => {
           const key = `${b.kind}:${b.id}`;
@@ -268,11 +448,7 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
             <button
               key={key}
               type="button"
-              onClick={() => {
-                setSelectedKey(key);
-                setCustomRule('');
-                setCustomMega('');
-              }}
+              onClick={() => selectBoss(key)}
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition-colors ${
                 isActive
                   ? b.kind !== 'raid'
@@ -289,159 +465,10 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
           );
         })}
       </div>
-
-      {(isStudio || editorOpen) && (
-        <div className={`grid grid-cols-1 gap-5 ${isStudio ? 'lg:grid-cols-[1fr_320px] lg:items-start' : ''}`}>
-          {/* Controls Column */}
-          <div className="rounded-[16px] border border-[#CFE0DD] dark:border-[#23383D] bg-white dark:bg-[#111C1F] p-4 space-y-4">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-bold text-[#435E61] dark:text-[#96B1B4]">{s.countLabel}</span>
-              {([6, 8] as const).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setCounterCount(n)}
-                  className={`rounded-full px-2.5 py-1 font-mono font-bold ${
-                    counterCount === n ? 'bg-[#0E7C6B] text-white' : 'go-tray text-[#1A3538] dark:text-[#E8F3F4]'
-                  }`}
-                >
-                  Top {n}
-                </button>
-              ))}
-              <span className="ml-1 font-bold text-[#435E61] dark:text-[#96B1B4]">{s.levelLabel}</span>
-              {([40, 50] as const).map((lv) => (
-                <button
-                  key={lv}
-                  type="button"
-                  onClick={() => setAttackerLevel(lv)}
-                  className={`rounded-full px-2.5 py-1 font-mono font-bold ${
-                    attackerLevel === lv ? 'bg-[#0E7C6B] text-white' : 'go-tray text-[#1A3538] dark:text-[#E8F3F4]'
-                  }`}
-                >
-                  {t.lvShort} {lv}
-                </button>
-              ))}
-              {!isMaxBoss && (
-                <>
-                  <span className="ml-1 font-bold text-[#435E61] dark:text-[#96B1B4]">Party:</span>
-                  {([1, 2, 3, 4] as const).map((pp) => (
-                    <button
-                      key={pp}
-                      type="button"
-                      onClick={() => setPartyPower(pp)}
-                      className={`rounded-full px-2.5 py-1 font-mono font-bold ${
-                        partyPower === pp ? 'bg-[#0E7C6B] text-white' : 'go-tray text-[#1A3538] dark:text-[#E8F3F4]'
-                      }`}
-                    >
-                      {pp === 1 ? 'Off' : `${pp}p`}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => setIncludeShadow((v) => !v)}
-                    className={`rounded-full px-2.5 py-1 font-bold ${
-                      includeShadow ? 'bg-purple-700 text-white' : 'go-tray text-[#435E61] dark:text-[#96B1B4]'
-                    }`}
-                  >
-                    {s.shadowsToggle}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIncludeMega((v) => !v)}
-                    className={`rounded-full px-2.5 py-1 font-bold ${
-                      includeMega ? 'go-mega-pill' : 'go-tray text-[#435E61] dark:text-[#96B1B4]'
-                    }`}
-                  >
-                    Megas
-                  </button>
-                </>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="space-y-1 text-xs font-semibold text-[#435E61] dark:text-[#96B1B4]">
-                <span>{s.eventTitleLabel}</span>
-                <input
-                  type="text"
-                  value={eventTitle}
-                  onChange={(e) => setEventTitle(e.target.value)}
-                  className="glass-control w-full px-3 py-1.5 text-xs text-[#1A3538] dark:text-[#E8F3F4]"
-                />
-              </label>
-
-              <label className="space-y-1 text-xs font-semibold text-[#435E61] dark:text-[#96B1B4]">
-                <span className="inline-flex items-center gap-1">
-                  <MapPin size={12} />
-                  {s.meetingAddressLabel}
-                </span>
-                <input
-                  type="text"
-                  value={meetingAddress}
-                  placeholder={s.meetingAddressPlaceholder}
-                  onChange={(e) => setMeetingAddress(e.target.value)}
-                  className="glass-control w-full px-3 py-1.5 text-xs text-[#1A3538] dark:text-[#E8F3F4]"
-                />
-              </label>
-
-              <label className="space-y-1 text-xs font-semibold text-[#435E61] dark:text-[#96B1B4]">
-                <span>{s.footerLabel}</span>
-                <input
-                  type="text"
-                  value={communityFooter}
-                  onChange={(e) => setCommunityFooter(e.target.value)}
-                  className="glass-control w-full px-3 py-1.5 text-xs text-[#1A3538] dark:text-[#E8F3F4]"
-                />
-              </label>
-
-              {!isMaxBoss && (
-                <label className="space-y-1 text-xs font-semibold text-[#435E61] dark:text-[#96B1B4]">
-                  <span>{s.megaLabel}</span>
-                  <input
-                    type="text"
-                    value={customMega}
-                    placeholder={computed.autoMega}
-                    onChange={(e) => setCustomMega(e.target.value)}
-                    className="glass-control w-full px-3 py-1.5 text-xs text-[#1A3538] dark:text-[#E8F3F4]"
-                  />
-                </label>
-              )}
-
-              <label className="space-y-1 text-xs font-semibold text-[#435E61] dark:text-[#96B1B4] sm:col-span-2">
-                <span>{s.ruleLabel}</span>
-                <input
-                  type="text"
-                  value={customRule}
-                  placeholder={computed.autoRule}
-                  onChange={(e) => setCustomRule(e.target.value)}
-                  className="glass-control w-full px-3 py-1.5 text-xs text-[#1A3538] dark:text-[#E8F3F4]"
-                />
-              </label>
-            </div>
-
-            <CommunityLogoField
-              label={s.communityLogoLabel}
-              uploadLabel={s.communityLogoUpload}
-              removeLabel={s.communityLogoRemove}
-              errorType={s.communityLogoErrorType}
-              errorSize={s.communityLogoErrorSize}
-              logoDataUrl={communityLogoDataUrl}
-              error={logoError}
-              onChangeLogo={setCommunityLogoDataUrl}
-              onChangeError={setLogoError}
-            />
-          </div>
-
-          {/* Live 9:16 Phone Preview */}
-          <CardPreviewFrame
-            title={s.previewTitle}
-            loadingLabel={s.previewLoading}
-            previewUrl={previewUrl}
-            isRendering={isRendering}
-          />
-        </div>
-      )}
-
-      {/* Action Bar: Search String + Copy + WhatsApp + Download PNG */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_320px] lg:items-start">
+        {controls}
+        {preview}
+      </div>
       <div className="flex flex-col gap-3 rounded-[14px] border border-[#CFE0DD] dark:border-[#23383D] bg-white dark:bg-[#111C1F] p-3.5 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 space-y-1">
           <div className="text-xs font-bold text-[#1A3538] dark:text-[#E8F3F4]">
@@ -451,33 +478,7 @@ export const WeeklyCardStudio: React.FC<WeeklyCardStudioProps> = ({ locale, boss
             {computed.searchString}
           </code>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => void downloadTacticalCardPng(cardPayload)}
-            className="go-cta inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold"
-          >
-            <Download size={14} />
-            <span>{s.pngBtn}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleCopySearch}
-            className="glass-control inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#1A3538] dark:text-[#E8F3F4]"
-          >
-            {copiedString ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
-            <span>{copiedString ? t.weekly.copiedStringBtn : t.weekly.copyStringBtn}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleCopyWhatsApp}
-            className="glass-control inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#1A3538] dark:text-[#E8F3F4]"
-          >
-            {copiedWa ? <Check size={14} className="text-emerald-600" /> : <MessageSquareShare size={14} />}
-            <span>{copiedWa ? s.waCopied : s.waBtn}</span>
-          </button>
-        </div>
+        {actions}
       </div>
     </div>
   );

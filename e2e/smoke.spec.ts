@@ -323,3 +323,74 @@ test('renders localized engine examples and reciprocal guide links without clien
   await expectNoWcagViolations(page, '/en/guides/');
   expect(errors).toEqual([]);
 });
+
+test('keeps the raid selection, Mega recommendations and card studio usable at 320px', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto('/pt/');
+  const main = page.getByRole('main');
+  await expect(main.getByText('Rotação pausada')).toBeVisible();
+  const featured = main.locator('h2[aria-live]');
+  const first = await featured.innerText();
+  const other = main.locator('button[aria-label^="Destacar "]:not([aria-pressed])').first();
+  const second = await other.innerText();
+  await other.press('Enter');
+  await expect(featured).toHaveText(second);
+  await expect(other).toBeFocused();
+  await expect(main.getByText('Rotação pausada')).toBeVisible();
+  await main.getByRole('button', { name: 'Chefe anterior' }).click();
+  await expect(featured).toHaveText(first);
+  const dots = main.locator('button[aria-label^="Destacar "][aria-pressed]');
+  await dots.nth(1).click();
+  await expect(dots.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await main.getByRole('button', { name: 'Próximo chefe' }).click();
+  await expect(dots.first()).toHaveAttribute('aria-pressed', 'true');
+  await main.getByText('Personalizar card', { exact: true }).press('Enter');
+  await main.getByLabel(/Endereço de Encontro/).fill('Centro');
+  await expect(main.getByRole('img', { name: /Prévia do Card/ })).toHaveAttribute('src', /^data:image\/png/, {
+    timeout: 15000,
+  });
+  await expectNoWcagViolations(page, 'Home studio');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await main.getByRole('button', { name: /Dinamax \/ Gigamax/ }).click();
+  await expect(main.getByRole('button', { name: /Escolher chefe/ })).toContainText(/Dinamax|Gigamax/);
+  await page.setViewportSize({ width: 1152, height: 900 });
+  const toggle = main.getByRole('button', { name: 'Personalizar card' });
+  const panel = main.locator(`[id="${await toggle.getAttribute('aria-controls')}"]`);
+  expect(await panel.evaluate((el) => el.clientWidth)).toBeGreaterThan(
+    2 * (await toggle.evaluate((el) => el.clientWidth))
+  );
+  const download = page.waitForEvent('download');
+  await main.getByRole('button', { name: 'Baixar Card PNG' }).click();
+  const png = readFileSync(await (await download).path());
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
+});
+
+test('cycles Mega suggestions every eight seconds and honors pause in English', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/en/');
+  const pause = page.getByRole('button', { name: 'Pause', exact: true });
+  await expect(pause).toBeVisible();
+  const mega = page.locator('main a[href^="/en/dex/"]').first();
+  const first = await mega.getAttribute('href');
+  await page.clock.runFor(8100);
+  await expect(mega).not.toHaveAttribute('href', first!);
+  await pause.click();
+  const current = await mega.getAttribute('href');
+  await page.clock.runFor(8500);
+  await expect(mega).toHaveAttribute('href', current!);
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(pause).toBeVisible();
+});
+
+test('labels the last known rotation after 48 hours even with Home open', async ({ page }) => {
+  const snapshotFile = new URL('../packages/data/snapshots/live-events.json', import.meta.url);
+  const snapshot = JSON.parse(readFileSync(snapshotFile, 'utf8')) as { updatedAt: string };
+  const expiry = Date.parse(snapshot.updatedAt) + 48 * 60 * 60 * 1000;
+  await page.clock.install({ time: new Date(expiry - 60_000) });
+  await page.goto('/pt/');
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toHaveText('Reides ativas');
+  await page.clock.fastForward(61_000);
+  await expect(heading).toHaveText('Última rotação de reides');
+});
