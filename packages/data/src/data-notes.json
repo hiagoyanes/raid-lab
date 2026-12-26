@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T03:34:37.804Z",
+  "generatedAt": "2026-12-26T15:30:52.312Z",
   "sources": {
     "gameMaster": "https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json",
     "released": "https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.json",
@@ -194,6 +194,7 @@
     "pikachu_flying",
     "pikachu_libre",
     "pikachu_shaymin",
+    "swalotm",
     "basculegion_female",
     "basculegion_male"
   ],
@@ -238,6 +239,456 @@
         "SECRET_SWORD"
       ],
       "replaced": []
+    },
+    {
+      "id": "silvally",
+      "added": [
+        "MULTI_ATTACK_NORMAL"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_bug",
+      "added": [
+        "MULTI_ATTACK_BUG"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_dark",
+      "added": [
+        "MULTI_ATTACK_DARK"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_dragon",
+      "added": [
+        "MULTI_ATTACK_DRAGON"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_electric",
+      "added": [
+        "MULTI_ATTACK_ELECTRIC"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_fairy",
+      "added": [
+        "MULTI_ATTACK_FAIRY"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_fighting",
+      "added": [
+        "MULTI_ATTACK_FIGHTING"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_fire",
+      "added": [
+        "MULTI_ATTACK_FIRE"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_flying",
+      "added": [
+        "MULTI_ATTACK_FLYING"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_ghost",
+      "added": [
+        "MULTI_ATTACK_GHOST"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_grass",
+      "added": [
+        "MULTI_ATTACK_GRASS"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_ground",
+      "added": [
+        "MULTI_ATTACK_GROUND"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_ice",
+      "added": [
+        "MULTI_ATTACK_ICE"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_poison",
+      "added": [
+        "MULTI_ATTACK_POISON"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_psychic",
+      "added": [
+        "MULTI_ATTACK_PSYCHIC"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_rock",
+      "added": [
+        "MULTI_ATTACK_ROCK"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_STEEL",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_steel",
+      "added": [
+        "MULTI_ATTACK_STEEL"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_WATER"
+      ]
+    },
+    {
+      "id": "silvally_water",
+      "added": [
+        "MULTI_ATTACK_WATER"
+      ],
+      "replaced": [
+        "MULTI_ATTACK_NORMAL",
+        "MULTI_ATTACK_BUG",
+        "MULTI_ATTACK_DARK",
+        "MULTI_ATTACK_DRAGON",
+        "MULTI_ATTACK_ELECTRIC",
+        "MULTI_ATTACK_FAIRY",
+        "MULTI_ATTACK_FIGHTING",
+        "MULTI_ATTACK_FIRE",
+        "MULTI_ATTACK_FLYING",
+        "MULTI_ATTACK_GHOST",
+        "MULTI_ATTACK_GRASS",
+        "MULTI_ATTACK_GROUND",
+        "MULTI_ATTACK_ICE",
+        "MULTI_ATTACK_POISON",
+        "MULTI_ATTACK_PSYCHIC",
+        "MULTI_ATTACK_ROCK",
+        "MULTI_ATTACK_STEEL"
+      ]
     },
     {
       "id": "necrozma_dawn_wings",
@@ -402,7 +853,9 @@
     "VM_MOVE_TEMP_EVOLUTION_MEGA_V0229_POKEMON_HOUNDOOM",
     "VM_MOVE_TEMP_EVOLUTION_MEGA_V0302_POKEMON_SABLEYE",
     "VM_MOVE_TEMP_EVOLUTION_MEGA_V0310_POKEMON_MANECTRIC",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0362_POKEMON_GLALIE",
     "VM_MOVE_TEMP_EVOLUTION_MEGA_V0398_POKEMON_STARAPTOR",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0478_POKEMON_FROSLASS",
     "VM_MOVE_TEMP_EVOLUTION_MEGA_V0609_POKEMON_CHANDELURE",
     "VM_MOVE_TEMP_EVOLUTION_MEGA_V0652_POKEMON_CHESNAUGHT",
     "VM_MOVE_TEMP_EVOLUTION_MEGA_V0655_POKEMON_DELPHOX",
