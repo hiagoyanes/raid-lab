@@ -9,9 +9,9 @@
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --port 4173 --host 127.0.0.1"
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.2.0",
-    "@astrojs/react": "^7.1.10",
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/react": "^7.1.11",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@raid-lab/data": "workspace:*",
@@ -19,8 +19,8 @@
     "@raid-lab/i18n": "workspace:*",
     "@raid-lab/ui": "workspace:*",
     "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.5.0",
-    "lucide-react": "^1.89.0",
+    "astro": "^7.5.3",
+    "lucide-react": "^1.96.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "tailwindcss": "^4.3.3"
