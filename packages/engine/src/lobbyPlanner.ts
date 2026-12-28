@@ -1,6 +1,6 @@
 // Pure real-group Lobby Planner (1-4 trainers) wrapping the seeded Monte Carlo engine.
 import { MOVES_MAP, POKEMON_MAP } from './gameData';
-import { MEGA_ALLY_BOOSTS, WEATHER_CONDITIONS } from './modifiers';
+import { isMegaOrPrimal, MEGA_ALLY_BOOSTS, WEATHER_CONDITIONS } from './modifiers';
 import {
   simulateRaidMonteCarlo,
   type MonteCarloResult,
@@ -8,6 +8,7 @@ import {
   type MonteCarloTrainerRoster,
 } from './monteCarlo';
 import { BATTLE, getRaidTierInfo } from './raidTiers';
+import { MAX_LEVEL, MAX_MEGA_LEVEL, MIN_LEVEL } from './stats';
 import type { BattleConfig, RaidTier, SavedTeamPokemon, WeatherCondition } from './types';
 
 export interface LobbyTrainerConfig {
@@ -99,9 +100,11 @@ export function buildDefaultLobbyPlan(config: BattleConfig): LobbyPlanConfig {
   };
 }
 
-function snapLevel(lv: number, fallback: number): number {
-  if (!Number.isFinite(lv)) return fallback;
-  return Math.round(Math.min(51, Math.max(1, lv)) * 2) / 2;
+function snapLevel(lv: number, fallback: number, pokemonId?: string): number {
+  const pokemon = pokemonId ? POKEMON_MAP[pokemonId] : undefined;
+  const maxLevel = pokemon && isMegaOrPrimal(pokemon) ? MAX_MEGA_LEVEL : MAX_LEVEL;
+  if (!Number.isFinite(lv)) return Math.min(maxLevel, fallback);
+  return Math.round(Math.min(maxLevel, Math.max(MIN_LEVEL, lv)) * 2) / 2;
 }
 
 function clampIv(v: unknown): number {
@@ -113,7 +116,7 @@ function clampIv(v: unknown): number {
 export function savedTeamToBoxSlots(savedTeam: readonly SavedTeamPokemon[]): MonteCarloRosterSlot[] {
   return savedTeam.slice(0, BATTLE.partySize).map((m) => ({
     pokemonId: m.pokemonId,
-    level: snapLevel(m.level, 40),
+    level: snapLevel(m.level, 40, m.pokemonId),
     ivs: [clampIv(m.atkIV), clampIv(m.defIV), clampIv(m.staIV)],
     fastMoveId: m.fastMoveId,
     chargedMoveId: m.chargedMoveId,
@@ -140,7 +143,7 @@ function sanitizeBoxSlots(raw: unknown): MonteCarloRosterSlot[] | undefined {
     const rawIvs = Array.isArray(s.ivs) ? s.ivs : [];
     clean.push({
       pokemonId: s.pokemonId,
-      level: snapLevel(typeof s.level === 'number' ? s.level : 40, 40),
+      level: snapLevel(typeof s.level === 'number' ? s.level : 40, 40, s.pokemonId),
       ivs: [clampIv(rawIvs[0]), clampIv(rawIvs[1]), clampIv(rawIvs[2])],
       fastMoveId: s.fastMoveId,
       chargedMoveId: s.chargedMoveId,
@@ -218,7 +221,11 @@ export function sanitizeLobbyPlan(input: unknown, fallback: LobbyPlanConfig): Lo
         id: `t${idx + 1}`,
         label,
         pokemonId,
-        level: snapLevel(typeof item.level === 'number' ? item.level : defaultTrainer.level, defaultTrainer.level),
+        level: snapLevel(
+          typeof item.level === 'number' ? item.level : defaultTrainer.level,
+          defaultTrainer.level,
+          pokemonId
+        ),
         fastMoveId,
         chargedMoveId,
         isShadow: typeof item.isShadow === 'boolean' ? item.isShadow : false,

@@ -1,6 +1,7 @@
 // Client-side HTML5 Canvas renderer for redesigned 1080x1920 vertical phone WhatsApp / Stories cards.
 import { getPokemonArtworkUrls } from '@raid-lab/data';
 import type { PokemonType } from '@raid-lab/engine/types';
+import { TRANSLATIONS } from '@raid-lab/i18n';
 import { TYPE_META } from '@raid-lab/ui';
 import { drawImageContain, drawMapPinIcon, drawPokemonGoBadge, loadCanvasImage } from './cardImageLoader';
 import type { StudioBossKind, StudioComputedCounter } from './studioBosses';
@@ -59,6 +60,7 @@ export async function renderTacticalCardCanvas(payload: TacticalCardPayload): Pr
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
+  const s = TRANSLATIONS[payload.locale].weekly.studio;
   const isMax = payload.bossKind === 'dynamax' || payload.bossKind === 'gigantamax';
   const accentColor = isMax ? '#EC4899' : (TYPE_META[payload.bossTypes[0]]?.color ?? '#0E7C6B');
   const secondaryColor = isMax
@@ -127,7 +129,7 @@ export async function renderTacticalCardCanvas(payload: TacticalCardPayload): Pr
     ctx.font = '800 24px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('RaidLab', W - 151, 86);
+    ctx.fillText('Raid Lab', W - 151, 86);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
   }
@@ -189,7 +191,7 @@ export async function renderTacticalCardCanvas(payload: TacticalCardPayload): Pr
   // Catch CP (100% IV)
   ctx.fillStyle = '#96B1B4';
   ctx.font = '700 18px "JetBrains Mono", monospace';
-  ctx.fillText(payload.locale === 'pt' ? 'PC DE CAPTURA' : 'CATCH CP', 92, heroTop + 216);
+  ctx.fillText(s.cardCatchCp, 92, heroTop + 216);
   ctx.fillStyle = '#F8FAFC';
   ctx.font = '800 24px "JetBrains Mono", monospace';
   ctx.fillText(payload.catchCp20Text, 92, heroTop + 248);
@@ -204,7 +206,7 @@ export async function renderTacticalCardCanvas(payload: TacticalCardPayload): Pr
   let wx = 92;
   ctx.fillStyle = '#96B1B4';
   ctx.font = '700 18px "JetBrains Mono", monospace';
-  const weakLabel = payload.locale === 'pt' ? 'FRAQUEZAS:' : 'WEAK TO:';
+  const weakLabel = s.cardWeakTo;
   ctx.fillText(weakLabel, wx, weakY + 18);
   wx += ctx.measureText(weakLabel).width + 14;
 
@@ -233,9 +235,7 @@ export async function renderTacticalCardCanvas(payload: TacticalCardPayload): Pr
   const gridHeaderY = 648;
   ctx.fillStyle = '#E8F3F4';
   ctx.font = '800 26px "Plus Jakarta Sans", system-ui, sans-serif';
-  const countersTitle =
-    payload.locale === 'pt' ? `TOP ${payload.counters.length} COUNTERS` : `TOP ${payload.counters.length} COUNTERS`;
-  ctx.fillText(countersTitle, 64, gridHeaderY);
+  ctx.fillText(s.cardTopCounters(payload.counters.length), 64, gridHeaderY);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#96B1B4';
@@ -292,15 +292,16 @@ export async function renderTacticalCardCanvas(payload: TacticalCardPayload): Pr
     // Text block on right of sprite
     const tx = cx + 26 + spriteSize;
     const maxTw = cardW - (tx - cx) - 18;
-    const badgeTag = c.isMega ? 'MEGA' : c.isGmax ? 'G-MAX' : c.isShadow ? 'SHADOW' : '';
+    const badgeTag = c.isMega ? 'MEGA' : c.isGmax ? 'G-MAX' : c.isShadow ? s.cardShadowBadge : '';
     if (badgeTag) {
+      const badgeW = badgeTag.length > 6 ? 104 : 86;
       ctx.fillStyle = c.isMega || c.isGmax ? '#BE185D' : '#6D28D9';
-      drawRoundedRect(ctx, tx, cy + 16, 86, 26, 9);
+      drawRoundedRect(ctx, tx, cy + 16, badgeW, 26, 9);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 15px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(badgeTag, tx + 43, cy + 34);
+      ctx.fillText(badgeTag, tx + badgeW / 2, cy + 34);
       ctx.textAlign = 'left';
     }
 
@@ -344,11 +345,7 @@ export async function renderTacticalCardCanvas(payload: TacticalCardPayload): Pr
 
   ctx.fillStyle = '#F472B6';
   ctx.font = '800 21px "JetBrains Mono", monospace';
-  const tipTitle = isMax
-    ? payload.locale === 'pt'
-      ? 'DICA TÁTICA MAX'
-      : 'MAX BATTLE TIP'
-    : `${payload.locale === 'pt' ? 'MEGA P/ DOCE GG' : 'MEGA FOR CANDY XL'}: ${payload.megaXlText}`;
+  const tipTitle = isMax ? s.cardMaxTipTitle : `${s.cardMegaXlPrefix}: ${payload.megaXlText}`;
   ctx.fillText(truncateText(ctx, tipTitle, W - tipTextX - 76), tipTextX, bottomY + 46);
 
   ctx.fillStyle = '#E8F3F4';

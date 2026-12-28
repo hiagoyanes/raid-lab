@@ -109,6 +109,62 @@ describe('lobbyPlanner pure engine', () => {
     });
   });
 
+  it('preserves level 53 for Mega/Primal attackers and clamps non-Megas to 51', () => {
+    const fallback = buildDefaultLobbyPlan(machampVsTyranitar());
+    const cleaned = sanitizeLobbyPlan(
+      {
+        trainers: [
+          {
+            label: 'Mega P1',
+            pokemonId: 'rayquaza_mega',
+            level: 53,
+            fastMoveId: 'DRAGON_TAIL',
+            chargedMoveId: 'DRAGON_ASCENT',
+            useBox: true,
+            boxSlots: [
+              {
+                pokemonId: 'rayquaza_mega',
+                level: 53,
+                ivs: [15, 15, 15],
+                fastMoveId: 'DRAGON_TAIL',
+                chargedMoveId: 'DRAGON_ASCENT',
+                isShadow: false,
+              },
+              {
+                pokemonId: 'lucario',
+                level: 53,
+                ivs: [15, 15, 15],
+                fastMoveId: 'FORCE_PALM',
+                chargedMoveId: 'AURA_SPHERE',
+                isShadow: false,
+              },
+            ],
+          },
+        ],
+      },
+      fallback
+    );
+    expect(cleaned.trainers[0].level).toBe(53);
+    expect(cleaned.trainers[0].boxSlots?.[0].level).toBe(53);
+    expect(cleaned.trainers[0].boxSlots?.[1].level).toBe(51);
+
+    const slots = savedTeamToBoxSlots([
+      {
+        id: 'm53',
+        pokemonId: 'rayquaza_mega',
+        level: 53,
+        atkIV: 15,
+        defIV: 15,
+        staIV: 15,
+        fastMoveId: 'DRAGON_TAIL',
+        chargedMoveId: 'DRAGON_ASCENT',
+        isShadow: false,
+        createdAt: 1,
+      },
+    ]);
+    expect(slots[0].level).toBe(53);
+  });
+
   it('returns null for unknown boss or empty trainers', () => {
     const plan = buildDefaultLobbyPlan(machampVsTyranitar());
     expect(simulateLobbyPlan({ ...plan, bossId: 'nope' })).toBeNull();

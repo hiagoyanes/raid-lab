@@ -82,7 +82,7 @@ Canonical project reference (`docs/PROJECT.md`), maintained in sync with the cod
 
 ```text
 raid-lab/
-├── apps/web/               # Astro 6 + React 19 Islands + Tailwind CSS 4 (SSG routes & client state)
+├── apps/web/               # Astro 7 + React 19 Islands + Tailwind CSS 4 (SSG routes & client state)
 ├── packages/
 │   ├── data/               # Game Master, PvPoke, APK pt-BR texts, sprites, snapshots & ETL scripts
 │   ├── engine/             # Pure deterministic math (PvE raid model, PvP rank, Power-Up, Search Strings)

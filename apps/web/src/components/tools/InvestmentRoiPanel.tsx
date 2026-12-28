@@ -73,8 +73,9 @@ export const InvestmentRoiPanel: React.FC<{ locale: Locale }> = ({ locale }) => 
         ivs: [15, 15, 15],
         variant,
         partyPower,
+        locale,
       }),
-    [pokemon.id, fastMoveId, chargedMoveId, currentLevel, variant, partyPower]
+    [pokemon.id, fastMoveId, chargedMoveId, currentLevel, variant, partyPower, locale]
   );
 
   const displayName = localizePokemonName(pokemon.name, locale);
@@ -295,9 +296,9 @@ export const InvestmentRoiPanel: React.FC<{ locale: Locale }> = ({ locale }) => 
                     <tr className="border-b border-slate-900/[0.07] dark:border-white/[0.08] text-slate-500 dark:text-slate-400">
                       <th className="py-2 pr-3">{t.defenderTitle}</th>
                       <th className="py-2 px-2 text-right">Mult.</th>
-                      <th className="py-2 px-2 text-right">Nv. 30</th>
-                      <th className="py-2 px-2 text-right">Nv. 40</th>
-                      <th className="py-2 pl-2 text-right">Nv. 50</th>
+                      <th className="py-2 px-2 text-right">{t.lvShort}. 30</th>
+                      <th className="py-2 px-2 text-right">{t.lvShort}. 40</th>
+                      <th className="py-2 pl-2 text-right">{t.lvShort}. 50</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06] font-mono tabular-nums">

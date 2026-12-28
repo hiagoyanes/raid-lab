@@ -78,8 +78,8 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
   });
 
   useEffect(() => {
-    saveConfig(config, DEFAULT_CONFIG);
-  }, [config]);
+    saveConfig(config, DEFAULT_CONFIG, { updateHash: activeTab !== 'lobby' });
+  }, [config, activeTab]);
   useEffect(() => {
     savePrefs({ locale, darkMode });
   }, [locale, darkMode]);
@@ -435,7 +435,7 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
             rel="noopener noreferrer"
             className="font-semibold text-[#0A5C50] dark:text-[#2DD4BF] hover:underline"
           >
-            {locale === 'pt' ? 'Feedback' : 'Feedback'}
+            {t.raidV2.feedbackShort}
           </a>
           {privacyHref && (
             <>

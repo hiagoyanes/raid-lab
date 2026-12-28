@@ -13,19 +13,19 @@ const t = TRANSLATIONS[locale];
 
 const primaryLinks = [
   { id: 'home', href: `/${locale}/`, label: t.raidV2.navWeek },
-  { id: 'raids', href: `/${locale}/raids`, label: t.portal.navRaids },
-  { id: 'max', href: `/${locale}/max`, label: t.maxLab.nav },
+  { id: 'raids', href: `/${locale}/raids/`, label: t.portal.navRaids },
+  { id: 'max', href: `/${locale}/max/`, label: t.maxLab.nav },
 ] as const;
 
 const secondaryLinks = [
-  { id: 'dex', href: `/${locale}/dex`, label: t.portal.navDex },
-  { id: 'events', href: `/${locale}/events`, label: t.events.nav },
-  { id: 'tools', href: `/${locale}/tools`, label: t.portal.navTools },
+  { id: 'dex', href: `/${locale}/dex/`, label: t.portal.navDex },
+  { id: 'events', href: `/${locale}/events/`, label: t.events.nav },
+  { id: 'tools', href: `/${locale}/tools/`, label: t.portal.navTools },
 ] as const;
 
 const moreLinks = [
-  { id: 'moves', href: `/${locale}/moves`, label: t.portal.navMoves },
-  { id: 'types', href: `/${locale}/types`, label: t.portal.navTypes },
+  { id: 'moves', href: `/${locale}/moves/`, label: t.portal.navMoves },
+  { id: 'types', href: `/${locale}/types/`, label: t.portal.navTypes },
 ] as const;
 
 const isMoreActive = active === 'moves' || active === 'types';

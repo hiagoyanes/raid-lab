@@ -47,5 +47,10 @@ export const raidV2StringsPT = {
     dexFastHalfSec: '0,5s · Rápido',
     dexNeutralLabel: '1×',
     topCountersAvgMovesets: (n: number) => `Média de ${n} ataques do chefe`,
+    feedbackShort: 'Feedback',
+    feedbackTitle: 'Tem alguma sugestão ou encontrou um erro?',
+    feedbackBody: 'Envie ideias de recursos, ajustes de interface ou reporte divergências direto no GitHub.',
+    feedbackSend: 'Enviar Feedback',
+    feedbackBug: 'Reportar Erro',
   },
 } as const;

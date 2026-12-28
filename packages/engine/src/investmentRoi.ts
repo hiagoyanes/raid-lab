@@ -3,7 +3,7 @@ import { MOVES_MAP, POKEMON_MAP } from './gameData';
 import { getBossMovesets, getPokemonNativeMoves, isEliteMove } from './moves';
 import { calculatePowerUpCost, type PowerUpVariant } from './powerUp';
 import { calculateRaidBattle } from './raidBattle';
-import { buildLobbySearchString } from './searchStrings';
+import { buildLobbySearchString, type SearchLocale } from './searchStrings';
 import { getEffectiveness } from './typeChart';
 import type { BattleConfig, Pokemon } from './types';
 
@@ -38,6 +38,7 @@ export interface InvestmentRoiInput {
   ivs: [number, number, number];
   variant: PowerUpVariant;
   partyPower?: number;
+  locale?: SearchLocale;
 }
 
 export type RoiVerdict = 'high_roi' | 'balanced' | 'xl_tier' | 'already_reached';
@@ -300,6 +301,9 @@ export function analyzeInvestmentRoi(input: InvestmentRoiInput): InvestmentRoiRe
     totalBenchmarkBosses: allBenchmarks.length,
     metaCoveragePct: allBenchmarks.length > 0 ? (coveredBosses.length / allBenchmarks.length) * 100 : 0,
     milestones,
-    lobbySearchString: buildLobbySearchString([pokemon.id], { shadowOnly: isShadow }),
+    lobbySearchString: buildLobbySearchString([pokemon.id], {
+      locale: input.locale ?? 'pt',
+      shadowOnly: isShadow,
+    }),
   };
 }

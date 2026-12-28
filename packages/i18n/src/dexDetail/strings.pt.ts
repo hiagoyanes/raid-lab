@@ -36,5 +36,6 @@ export const dexDetailStringsPT = {
     quickDexClose: 'Fechar ficha rápida',
     quickDexFullPage: 'Ficha completa',
     quickDexEvalRoi: 'Avaliar ROI',
+    moreForms: (n: number) => `+${n} ${n === 1 ? 'forma' : 'formas'}`,
   },
 } as const;

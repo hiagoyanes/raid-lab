@@ -1,5 +1,13 @@
 // Accountless JSON export/import serializer and strict boundary validator for the local Box.
-import { MOVES_MAP, POKEMON_MAP, type SavedTeamPokemon } from '@raid-lab/engine';
+import {
+  isMegaOrPrimal,
+  MAX_LEVEL,
+  MAX_MEGA_LEVEL,
+  MIN_LEVEL,
+  MOVES_MAP,
+  POKEMON_MAP,
+  type SavedTeamPokemon,
+} from '@raid-lab/engine';
 
 const MAX_BOX_ENTRIES = 500;
 const MAX_JSON_BYTES = 512_000;
@@ -51,8 +59,8 @@ export function parseBoxJson(raw: string): SavedTeamPokemon[] | null {
       typeof obj.chargedMoveId !== 'string' ||
       !Object.hasOwn(MOVES_MAP, obj.chargedMoveId) ||
       typeof obj.level !== 'number' ||
-      obj.level < 1 ||
-      obj.level > 51 ||
+      obj.level < MIN_LEVEL ||
+      obj.level > (isMegaOrPrimal(POKEMON_MAP[obj.pokemonId]) ? MAX_MEGA_LEVEL : MAX_LEVEL) ||
       !Number.isInteger(obj.level * 2) ||
       !isValidIv(obj.atkIV) ||
       !isValidIv(obj.defIV) ||

@@ -63,4 +63,36 @@ describe('studioBosses', () => {
     expect(maxData.counters).toHaveLength(6);
     expect(maxData.counters[0].metricLabel).toContain('Max');
   });
+
+  it('uses the 6/6/6 IV floor for Shadow Raid catch CP minimums', () => {
+    const options = buildStudioBossOptions(
+      { raids: [{ name: 'Shadow Dialga', tier: '5-Star Raids', shiny: true }], events: [] },
+      'pt'
+    );
+    const shadowBoss = options.find((o) => o.isShadow)!;
+    const regularBoss = { ...shadowBoss, isShadow: false };
+    const shadowData = computeStudioCardData({
+      bossPokemon: POKEMON_MAP[shadowBoss.id],
+      activeOption: shadowBoss,
+      attackerLevel: 40,
+      partyPower: 1,
+      includeMega: true,
+      includeShadow: true,
+      counterCount: 6,
+      locale: 'pt',
+    });
+    const regularData = computeStudioCardData({
+      bossPokemon: POKEMON_MAP[regularBoss.id],
+      activeOption: regularBoss,
+      attackerLevel: 40,
+      partyPower: 1,
+      includeMega: true,
+      includeShadow: true,
+      counterCount: 6,
+      locale: 'pt',
+    });
+    expect(shadowData.catchCp20Min).toBeLessThan(regularData.catchCp20Min);
+    expect(shadowData.catchCp25Min).toBeLessThan(regularData.catchCp25Min);
+    expect(shadowData.catchCp20Max).toBe(regularData.catchCp20Max);
+  });
 });

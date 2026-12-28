@@ -12,7 +12,7 @@ Canonical index of **One-Way Doors** and intentional `[SHOULD]` deviations (`D3.
 
 ## ADR-002 — Static-First `pnpm` Monorepo with Astro Islands on Cloudflare Pages
 - **Date:** 2026-11-28 · **Status:** Accepted · **Details:** [product-scope.md](decisions/product-scope.md)
-- **Decision:** Use native `pnpm` workspaces (`@raid-lab/{data,engine,i18n,ui}` + `apps/web` on Astro 6 + React 19 Islands) deployed statically to Cloudflare Pages (`raid-lab.pages.dev`), retiring Google AI Studio single-SPA hooks after `v1.0.0` and skipping Turborepo initially.
+- **Decision:** Use native `pnpm` workspaces (`@raid-lab/{data,engine,i18n,ui}` + `apps/web` on Astro 7 + React 19 Islands) deployed statically to Cloudflare Pages (`raid-lab.pages.dev`), retiring Google AI Studio single-SPA hooks after `v1.0.0` and skipping Turborepo initially.
 - **Why:** Delivers 0-JS HTML for 3,500+ Pokédex/content pages (SEO + instant mobile load), unlimited free static bandwidth, real HTTP security headers (`_headers`), and sub-second type-checking via `oxlint` + `tsc` without extra build daemons.
 - **Review Trigger:** Add Turborepo only if full CI build exceeds ~60s; enable Astro Cloudflare SSR adapter only in Phase 5 when authenticated forum/sync routes are introduced.
 

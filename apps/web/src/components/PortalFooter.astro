@@ -23,14 +23,10 @@ const dataDate = new Date(dataMeta.generatedAt).toLocaleDateString(t.numberLocal
     <div class="go-tray flex flex-col gap-2.5 p-3.5 sm:flex-row sm:items-center sm:justify-between">
       <div class="min-w-0">
         <div class="font-bold text-[#1A3538] dark:text-[#E8F3F4]">
-          {locale === 'pt' ? 'Tem alguma sugestão ou encontrou um erro?' : 'Have feedback or spotted a calculation bug?'}
+          {t.raidV2.feedbackTitle}
         </div>
         <p class="text-xs text-[#435E61] dark:text-[#96B1B4]">
-          {
-            locale === 'pt'
-              ? 'Envie ideias de recursos, ajustes de interface ou reporte divergências direto no GitHub.'
-              : 'Share feature ideas, UI improvements, or report math discrepancies directly on GitHub.'
-          }
+          {t.raidV2.feedbackBody}
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -40,7 +36,7 @@ const dataDate = new Date(dataMeta.generatedAt).toLocaleDateString(t.numberLocal
           rel="noopener noreferrer"
           class="go-cta inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-bold"
         >
-          {locale === 'pt' ? 'Enviar Feedback' : 'Send Feedback'}
+          {t.raidV2.feedbackSend}
         </a>
         <a
           href="https://github.com/hiagoyanes/raid-lab/issues/new?template=bug-calculo.yml"
@@ -48,7 +44,7 @@ const dataDate = new Date(dataMeta.generatedAt).toLocaleDateString(t.numberLocal
           rel="noopener noreferrer"
           class="glass-control inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#1A3538] dark:text-[#E8F3F4]"
         >
-          {locale === 'pt' ? 'Reportar Erro' : 'Report Bug'}
+          {t.raidV2.feedbackBug}
         </a>
       </div>
     </div>

@@ -209,9 +209,10 @@ export function computeStudioCardData(params: {
     .filter(Boolean)
     .join('  ·  ');
 
-  const catchCp20Min = computeCp(bossPokemon, 20, 10, 10, 10);
+  const minIv = activeOption.isShadow ? 6 : 10;
+  const catchCp20Min = computeCp(bossPokemon, 20, minIv, minIv, minIv);
   const catchCp20Max = computeCp(bossPokemon, 20, 15, 15, 15);
-  const catchCp25Min = computeCp(bossPokemon, 25, 10, 10, 10);
+  const catchCp25Min = computeCp(bossPokemon, 25, minIv, minIv, minIv);
   const catchCp25Max = computeCp(bossPokemon, 25, 15, 15, 15);
 
   const megaRec = recommendMegaForCandyXl([bossPokemon], 1)[0];

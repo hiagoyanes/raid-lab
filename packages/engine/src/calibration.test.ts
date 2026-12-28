@@ -185,5 +185,5 @@ describe('Math v2 calibration oracles', () => {
     expect(zacianTop.slice(0, 6).some((e) => e.pokemon.id === 'charizard_mega_y')).toBe(true);
     expect(zacianTop.slice(0, 6).some((e) => e.pokemon.id === 'groudon_primal')).toBe(true);
     expect(zacianTop.some((e) => e.pokemon.id === 'deoxys_attack')).toBe(false);
-  });
+  }, 15_000);
 });

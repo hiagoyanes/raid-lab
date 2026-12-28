@@ -69,6 +69,15 @@ describe('sanitizeConfig', () => {
     expect(out.defType1).toBe('Rock');
     expect(out.defType2).toBe('Dark');
   });
+
+  it('allows Mega Level 4 up to 53 for Mega/Primal attackers and clamps non-Megas to 51', () => {
+    const mega = sanitizeConfig({ attackerId: 'rayquaza_mega', atkLevel: 53 }, defaults);
+    const megaOver = sanitizeConfig({ attackerId: 'rayquaza_mega', atkLevel: 55 }, defaults);
+    const standard = sanitizeConfig({ attackerId: 'mewtwo', atkLevel: 53 }, defaults);
+    expect(mega.atkLevel).toBe(53);
+    expect(megaOver.atkLevel).toBe(53);
+    expect(standard.atkLevel).toBe(51);
+  });
 });
 
 describe('URL hash', () => {
@@ -117,6 +126,10 @@ describe('with a browser', () => {
     expect(loadInitialConfig(defaults)).toEqual(changed);
     fakeWindow.location.hash = '';
     expect(loadInitialConfig(defaults)).toEqual(changed);
+
+    fakeWindow.location.hash = '#l=shared-lobby';
+    saveConfig({ ...defaults, weather: 'rainy' as const }, defaults, { updateHash: false });
+    expect(fakeWindow.location.hash).toBe('#l=shared-lobby');
   });
 
   it('stores prefs and snapshots, dropping malformed snapshots', () => {
@@ -157,6 +170,20 @@ describe('saved team', () => {
       { ...member, id: 'bad2', secondChargedMoveId: 123 } as unknown as typeof member,
     ]);
     expect(loadSavedTeam()).toEqual([member, dualMove]);
+  });
+
+  it('allows level 53 for Mega/Primal saved team members and drops non-Megas above 51', () => {
+    const mega53 = {
+      ...member,
+      id: 'mega53',
+      pokemonId: 'rayquaza_mega',
+      level: 53,
+      fastMoveId: 'DRAGON_TAIL',
+      chargedMoveId: 'DRAGON_ASCENT',
+    };
+    const std52 = { ...member, id: 'std52', level: 52 };
+    saveSavedTeam([mega53, std52]);
+    expect(loadSavedTeam()).toEqual([mega53]);
   });
 
   it('keeps previously supported team sizes and long nicknames', () => {

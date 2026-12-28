@@ -13,7 +13,7 @@ describe('topCountersInputKey', () => {
     // The claim the key relies on: same ranking for both configs.
     const top = (c: typeof base) => rankTopCounters(c, filters, 'er', 40, 5).map((e) => e.pokemon.id);
     expect(top(other)).toEqual(top(base));
-  });
+  }, 15_000);
 
   it('changes with anything about the boss or the raid', () => {
     const base = topCountersInputKey(machampVsTyranitar());

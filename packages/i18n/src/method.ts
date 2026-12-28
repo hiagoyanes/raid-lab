@@ -19,7 +19,7 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
           title: 'Dano por ataque',
           formula: 'dano = ⌊0,5 × poder × ATK ÷ DEF × multiplicadores⌋ + 1',
           paragraphs: [
-            'ATK e DEF já incluem o multiplicador de CP do nível (tabela completa de 1 a 51, com meios níveis). O chefe usa IVs 15/15/15 e o multiplicador do nível da reide.',
+            'ATK e DEF já incluem o multiplicador de PC do nível (tabela completa de 1 a 51, e até 53 para Mega Nível 4, com meios níveis). O chefe usa IVs 15/15/15 e o multiplicador do nível da reide.',
             'Multiplicadores: STAB 1,2× (também aplicado ao Chefe); eficácia de tipo (1,6× ou 0,625× por tipo); clima 1,2× só para os tipos que o clima favorece (vale para o Chefe também); amizade de 1,03× a 1,12×; Mega aliada 1,3× no mesmo tipo e 1,1× nos demais (Megas não aplicam o bônus em si mesmos); Sombroso 1,2× de ataque e 0,833× de defesa.',
           ],
         },
@@ -35,7 +35,7 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
           title: 'O chefe',
           paragraphs: [
             'Depois de cada ataque o Chefe espera de 1,5s a 2,5s (2s em média). Ele usa o carregado metade das vezes, porque passa a reide inteira com energia sobrando.',
-            'Os rankings (Top Counters e Ataques) usam os ataques do Chefe escolhidos no Simulador. A barra de tempo do Simulador marca o melhor caso, a média e o pior caso entre todos os conjuntos de ataques do Chefe. Ataques de MT Elite ficam de fora dos conjuntos do Chefe.',
+            'O ranking de Top Counters usa a média de todos os conjuntos de ataques do Chefe (exceto ataques de MT de Elite), enquanto o ranking de Ataques usa os ataques do Chefe escolhidos no Simulador. A barra de tempo do Simulador marca o melhor caso, a média e o pior caso entre os conjuntos do Chefe.',
           ],
         },
         {
@@ -64,7 +64,7 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
           title: 'Damage per hit',
           formula: 'damage = ⌊0.5 × power × ATK ÷ DEF × multipliers⌋ + 1',
           paragraphs: [
-            'ATK and DEF include the CP multiplier for the level (full table from 1 to 51, half levels included). The boss uses 15/15/15 IVs and the raid tier multiplier.',
+            'ATK and DEF include the CP multiplier for the level (full table from 1 to 51, and up to 53 for Mega Level 4, half levels included). The boss uses 15/15/15 IVs and the raid tier multiplier.',
             'Multipliers: STAB 1.2× (applied to the Boss too); type effectiveness (1.6× or 0.625× per type); weather 1.2× only for the types it boosts (bosses too); friendship 1.03× to 1.12×; ally Mega 1.3× same type and 1.1× otherwise (Megas never self-boost); Shadow 1.2× attack and 0.833× defense.',
           ],
         },
@@ -80,7 +80,7 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
           title: 'The boss',
           paragraphs: [
             'After each move the boss waits 1.5s to 2.5s (2s on average). It uses its charged move half the time, since it has spare energy all raid long.',
-            'Rankings (Top Counters and Movesets) use the boss moves picked in the Simulator. The Simulator time bar marks the best case, the average and the worst case across every boss moveset. Elite TM moves are left out of boss movesets.',
+            'Top Counters averages across all non-elite boss movesets, while Moveset rankings use the boss moves picked in the Simulator. The Simulator time bar marks the best case, the average and the worst case across every boss moveset.',
           ],
         },
         {
