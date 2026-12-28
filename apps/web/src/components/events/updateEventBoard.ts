@@ -1,8 +1,14 @@
 /** Floating timestamps are compared against the visitor's wall clock represented as UTC. */
-export function eventStatus(start: string | undefined, end: string | undefined, clock: number) {
+export function eventStatus(
+  start: string | undefined,
+  end: string | undefined,
+  clock: number,
+  wallClock: number = clock
+) {
   const timestamp = (value: string) => Date.parse(value.endsWith('Z') ? value : value + 'Z');
-  if (end && clock >= timestamp(end)) return 'ended';
-  if (start && clock < timestamp(start)) return 'upcoming';
+  const clockFor = (value: string) => (value.endsWith('Z') ? clock : wallClock);
+  if (end && clockFor(end) >= timestamp(end)) return 'ended';
+  if (start && clockFor(start) < timestamp(start)) return 'upcoming';
   return start && end ? 'current' : 'unconfirmed';
 }
 
@@ -16,8 +22,7 @@ export function updateEventBoard(board: HTMLElement, now: Date): void {
 
   for (const row of board.querySelectorAll<HTMLElement>('[data-event-start]')) {
     const { eventStart, eventEnd } = row.dataset;
-    const worldwide = Boolean((eventStart || eventEnd)?.endsWith('Z'));
-    const status = eventStatus(eventStart, eventEnd, worldwide ? instant : wallClock);
+    const status = eventStatus(eventStart, eventEnd, instant, wallClock);
 
     row.hidden = status === 'ended';
     if (!row.hidden) shown++;
@@ -25,8 +30,10 @@ export function updateEventBoard(board: HTMLElement, now: Date): void {
     row.querySelector('[data-event-upcoming]')?.toggleAttribute('hidden', status !== 'upcoming');
 
     for (const clock of row.querySelectorAll<HTMLTimeElement>('time[datetime]')) {
-      const value = worldwide ? clock.dateTime : clock.dateTime + 'Z';
-      clock.textContent = (worldwide ? local : floating).format(new Date(value));
+      if (!clock.dateTime) continue;
+      const isUtc = clock.dateTime.endsWith('Z');
+      const value = isUtc ? clock.dateTime : clock.dateTime + 'Z';
+      clock.textContent = (isUtc ? local : floating).format(new Date(value));
     }
   }
 

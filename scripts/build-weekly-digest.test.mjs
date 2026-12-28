@@ -34,6 +34,19 @@ test('selects overlapping events across a year boundary and labels both clock ty
   expect(digest).not.toMatch(/outside|finished|undated/);
 });
 
+test('labels both clocks individually when an event mixes UTC and local wall time', () => {
+  const digest = buildWeeklyDigest(
+    {
+      updatedAt,
+      events: [event('mixed', '2026-11-17T01:00:00.000Z', '2026-12-31T23:59:00.000', 'Mixed Event')],
+    },
+    now
+  );
+  expect(digest).toContain(
+    '[Mixed Event](https://leekduck.com/events/mixed/) · 2026-11-17 01:00 (UTC) to 2026-12-31 23:59 (local time)'
+  );
+});
+
 test('rejects stale and future snapshots and reports a valid empty window', () => {
   expect(() => buildWeeklyDigest({ updatedAt: '2026-12-26T11:45:00.000Z', events: [] }, now)).toThrow(/48 hours/);
   expect(() => buildWeeklyDigest({ updatedAt: '2026-12-28T11:45:00.001Z', events: [] }, now)).toThrow(/48 hours/);

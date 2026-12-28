@@ -25,10 +25,12 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-      - name: Generate the digest from the reviewed event snapshot
+      - name: Generate the digest from a fresh validated event snapshot
         run: |
           draft="$(mktemp docs/.weekly-digest.XXXXXX)"
-          trap 'rm -f "$draft"' EXIT
+          trap 'rm -f "$draft"; git checkout -- packages/data/snapshots/live-events.json' EXIT
+          node packages/data/scripts/build-events.mjs
+          node packages/data/scripts/build-events.mjs --offline
           node scripts/build-weekly-digest.mjs > "$draft"
           mv "$draft" docs/weekly-digest.md
       - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
