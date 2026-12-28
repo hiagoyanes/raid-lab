@@ -1,5 +1,11 @@
 # Project status
 
+## Event feed mixed-timezone & digest automation fix · 2026-12-28
+
+- Diagnosed daily `Refresh event schedule` failures (since 2026-12-18) caused by `build-events.mjs` rejecting mixed UTC/local ranges on live ScrapedDuck event `duolingo-timed-research-2026` (`start` in UTC, `end` floating local time), and weekly `Draft weekly digest` failures (2026-12-21 & 2026-12-28) caused by running against a stale `main` snapshot (> 48h old).
+- Added `isValidTimeRange` across Earth's UTC+14..UTC-12 span in `packages/data/scripts/build-events.mjs`, updated mixed-clock handling in `updateEventBoard.ts`, `EventsPage.astro`, and `scripts/build-weekly-digest.mjs`, updated `.github/workflows/weekly-digest.yml` to fetch and validate a fresh snapshot (restoring the committed file before opening the draft PR), tightened the pure-local selector in `e2e/smoke.spec.ts`, added regression tests, and refreshed `packages/data/snapshots/live-events.json` (`67` events, `16` raid bosses).
+- Verification: `build-events.mjs --dry-run`, `build-events.mjs`, `build-events.mjs --offline`, `build-data.mjs --offline --dry-run` (`364` moves, `1,754` Pokémon, `0` unknown refs), and `build-weekly-digest.mjs` exited 0. Default `pnpm run check` exited 1 twice due to the default 5 s Vitest timeout on pre-existing `topCounterInputs.test.ts` and `calibration.test.ts` under V8 coverage load (left untouched for scope); `pnpm exec vitest run --coverage --testTimeout=20000` (41 files / 226 tests; 95.43% stmts, 87.5% branch, 99.13% funcs, 96.82% lines), `pnpm run build` (3,534 pages, CSP gate verified with 4 inline hashes), and `pnpm run test:e2e` (12/12 Playwright Chromium + WCAG 2.2 AA tests) all exited 0.
+
 ## Schedule and search visibility · 2026-12-14
 
 - The daily feed job updated PR #22 while the committed event snapshot remained dated December 6. Refreshed the local snapshot to 60 events and 22 raids. The Max Lab calendar follows the feed independently of measured combat profiles.

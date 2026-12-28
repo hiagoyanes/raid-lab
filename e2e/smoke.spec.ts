@@ -223,7 +223,7 @@ test.describe('event schedule', () => {
     ) as {
       events: { name: string; start: string | null; end: string | null }[];
     };
-    const local = snapshot.events.find(({ start, end }) => start && end && !start.endsWith('Z'))!;
+    const local = snapshot.events.find(({ start, end }) => start && end && !start.endsWith('Z') && !end.endsWith('Z'))!;
     const instant = new Date(local.start + '-03:00');
     await page.clock.setFixedTime(instant);
 

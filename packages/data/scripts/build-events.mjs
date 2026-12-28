@@ -27,6 +27,20 @@ function normalizeTime(value) {
   return normalized + (utc ? 'Z' : '');
 }
 
+const HOUR_MS = 3_600_000;
+
+function isValidTimeRange(start, end) {
+  const startUtc = start.endsWith('Z');
+  const endUtc = end.endsWith('Z');
+  if (startUtc === endUtc) return start < end;
+  const startMs = Date.parse(startUtc ? start : `${start}Z`);
+  const endMs = Date.parse(endUtc ? end : `${end}Z`);
+  // Floating local times can correspond to any offset between UTC+14 (earliest) and UTC-12 (latest).
+  const earliestStartMs = startUtc ? startMs : startMs - 14 * HOUR_MS;
+  const latestEndMs = endUtc ? endMs : endMs + 12 * HOUR_MS;
+  return earliestStartMs < latestEndMs;
+}
+
 function normalizeFeed(raw, label, normalize, key) {
   if (!Array.isArray(raw) || raw.length === 0 || raw.length > maxRecords) {
     throw new Error(`Invalid ${label} feed size`);
@@ -66,7 +80,7 @@ export function normalizeEvents(raw) {
       if (item.link !== `https://leekduck.com/events/${id}/`) throw new Error('Unexpected event URL');
       const start = normalizeTime(item.start);
       const end = normalizeTime(item.end);
-      if (start && end && (start.endsWith('Z') !== end.endsWith('Z') || start >= end)) {
+      if (start && end && !isValidTimeRange(start, end)) {
         throw new Error(`Invalid time range for ${id}`);
       }
       const image = optionalEventImage(item.image);

@@ -15,9 +15,14 @@ function linkLabel(name) {
 }
 
 function eventLine({ name, url, start, end }) {
-  const clock = start.endsWith('Z') ? 'UTC' : 'local time';
+  const startUtc = start.endsWith('Z');
+  const endUtc = end.endsWith('Z');
   const format = (time) => time.slice(0, 16).replace('T', ' ');
-  return `- [${linkLabel(name)}](${url}) · ${format(start)} to ${format(end)} (${clock})`;
+  if (startUtc === endUtc) {
+    const clock = startUtc ? 'UTC' : 'local time';
+    return `- [${linkLabel(name)}](${url}) · ${format(start)} to ${format(end)} (${clock})`;
+  }
+  return `- [${linkLabel(name)}](${url}) · ${format(start)} (${startUtc ? 'UTC' : 'local time'}) to ${format(end)} (${endUtc ? 'UTC' : 'local time'})`;
 }
 
 export function buildWeeklyDigest(snapshot, now) {

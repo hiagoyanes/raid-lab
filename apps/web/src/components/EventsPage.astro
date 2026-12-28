@@ -32,9 +32,12 @@ const defaultTime = (value: string) => {
   const formatted = dateFormat.format(new Date(worldwide ? value : value + 'Z'));
   return formatted + (worldwide ? ' UTC' : '');
 };
-const timeKind = (value: string | null) => {
-  if (!value) return e.unknown;
-  return value.endsWith('Z') ? e.global : e.local;
+const timeKind = (start: string | null, end: string | null) => {
+  if (!start && !end) return e.unknown;
+  if (start && end && start.endsWith('Z') !== end.endsWith('Z')) {
+    return `${start.endsWith('Z') ? e.global : e.local} / ${end.endsWith('Z') ? e.global : e.local}`;
+  }
+  return (start ?? end)!.endsWith('Z') ? e.global : e.local;
 };
 const tierName = (tier: string) => {
   if (tier === 'Mega Raids') return e.mega;
@@ -206,7 +209,7 @@ const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
                             {e.ends} <time datetime={ev.end}>{defaultTime(ev.end)}</time>
                           </span>
                         )}
-                        <span>{timeKind(ev.start ?? ev.end)}</span>
+                        <span>{timeKind(ev.start, ev.end)}</span>
                       </p>
                     </div>
                   </li>
