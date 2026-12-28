@@ -47,5 +47,10 @@ export const raidV2StringsEN = {
     dexFastHalfSec: '0.5s · Fast',
     dexNeutralLabel: '1×',
     topCountersAvgMovesets: (n: number) => `Avg. of ${n} boss movesets`,
+    feedbackShort: 'Feedback',
+    feedbackTitle: 'Have feedback or spotted a calculation bug?',
+    feedbackBody: 'Share feature ideas, UI improvements, or report math discrepancies directly on GitHub.',
+    feedbackSend: 'Send Feedback',
+    feedbackBug: 'Report Bug',
   },
 } as const;

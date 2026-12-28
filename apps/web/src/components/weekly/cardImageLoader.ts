@@ -27,7 +27,8 @@ export function readFileAsDataUrl(file: File): Promise<string> {
 }
 
 function loadSingleImage(url: string, timeoutMs: number): Promise<HTMLImageElement | null> {
-  if (imageCache.has(url)) return Promise.resolve(imageCache.get(url) ?? null);
+  const isDataUrl = url.startsWith('data:');
+  if (!isDataUrl && imageCache.has(url)) return Promise.resolve(imageCache.get(url) ?? null);
   return new Promise((resolve) => {
     const img = new Image();
     let settled = false;
@@ -35,7 +36,7 @@ function loadSingleImage(url: string, timeoutMs: number): Promise<HTMLImageEleme
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
-      imageCache.set(url, result);
+      if (result && !isDataUrl) imageCache.set(url, result);
       resolve(result);
     };
     const timer = window.setTimeout(() => finish(null), timeoutMs);

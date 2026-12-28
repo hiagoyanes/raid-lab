@@ -1,5 +1,14 @@
 # Project status
 
+## Project audit hardening · 2026-12-28
+
+- Fixed Mega Level 4 (`MAX_MEGA_LEVEL = 53`) clamping/dropping in `persistence.ts` (`sanitizeConfig`, `loadSavedTeam`), `boxJson.ts` (`parseBoxJson`), and `lobbyPlanner.ts` (`snapLevel`) with regression tests.
+- Preserved shared Lobby `#l=` URL hashes through `root-redirect.js` and `RaidApp.tsx` (`saveConfig(..., { updateHash: activeTab !== 'lobby' })`), with an E2E regression test.
+- Added `concurrency` and fixed stale `"Weekly"` PR copy in `.github/workflows/data-refresh.yml`; added explicit `15_000` timeouts to `topCounterInputs.test.ts` and `calibration.test.ts` so default `pnpm run check` is stable under V8 coverage load.
+- Replaced inline `locale === 'pt'` ternaries and hardcoded card/ROI strings with `@raid-lab/i18n` keys (`PortalFooter.astro`, `DexIndex.tsx`, `RaidApp.tsx`, `WeeklyCardStudio.tsx`, `tacticalCardCanvas.ts`, `InvestmentRoiPanel.tsx`), passed `locale` through `analyzeInvestmentRoi` (`&shadow` vs `&sombroso`), updated `mega1-4` in `searchStrings.ts`, fixed Shadow Raid `6/6/6` catch CP IV floors in `studioBosses.ts`, and aligned `method.ts`, `dps-model.md`, `PROJECT.md`, and `DECISIONS.md` (Astro 7, official `PC` term, Mega Lv 53, Top Counters boss-moveset averaging, and `damageWindowStart`).
+- Upgraded PWA & static hygiene: bilingual precache/fallback in `sw.js` (`raidlab-field-v2`), `Cache-Control: no-cache` on `/sw.js`, `192×192` and `512×512` PNG icons + `#0E7C6B` `theme_color` in `manifest.webmanifest`, double-click timer fix in `copy-string.js`, `imageCache` poisoning fix in `cardImageLoader.ts`, dark-mode/icon support in `404.astro`, and canonical trailing slashes in `PortalHeader.astro` and `DexDetail.astro`.
+- Deduplicated repeated PR #15/#16 blocks and refreshed `Resume from here` below.
+
 ## Schedule and search visibility · 2026-12-14
 
 - The daily feed job updated PR #22 while the committed event snapshot remained dated December 6. Refreshed the local snapshot to 60 events and 22 raids. The Max Lab calendar follows the feed independently of measured combat profiles.
@@ -20,9 +29,7 @@
 
 ## Resume from here
 
-- Home redesign (local branch `feat/home-raid-showcase`): bilingual featured raid rotation, per-boss Candy XL suggestions, reduced-motion controls, compact navigation and a live 9:16 editor using the same export pipeline as Tools. After 48 hours the heading identifies the last known rotation. The event snapshot has not been refreshed.
-
-- Use GitHub `main` (`4b0d16f`) as the clean integration baseline. Local `main` tracks `origin/main` directly.
+- Base integration branch is GitHub `main` (`8a8a5e4`, including PR #29 Home redesign and PR #30 schedule/search visibility). Open PR #34 covers the mixed-timezone event feed and weekly digest workflow fixes.
 - **UI Polish, Top 30 PvP IV Table & Redesigned Card PNG Studio (2026-12-06):** Updated "Mais" header dropdown icons to crisp stroke SVGs, replaced broken `best-buddy.webp` with official `best-buddy.png` (plus light-mode contrast for `CandyIcon`), fixed ROI CTA overlap, added Top 30 PvP IV table (`rankPvpSpread` + `PvpRankPanel`), added Pokédex top/bottom 72-item pagination, alt-forms checkbox, collapsible "Mais filtros" with TypeIcons in Pokédex and Moves, removed `10/10/10` CP column from `DexDetail`, aligned evolution cards and localized stage counts in `DexFamilySection`, removed "Future-Proof" jargon from Max Battles alert, and added the redesigned 9:16 Card PNG Studio tab in Tools (and Home) with active Dynamax/Gigantamax bosses, Pokémon artwork, Pokémon GO badge, community logo upload (`data:` URI), meeting address, and live preview.
 - Start the next session from the Raid Lab repository root so ai-memory applies the `raid-lab/hiagoyanes-raid-lab` scope. See [AI memory](ai-memory.md) for capture and queue recovery.
 
@@ -85,24 +92,12 @@
 - `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0.
 - `pnpm run test:e2e` remains unverified locally (Chromium headless shell not installed in sandbox; verify in PR CI).
 
-## Math Calibration & GO-Tactile Clean Overhaul (PRs #15 & #16), 2026-12-05 / 2026-12-06
-
-- **PR #15 (`36b8a51`):** Calibrated `battleModel.ts` and `rankings.ts` against GO Hub / Pokebattler benchmarks with pinned regression tests in `packages/engine/src/calibration.test.ts` (216/216 Vitest tests passing; PR CI `CI/check` + `Cloudflare Pages` green in 1m49s).
-- **PR #16 (`4b0d16f`):** Shipped `PRODUCT.md`, `DESIGN.md` (`GO-Tactile Clean`), `EnergyBarIndicator`, `CostTrayPill`, 18 official GO circular type emblems (`29.8 KB`), colorful Best Buddy ribbon, real T4/T6/T7 raid eggs, 61 upgraded 256×256 Mega sprites, Mega Level 4 up to Level 53 (`MAX_MEGA_LEVEL = 53`), unified `/raids` header, 12-col Simulator split workbench, base-grouped Pokédex (`+N forms`), LeekDuck event banners, daily `data-refresh.yml` + fresh snapshots (`364` moves, `1,754` Pokémon, `68` events, `14` bosses), editable WhatsApp/Campfire/Stories Tactical Card Studio (`WeeklyCardStudio.tsx` + `tacticalCardCanvas.ts`), and footer feedback links.
-- Verified locally with `pnpm run check` (exit 0, 3,533 static pages + 4-hash CSP build gate), live `/browser` visual/functional QA against `astro preview`, and green PR CI (`CI/check` with Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA in 1m17s + `Cloudflare Pages`).
-
 ## Phase R4 (Investment ROI Planner, Dedicated `/roi` Route & Zero-Friction Box Utilities), 2026-12-05
 
 - Branch `feat/r4-roi-planner-and-box` adds the pure Investment ROI engine (`packages/engine/src/investmentRoi.ts` + `investmentRoi.test.ts`: 19-boss T5 benchmark Meta Coverage Index, Lv. 30→40 vs. 40→50 Stardust/Candy/XL efficiency comparison, and Elite TM marginal eDPS delta), language-independent `buildLobbySearchString` (`searchStrings.ts`), dedicated bilingual `/pt/roi` and `/en/roi` pages (`InvestmentRoiPanel.tsx`, promoted to the 4th tactical pillar in `PortalHeader.astro`), a 5th `ROI` tab in `ToolsWorkbench.tsx` (preserving `pvp -> search -> powerup` order for E2E), and the Zero-Friction Box utility bar (`BoxUtilityBar.tsx` + `boxJson.ts` + `boxJson.test.ts` for 1-click lobby search strings and local JSON export/import).
 - `pnpm run check` exited 0 (`lint:arch`, `tsc`, `oxlint`, `prettier`, `vitest run --coverage` with **206/206 tests**, 96.08% statements, 88.39% branches, 99.06% functions, 97.48% lines, and `astro build` 3,533 static pages + CSP build gate verified).
 - `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0.
 - `pnpm run test:e2e` remains unverified locally (Chromium headless shell not installed in sandbox; verify in PR CI).
-
-## Math Calibration & GO-Tactile Clean Overhaul (PRs #15 & #16), 2026-12-05 / 2026-12-06
-
-- **PR #15 (`36b8a51`):** Calibrated `battleModel.ts` and `rankings.ts` against GO Hub / Pokebattler benchmarks with pinned regression tests in `packages/engine/src/calibration.test.ts` (216/216 Vitest tests passing; PR CI `CI/check` + `Cloudflare Pages` green in 1m49s).
-- **PR #16 (`4b0d16f`):** Shipped `PRODUCT.md`, `DESIGN.md` (`GO-Tactile Clean`), `EnergyBarIndicator`, `CostTrayPill`, 18 official GO circular type emblems (`29.8 KB`), colorful Best Buddy ribbon, real T4/T6/T7 raid eggs, 61 upgraded 256×256 Mega sprites, Mega Level 4 up to Level 53 (`MAX_MEGA_LEVEL = 53`), unified `/raids` header, 12-col Simulator split workbench, base-grouped Pokédex (`+N forms`), LeekDuck event banners, daily `data-refresh.yml` + fresh snapshots (`364` moves, `1,754` Pokémon, `68` events, `14` bosses), editable WhatsApp/Campfire/Stories Tactical Card Studio (`WeeklyCardStudio.tsx` + `tacticalCardCanvas.ts`), and footer feedback links.
-- Verified locally with `pnpm run check` (exit 0, 3,533 static pages + 4-hash CSP build gate), live `/browser` visual/functional QA against `astro preview`, and green PR CI (`CI/check` with Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA in 1m17s + `Cloudflare Pages`).
 
 ## Phase R5 (Max Battle Tactical Studio — 3-Role Rotation, 0.5s Audit, Dmax→Gmax Future-Proofing & MP Cost ROI), 2026-12-05
 
@@ -111,21 +106,9 @@
 - `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0.
 - `pnpm run test:e2e` remains unverified locally (Chromium headless shell not installed in sandbox; verify in PR CI).
 
-## Math Calibration & GO-Tactile Clean Overhaul (PRs #15 & #16), 2026-12-05 / 2026-12-06
-
-- **PR #15 (`36b8a51`):** Calibrated `battleModel.ts` and `rankings.ts` against GO Hub / Pokebattler benchmarks with pinned regression tests in `packages/engine/src/calibration.test.ts` (216/216 Vitest tests passing; PR CI `CI/check` + `Cloudflare Pages` green in 1m49s).
-- **PR #16 (`4b0d16f`):** Shipped `PRODUCT.md`, `DESIGN.md` (`GO-Tactile Clean`), `EnergyBarIndicator`, `CostTrayPill`, 18 official GO circular type emblems (`29.8 KB`), colorful Best Buddy ribbon, real T4/T6/T7 raid eggs, 61 upgraded 256×256 Mega sprites, Mega Level 4 up to Level 53 (`MAX_MEGA_LEVEL = 53`), unified `/raids` header, 12-col Simulator split workbench, base-grouped Pokédex (`+N forms`), LeekDuck event banners, daily `data-refresh.yml` + fresh snapshots (`364` moves, `1,754` Pokémon, `68` events, `14` bosses), editable WhatsApp/Campfire/Stories Tactical Card Studio (`WeeklyCardStudio.tsx` + `tacticalCardCanvas.ts`), and footer feedback links.
-- Verified locally with `pnpm run check` (exit 0, 3,533 static pages + 4-hash CSP build gate), live `/browser` visual/functional QA against `astro preview`, and green PR CI (`CI/check` with Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA in 1m17s + `Cloudflare Pages`).
-
 ## Phase R6 (Actionable Weekly Plan & Offline-First Field PWA), 2026-12-05
 
 - Branch `feat/r6-weekly-plan-and-pwa` completes the R0–R6 Strategic Pivot roadmap: adds the pure Weekly Action Plan engine (`packages/engine/src/weeklyPlan.ts` + `weeklyPlan.test.ts`: Free vs. Premium Pass verdicts and 1-click weekly counter Search String), enriches `HubHome.astro` with pass verdict pills and a Zero-JS CSP-safe 1-click copy bar (`/copy-string.js`), upgrades `scripts/build-weekly-digest.mjs` with an Active Raid Rotation summary, and ships the Offline-First Field PWA (`manifest.webmanifest`, `sw.js`, `pwa-register.js`).
 - `pnpm run check` exited 0 (`lint:arch`, `tsc`, `oxlint`, `prettier`, `vitest run --coverage` with **213/213 tests**, 96.24% statements, 88.34% branches, 99.11% functions, 97.63% lines, and `astro build` 3,533 static pages + CSP build gate verified).
 - `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0.
 - `pnpm run test:e2e` remains unverified locally (Chromium headless shell not installed in sandbox; verify in PR CI).
-
-## Math Calibration & GO-Tactile Clean Overhaul (PRs #15 & #16), 2026-12-05 / 2026-12-06
-
-- **PR #15 (`36b8a51`):** Calibrated `battleModel.ts` and `rankings.ts` against GO Hub / Pokebattler benchmarks with pinned regression tests in `packages/engine/src/calibration.test.ts` (216/216 Vitest tests passing; PR CI `CI/check` + `Cloudflare Pages` green in 1m49s).
-- **PR #16 (`4b0d16f`):** Shipped `PRODUCT.md`, `DESIGN.md` (`GO-Tactile Clean`), `EnergyBarIndicator`, `CostTrayPill`, 18 official GO circular type emblems (`29.8 KB`), colorful Best Buddy ribbon, real T4/T6/T7 raid eggs, 61 upgraded 256×256 Mega sprites, Mega Level 4 up to Level 53 (`MAX_MEGA_LEVEL = 53`), unified `/raids` header, 12-col Simulator split workbench, base-grouped Pokédex (`+N forms`), LeekDuck event banners, daily `data-refresh.yml` + fresh snapshots (`364` moves, `1,754` Pokémon, `68` events, `14` bosses), editable WhatsApp/Campfire/Stories Tactical Card Studio (`WeeklyCardStudio.tsx` + `tacticalCardCanvas.ts`), and footer feedback links.
-- Verified locally with `pnpm run check` (exit 0, 3,533 static pages + 4-hash CSP build gate), live `/browser` visual/functional QA against `astro preview`, and green PR CI (`CI/check` with Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA in 1m17s + `Cloudflare Pages`).

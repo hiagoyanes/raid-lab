@@ -50,6 +50,18 @@ test('preserves legacy #s= links and sanitizes hostile modifier payloads under p
   expect(errors).toEqual([]);
 });
 
+test('preserves shared #l= lobby hash through root redirect and opens Lobby tab', async ({ page }) => {
+  const errors = await monitorRuntimeAndCspErrors(page);
+  const lobbyHash =
+    '#l=' + Buffer.from(JSON.stringify({ bossId: 'mewtwo', raidTier: '5' }), 'utf8').toString('base64url');
+  await page.goto(`/${lobbyHash}`);
+  await expect(page).toHaveURL(new RegExp(`/raids${lobbyHash.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
+  await expect(page.getByRole('heading', { level: 2, name: /Planejador de Lobby|Lobby Planner/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Copiar link do Lobby|Copy Lobby Link/ })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${lobbyHash.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
+  expect(errors).toEqual([]);
+});
+
 test('renders Home Hub, accessible theme toggle, JSON-LD, localized Raid Simulator, slider focus, and 2-step confirmation under CSP', async ({
   page,
 }) => {
@@ -93,8 +105,8 @@ test('renders Home Hub, accessible theme toggle, JSON-LD, localized Raid Simulat
   expect(sitemapXml).not.toContain('/privacidade/');
   expect(sitemapXml).not.toContain('/privacy/');
 
-  await page.locator('header a[href="/pt/raids"]').click();
-  await expect(page).toHaveURL(/\/pt\/raids/);
+  await page.locator('header a[href="/pt/raids/"]').click();
+  await expect(page).toHaveURL(/\/pt\/raids\//);
   await expect(page.locator('#results')).toContainText('Cauda do Dragão');
 
   // WCAG 2.2 SC 2.4.7: Real keyboard Tab from last level preset (Mega 53 on default Mega Rayquaza) into range slider shows visible focus indicator (DEF-06).
@@ -161,7 +173,7 @@ test('renders Pokédex, trailing-slash canonicals, Lucky PvP Rank #1, Tools tabs
     'href',
     'https://raid-lab.pages.dev/pt/dex/rayquaza_mega/'
   );
-  await expect(page.locator('a[href*="/pt/raids#s="]').first()).toBeVisible();
+  await expect(page.locator('a[href*="/pt/raids/#s="]').first()).toBeVisible();
   const dexLdRaw = await page.locator('script[type="application/ld+json"]').textContent();
   expect(JSON.parse(dexLdRaw!)['@type']).toBe('BreadcrumbList');
 

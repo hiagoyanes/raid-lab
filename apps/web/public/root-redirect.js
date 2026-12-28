@@ -15,7 +15,7 @@
     }
   }
   var hash = window.location.hash || '';
-  if (hash.indexOf('#s=') === 0) {
+  if (hash.indexOf('#s=') === 0 || hash.indexOf('#l=') === 0) {
     window.location.replace('/' + locale + '/raids' + hash);
     return;
   }

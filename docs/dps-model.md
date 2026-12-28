@@ -69,8 +69,8 @@ From the game master's `BATTLE_SETTINGS` unless noted:
 
 ## Rankings
 
-- **Top counters** use 15/15/15 IVs at the chosen level and sort by DPS, TDO or ER = `(DPS³ × TDO)^¼`.
-- **Boss moves:** rankings use the boss moves picked in the Simulator.
+- **Top counters** use 15/15/15 IVs at the chosen level and sort by `eDPS` (default), DPS, TDO or ER = `(DPS³ × TDO)^¼`.
+- **Boss moves:** Top Counters averages across all non-elite boss movesets, while Moveset rankings use the boss moves picked in the Simulator.
 - **Boss moveset range** (`bossMovesetScenarios`, Simulator time bar): solo time with relobbies for every boss moveset, reported as best case, average and worst case. Boss movesets leave out Elite TM moves (`getBossMovesets`).
 - **Filters:** Mega/Primal on or off, "only 1 Mega" (keeps the best one, since a raid can only have one active), legacy/Elite TM moves on or off (from the `elite` field in `pokemon.json`), shadows, unreleased.
 - Hidden Power is skipped in top counters when the Pokémon has another fast move, because its type depends on IVs.
@@ -81,7 +81,7 @@ From the game master's `BATTLE_SETTINGS` unless noted:
 - **Party Power** is an average; the real meter fills from the party's attacks.
 - **The boss's 50% charged-move chance** and the 10-second relobby are community models, not game data.
 - **Energy cap:** the steady-state model spends energy as it comes in, so it never banks energy past 100. The one case where the cap matters, damage taken alone filling the bar faster than charged moves can be thrown, is handled in `attackerRates` by discarding the surplus. Real fights can still overflow for a moment while a charged move animates; that loss isn't modeled.
-- **No fight start delay, latency or animation time** beyond the move's own duration. Moves have `damageWindowStart` and `damageWindowEnd` in `moves.json`, but nothing uses them yet.
+- **No fight start delay or network latency** beyond move durations and `damageWindowStart` (used in both `battleModel.ts` and `monteCarlo.ts`; `damageWindowEnd` remains unused).
 - **No Max moves, no Mega signature moves** (`VM_MOVE_*`), and Hidden Power uses the Normal-type entry's numbers for every type.
 
 

@@ -73,5 +73,26 @@ describe('investmentRoi pure engine', () => {
       '150&shadow&cp3000-'
     );
     expect(buildLobbySearchString(['unknown_id'])).toBe('');
+
+    const enShadowRoi = analyzeInvestmentRoi({
+      pokemonId: 'mewtwo_shadow',
+      fastMoveId: 'PSYCHO_CUT',
+      chargedMoveId: 'PSYSTRIKE',
+      currentLevel: 30,
+      ivs: [15, 15, 15],
+      variant: 'shadow',
+      locale: 'en',
+    })!;
+    const ptShadowRoi = analyzeInvestmentRoi({
+      pokemonId: 'mewtwo_shadow',
+      fastMoveId: 'PSYCHO_CUT',
+      chargedMoveId: 'PSYSTRIKE',
+      currentLevel: 30,
+      ivs: [15, 15, 15],
+      variant: 'shadow',
+      locale: 'pt',
+    })!;
+    expect(enShadowRoi.lobbySearchString).toBe('150&shadow');
+    expect(ptShadowRoi.lobbySearchString).toBe('150&sombroso');
   });
 });

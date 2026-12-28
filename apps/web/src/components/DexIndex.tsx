@@ -426,7 +426,7 @@ export const DexIndex: React.FC<DexIndexProps> = ({ items, locale }) => {
                       </div>
                       {shouldGroupBase && p.dex && (formCountsByDex.get(p.dex) ?? 1) > 1 && (
                         <span className="rounded-full bg-[#EAF2F0] dark:bg-[#17262A] px-2 py-0.5 font-sans text-[10px] font-bold text-[#0A5C50] dark:text-[#2DD4BF]">
-                          +{(formCountsByDex.get(p.dex) ?? 1) - 1} {locale === 'pt' ? 'formas' : 'forms'}
+                          {t.dexDetail.moreForms((formCountsByDex.get(p.dex) ?? 1) - 1)}
                         </span>
                       )}
                     </div>

@@ -85,11 +85,10 @@ const CardEditor: React.FC<WeeklyCardStudioProps> = ({ locale, bosses, layout = 
       bossName: bossDisplayName,
       bossTypes: bossPokemon.types,
       bossKind: activeOption.kind,
-      tierLabel: isMaxBoss
-        ? activeOption.kind === 'gigantamax'
-          ? 'Gigantamax'
-          : 'Dynamax'
-        : `Tier ${activeOption.tierCode}${activeOption.isShadow ? ' Shadow' : ''}`,
+      tierLabel:
+        activeOption.kind === 'dynamax' || activeOption.kind === 'gigantamax'
+          ? t.maxLab[activeOption.kind]
+          : s.cardTierLabel(activeOption.tierCode, activeOption.isShadow),
       catchCp20Text: `${t.lvShort}. 20: ${fmt(computed.catchCp20Min)} – ${fmt(computed.catchCp20Max)}`,
       catchCp25Text: isMaxBoss
         ? null
@@ -103,9 +102,7 @@ const CardEditor: React.FC<WeeklyCardStudioProps> = ({ locale, bosses, layout = 
       meetingAddress,
       communityFooter,
       communityLogoDataUrl,
-      settingsSummary: isMaxBoss
-        ? `${t.lvShort} ${attackerLevel} · Max Lv 3`
-        : `${t.lvShort} ${attackerLevel}${partyPower > 1 ? ` · Party ${partyPower}×` : ''}`,
+      settingsSummary: isMaxBoss ? s.cardMaxSettings(attackerLevel) : s.cardRaidSettings(attackerLevel, partyPower),
       counters: computed.counters,
       locale,
     };
@@ -124,7 +121,9 @@ const CardEditor: React.FC<WeeklyCardStudioProps> = ({ locale, bosses, layout = 
     attackerLevel,
     partyPower,
     locale,
+    s,
     t.lvShort,
+    t.maxLab,
     t.numberLocale,
   ]);
 

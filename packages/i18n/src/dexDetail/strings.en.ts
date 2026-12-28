@@ -36,5 +36,6 @@ export const dexDetailStringsEN = {
     quickDexClose: 'Close quick Pokédex',
     quickDexFullPage: 'Full Pokédex',
     quickDexEvalRoi: 'Analyze ROI',
+    moreForms: (n: number) => `+${n} ${n === 1 ? 'form' : 'forms'}`,
   },
 } as const;

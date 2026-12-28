@@ -30,4 +30,9 @@ describe('buildSearchString', () => {
   it('returns empty string when no filters are active', () => {
     expect(buildSearchString({ locale: 'pt', flags: [] })).toBe('');
   });
+
+  it('supports Mega Level 4 in megaEvolved search tokens', () => {
+    expect(buildSearchString({ locale: 'pt', flags: ['megaEvolved'] })).toBe('mega1-4');
+    expect(buildSearchString({ locale: 'en', flags: ['megaEvolved'] })).toBe('mega1-4');
+  });
 });

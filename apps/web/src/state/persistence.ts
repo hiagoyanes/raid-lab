@@ -2,7 +2,11 @@ import type { AdventureEffect, BattleConfig, PokemonType, SavedTeamPokemon } fro
 import {
   ALL_TYPES,
   getRaidBossHp,
+  isMegaOrPrimal,
+  MAX_LEVEL,
+  MAX_MEGA_LEVEL,
   MEGA_ALLY_BOOSTS,
+  MIN_LEVEL,
   MOVES_MAP,
   POKEMON_MAP,
   WEATHER_CONDITIONS,
@@ -86,7 +90,8 @@ export function sanitizeConfig(input: unknown, defaults: BattleConfig): BattleCo
   if (!(ALLOWED_DODGE as readonly number[]).includes(out.dodgeBoss)) out.dodgeBoss = defaults.dodgeBoss;
   if (!['1', '3', '4', '5', '6', '7', 'custom'].includes(out.raidTier)) out.raidTier = defaults.raidTier;
   out.customHp = getRaidBossHp('custom', out.customHp);
-  out.atkLevel = Math.round(Math.min(51, Math.max(1, out.atkLevel)) * 2) / 2;
+  const maxAtkLevel = isMegaOrPrimal(POKEMON_MAP[out.attackerId]) ? MAX_MEGA_LEVEL : MAX_LEVEL;
+  out.atkLevel = Math.round(Math.min(maxAtkLevel, Math.max(MIN_LEVEL, out.atkLevel)) * 2) / 2;
   for (const k of ['atkIV', 'defIV', 'staIV'] as const) out[k] = Math.min(15, Math.max(0, Math.round(out[k])));
   return out;
 }
@@ -133,8 +138,10 @@ export function loadInitialConfig(defaults: BattleConfig): BattleConfig {
   return stored ? sanitizeConfig(stored, defaults) : defaults;
 }
 
-export function saveConfig(config: BattleConfig, defaults: BattleConfig): void {
+export function saveConfig(config: BattleConfig, defaults: BattleConfig, options: { updateHash?: boolean } = {}): void {
+  const { updateHash = true } = options;
   writeJson(CONFIG_KEY, config);
+  if (!updateHash) return;
   try {
     const hash = configToHash(config, defaults);
     const url = `${window.location.pathname}${window.location.search}${hash}`;
@@ -188,8 +195,8 @@ export function loadSavedTeam(): SavedTeamPokemon[] {
       typeof item.pokemonId === 'string' &&
       Object.hasOwn(POKEMON_MAP, item.pokemonId) &&
       typeof item.level === 'number' &&
-      item.level >= 1 &&
-      item.level <= 51 &&
+      item.level >= MIN_LEVEL &&
+      item.level <= (isMegaOrPrimal(POKEMON_MAP[item.pokemonId]) ? MAX_MEGA_LEVEL : MAX_LEVEL) &&
       Number.isInteger(item.level * 2) &&
       isIv(item.atkIV) &&
       isIv(item.defIV) &&

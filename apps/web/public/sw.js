@@ -1,11 +1,16 @@
 // Offline-First Field PWA Service Worker for RaidLab (Phase R6).
-const CACHE_NAME = 'raidlab-field-v1';
+const CACHE_NAME = 'raidlab-field-v2';
 const PRECACHE_URLS = [
   '/pt/',
   '/pt/raids/',
   '/pt/max/',
   '/pt/roi/',
   '/pt/tools/',
+  '/en/',
+  '/en/raids/',
+  '/en/max/',
+  '/en/roi/',
+  '/en/tools/',
   '/favicon.svg',
   '/theme-init.js',
   '/img-fallback.js',
@@ -54,8 +59,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first with offline cache fallback for HTML navigations.
+  // Network-first with locale-aware offline cache fallback for HTML navigations.
   if (req.mode === 'navigate') {
+    const fallback = url.pathname.startsWith('/en/') ? '/en/' : '/pt/';
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -65,7 +71,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((c) => c || caches.match('/pt/')))
+        .catch(() => caches.match(req).then((c) => c || caches.match(fallback)))
     );
   }
 });
